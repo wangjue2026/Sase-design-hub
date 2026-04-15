@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { MenuItem } from '@/config/menu';
@@ -65,7 +65,6 @@ function NavItem({
 }
 
 export function Sider({
-  title,
   menuItems,
   selectedKey,
   onSelect,
@@ -75,6 +74,26 @@ export function Sider({
   
   // 实际展开状态
   const effectiveCollapsed = collapsed && !hoverExpanded;
+  
+  // 按分类分组菜单项
+  const groupedMenuItems = useMemo(() => {
+    const groups: { category: string; items: MenuItem[] }[] = [];
+    const categoryMap = new Map<string, MenuItem[]>();
+    
+    menuItems.forEach(item => {
+      const category = item.category || '';
+      if (!categoryMap.has(category)) {
+        categoryMap.set(category, []);
+      }
+      categoryMap.get(category)!.push(item);
+    });
+    
+    categoryMap.forEach((items, category) => {
+      groups.push({ category, items });
+    });
+    
+    return groups;
+  }, [menuItems]);
   
   return (
     <aside
@@ -99,8 +118,8 @@ export function Sider({
       {/* 顶部标题栏 - 48px 高度 */}
       <div className="sider-header h-12 flex items-center justify-between px-4 border-b border-[#1E2530]">
         {!effectiveCollapsed && (
-          <span className="text-[16px] font-normal text-[#A1A7B3]">
-            {title}
+          <span className="text-[14px] font-medium text-white">
+            SASE零信任体验规范
           </span>
         )}
         <button
@@ -120,21 +139,24 @@ export function Sider({
       
       {/* 菜单区域 */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar-thin scrollbar-thumb-[#3A424D] scrollbar-track-transparent">
-        {menuItems.map((item) => (
-          <div key={item.key}>
+        {groupedMenuItems.map((group) => (
+          <div key={group.category}>
             {/* 分类标题 - 灰色展示 */}
-            {item.isCategory ? (
+            {!effectiveCollapsed && (
               <div className="px-4 py-2 mt-2 first:mt-0">
-                <CategoryTitle label={item.label} />
+                <CategoryTitle label={group.category} />
               </div>
-            ) : (
-              /* 导航项 */
+            )}
+            
+            {/* 该分类下的导航项 */}
+            {group.items.map((item) => (
               <NavItem
+                key={item.key}
                 item={item}
                 selectedKey={selectedKey}
                 onSelect={onSelect}
               />
-            )}
+            ))}
           </div>
         ))}
       </nav>

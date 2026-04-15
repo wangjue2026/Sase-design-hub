@@ -22,6 +22,8 @@ export interface MenuItem {
   subscriptionModes?: SubscriptionMode[];
   // 分类标识：带此字段的项作为分类标题显示（灰色）
   isCategory?: boolean;
+  // 所属分类：用于分组展示
+  category?: string;
 }
 
 // 一级菜单类型

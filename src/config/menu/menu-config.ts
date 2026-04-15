@@ -9,14 +9,17 @@ const uiComponents: MenuItem[] = [
   {
     key: 'ui-advanced-search',
     label: '高级搜索',
+    category: 'UI组件',
   },
   {
     key: 'ui-object-selector',
     label: '对象选择器',
+    category: 'UI组件',
   },
   {
     key: 'ui-navigation',
     label: '导航栏',
+    category: 'UI组件',
   },
 ];
 
@@ -25,14 +28,17 @@ const businessRules: MenuItem[] = [
   {
     key: 'biz-authorization',
     label: '授权管理',
+    category: '业务规范',
   },
   {
     key: 'biz-alert',
     label: '告警管理',
+    category: '业务规范',
   },
   {
     key: 'biz-delivery',
     label: '交付上架',
+    category: '业务规范',
   },
 ];
 

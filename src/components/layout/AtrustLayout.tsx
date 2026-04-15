@@ -28,16 +28,6 @@ export function AtrustLayout({ children }: AtrustLayoutProps) {
   // 当前选中的菜单 key
   const [selectedKey, setSelectedKey] = useState<string>('ui-advanced-search');
   
-  // 获取当前选中菜单所属的分类
-  const getCurrentCategory = () => {
-    for (const menu of menuConfig) {
-      if (menu.children.some(child => child.key === selectedKey)) {
-        return menu.label;
-      }
-    }
-    return '';
-  };
-
   // 处理叶子节点选择
   const handleSelect = useCallback((key: string) => {
     setSelectedKey(key);
@@ -45,15 +35,12 @@ export function AtrustLayout({ children }: AtrustLayoutProps) {
 
   // 获取当前页面组件
   const PageComponent = PAGE_COMPONENTS[selectedKey];
-  
-  // 当前分类标题
-  const currentCategory = getCurrentCategory();
 
   return (
     <div className="aTrust-layout h-screen flex bg-[#F7F8FA]">
       {/* 左侧侧边栏 */}
       <Sider
-        title={currentCategory}
+        title=""
         menuItems={menuConfig.flatMap(menu => menu.children)}
         selectedKey={selectedKey}
         openKeys={[]}
