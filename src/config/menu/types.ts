@@ -37,10 +37,3 @@ export interface TopMenu {
 export interface MenuHistory {
   [topKey: string]: string; // 记录每个一级菜单下最后选中的叶子节点 key
 }
-
-// 分类类型 - 用于分组导航项
-export interface MenuCategory {
-  key: string;
-  label: string;
-  children: MenuItem[];
-}
