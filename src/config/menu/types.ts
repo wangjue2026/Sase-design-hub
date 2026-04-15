@@ -20,6 +20,8 @@ export interface MenuItem {
   children?: MenuItem[];
   // 订阅模式过滤：不设置表示所有模式都显示
   subscriptionModes?: SubscriptionMode[];
+  // 分类标识：带此字段的项作为分类标题显示（灰色）
+  isCategory?: boolean;
 }
 
 // 一级菜单类型
