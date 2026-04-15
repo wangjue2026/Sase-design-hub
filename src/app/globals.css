@@ -1,0 +1,413 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================
+   SeerDesign 视觉规范 - 全局 CSS 变量
+   ============================================ */
+:root {
+  /* ========== Font Family Stack ========== */
+  --seer-font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+  /* ========== Font Weights ========== */
+  --seer-font-weight-regular: 400;
+  --seer-font-weight-bold: 600;
+
+  /* ========== Font Sizes & Line Heights ========== */
+  /* 行高公式：字号 + 8px */
+  --seer-font-size-xs: 12px;
+  --seer-line-height-xs: 20px;
+
+  --seer-font-size-md: 14px;
+  --seer-line-height-md: 22px;
+
+  --seer-font-size-lg: 16px;
+  --seer-line-height-lg: 24px;
+
+  --seer-font-size-xl: 20px;
+  --seer-line-height-xl: 28px;
+
+  --seer-font-size-2xl: 24px;
+  --seer-line-height-2xl: 32px;
+
+  /* ========== Brand Colors ========== */
+  --seer-blue-l50: #E8F4FF;
+  --seer-blue-l10: #4FA1FF;
+  --seer-blue: #1C6EFF;
+  --seer-blue-d10: #1458CC;
+  --seer-turquoise: #6DD405;
+
+  /* ========== Status Colors ========== */
+  --seer-red-d10: #CF171D;
+  --seer-turquoise-d10: #12A679;
+  --seer-brown: #FDAA1D;
+  --seer-cyan-d10: #0BA7B5;
+
+  /* ========== Security Level Colors ========== */
+  --seer-red-d30: #82010E;
+  --seer-orange: #FA721B;
+
+  /* ========== Graphite / Grayscale ========== */
+  --seer-graphite-l50: #F7F9FC;
+  --seer-graphite-l40: #EDF1F7;
+  --seer-graphite-l30: #E1E5EB;
+  --seer-graphite-l20: #D3D7DE;
+  --seer-graphite-l10: #BEC3CC;
+  --seer-graphite: #A1A7B3;
+  --seer-graphite-d10: #6F7785;
+  --seer-graphite-d20: #5E6573;
+  --seer-graphite-d30: #454C59;
+  --seer-graphite-d40: #2F3540;
+  --seer-graphite-d50: #1E232B;
+
+  /* ========== Shadows ========== */
+  --seer-shadow-dropdown: 0 4px 16px rgba(30, 35, 43, 0.14);
+
+  /* ========== Radius ========== */
+  --radius: 2px;
+
+  /* ========== Background Colors ========== */
+  --background: #FFFFFF;
+  --foreground: #2F3540;
+  --card: #FFFFFF;
+  --card-foreground: #2F3540;
+  --popover: #FFFFFF;
+  --popover-foreground: #2F3540;
+  --primary: #1C6EFF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F7F9FC;
+  --secondary-foreground: #2F3540;
+  --muted: #F7F9FC;
+  --muted-foreground: #6F7785;
+  --accent: #EDF1F7;
+  --accent-foreground: #2F3540;
+  --destructive: #CF171D;
+  --border: #D3D7DE;
+  --input: #D3D7DE;
+  --ring: #1C6EFF;
+
+  /* ========== Sidebar Colors (aTrust Dark Theme) ========== */
+  --sidebar: #272E38;
+  --sidebar-foreground: #EDF1F7;
+  --sidebar-primary: #1C6EFF;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(255, 255, 255, 0.05);
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #1E2530;
+  --sidebar-ring: #1C6EFF;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 1px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--seer-font-family);
+}
+
+/* ============================================
+   全局基础样式
+   ============================================ */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    font-family: var(--seer-font-family);
+    font-weight: var(--seer-font-weight-regular);
+    font-size: var(--seer-font-size-md);
+    line-height: var(--seer-line-height-md);
+    color: var(--foreground);
+    background-color: var(--seer-graphite-l50);
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--seer-font-weight-bold);
+    color: var(--seer-graphite-d40);
+  }
+}
+
+/* ============================================
+   全局手势与圆角
+   ============================================ */
+button,
+[role="button"],
+input,
+select,
+textarea {
+  cursor: pointer;
+  border-radius: 2px !important;
+}
+
+/* 去除焦点阴影 */
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  box-shadow: none !important;
+}
+
+/* ============================================
+   自定义滚动条
+   ============================================ */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 浅色滚动条 */
+.scrollbar-light::-webkit-scrollbar-thumb {
+  background-color: var(--seer-graphite-l20);
+}
+
+.scrollbar-light::-webkit-scrollbar-thumb:hover {
+  background-color: var(--seer-graphite-l10);
+}
+
+/* ============================================
+   Tabs 组件覆盖（一级菜单样式）
+   ============================================ */
+[data-slot="tabs-list"] {
+  background: transparent !important;
+  gap: 4px;
+}
+
+[data-slot="tabs-trigger"] {
+  background: transparent;
+  color: var(--seer-graphite-d30);
+  font-weight: 400;
+  font-size: 14px;
+  padding: 6px 16px;
+  border-radius: 18px !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+[data-slot="tabs-trigger"]:hover {
+  background: var(--seer-graphite-l50);
+}
+
+[data-slot="tabs-trigger"][data-state="active"] {
+  background: var(--seer-blue) !important;
+  color: #FFFFFF !important;
+  font-weight: 500 !important;
+}
+
+/* ============================================
+   Select 组件覆盖
+   ============================================ */
+[data-slot="select-trigger"] {
+  font-size: 12px;
+  border-radius: 2px !important;
+  border-color: var(--seer-graphite-l20);
+  box-shadow: none !important;
+}
+
+[data-slot="select-trigger"]:hover {
+  border-color: var(--seer-blue);
+}
+
+[data-slot="select-trigger"]:focus {
+  border-color: var(--seer-blue) !important;
+  box-shadow: none !important;
+}
+
+[data-slot="select-content"] {
+  border-radius: 2px !important;
+  box-shadow: var(--seer-shadow-dropdown) !important;
+}
+
+[data-slot="select-item"] {
+  font-size: 12px;
+  border-radius: 2px !important;
+}
+
+/* ============================================
+   aTrust 布局特殊样式
+   ============================================ */
+
+/* 一级菜单 Tabs segment 样式 */
+.aTrust-header [data-slot="tabs-list"] {
+  background: transparent !important;
+  padding: 0 !important;
+  height: auto !important;
+}
+
+.aTrust-header [data-slot="tabs-trigger"] {
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 6px 16px;
+  border-radius: 18px !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.aTrust-header [data-slot="tabs-trigger"]:hover {
+  background: var(--seer-graphite-l50);
+}
+
+.aTrust-header [data-slot="tabs-trigger"][data-state="active"] {
+  background: var(--seer-blue) !important;
+  color: #FFFFFF !important;
+  font-weight: 500 !important;
+}
+
+/* 侧边栏菜单项 hover 效果 */
+.aTrust-sider nav > div:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================
+   二级菜单选中态图标 - 蓝绿渐变
+   根据 aTrust 规范：图标使用 linear-gradient(90deg, #1C6EFF, #6DD405)
+   ============================================ */
+
+/* 方案：通过 CSS stroke 配合 SVG 内联渐变定义 */
+/* 选中态图标的蓝绿渐变效果 */
+.menu-icon-gradient {
+  /* 使用 SVG 渐变引用 */
+  stroke: url(#aTrust-menu-gradient);
+}
+
+/* 确保 SVG 内联渐变定义生效 */
+.menu-icon-gradient svg {
+  stroke: url(#aTrust-menu-gradient);
+}
+
+/* 为整个侧边栏菜单容器添加 SVG 渐变定义 */
+.aTrust-sider::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* 选中态图标基础样式 - 蓝色作为兜底 */
+.aTrust-sider .menu-item-level-2 .menu-icon-gradient {
+  color: #1C6EFF;
+}
+
+/* 当浏览器支持 SVG 渐变时，使用蓝绿渐变 */
+@supports (background: linear-gradient(90deg, #1C6EFF, #6DD405)) {
+  .menu-icon-gradient {
+    /* SVG stroke 引用渐变 ID */
+    stroke: url(#aTrust-menu-gradient);
+  }
+}
+
+/* ============================================
+   标准表格页样式
+   ============================================ */
+
+/* 外层容器 */
+.standard-page-container {
+  background-color: #F7F8FA;
+  min-height: 100vh;
+  padding: 12px;
+}
+
+/* 内容卡片 */
+.content-card {
+  background-color: #FFFFFF;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 24px);
+}
+
+/* 标题栏 - 48px 高度，左右间距 12px */
+/* 注意：底部分割线使用单独的 .section-divider 元素，不通栏 */
+.page-title-bar {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2F3540;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+/* 分割线 - 左右各 12px 间距 */
+.section-divider {
+  height: 1px;
+  background-color: #E1E5EB; /* graphite-l30 */
+  margin: 0 12px;
+}
+
+/* 操作与筛选区 - 左右间距 12px */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px;
+}
+
+/* 表格区 */
+.table-wrapper {
+  flex: 1;
+  margin-top: 8px;
+  overflow: auto;
+}
+
+/* 表格无外边框 */
+.table-wrapper table,
+.table-wrapper .ant-table,
+.table-wrapper .ant-table-container {
+  border: none !important;
+}
+
+/* 分页区 - 40px 高度 */
+/* 注意：顶部分割线使用单独的 .section-divider 元素，不通栏 */
+.pagination-wrapper {
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
