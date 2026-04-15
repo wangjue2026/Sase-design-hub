@@ -7,7 +7,6 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Search,
   X,
 } from 'lucide-react';
@@ -363,9 +362,6 @@ export function DlpLogPage() {
   const [activeTab, setActiveTab] = useState('file-investigation');
   const [timeQuick, setTimeQuick] = useState('today');
   
-  // 高级搜索展开/收起状态
-  const [isAdvancedSearchExpanded, setIsAdvancedSearchExpanded] = useState(true);
-  
   // 高级搜索状态
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
@@ -625,59 +621,28 @@ export function DlpLogPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* 顶部标题栏 - 包含展开/收起箭头、标题、记录数 */}
-      <div 
-        className="flex items-center h-12 px-3 border-b border-[#E1E5EB] cursor-pointer"
-        onClick={() => setIsAdvancedSearchExpanded(!isAdvancedSearchExpanded)}
-      >
-        {/* 展开/收起箭头 */}
-        <button 
-          className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] rounded-[2px] transition-colors"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsAdvancedSearchExpanded(!isAdvancedSearchExpanded);
-          }}
-        >
-          <ChevronDown 
-            className={cn(
-              "w-4 h-4 text-[#6F7785] transition-transform duration-200",
-              !isAdvancedSearchExpanded && "-rotate-90"
-            )} 
-          />
-        </button>
-        
-        {/* 标题标签 */}
-        <div className="px-3 py-1 bg-[#1C6EFF] rounded-[2px]">
-          <span className="text-[14px] font-medium text-white">数据防泄密日志</span>
-        </div>
-        
-        {/* 记录数 */}
-        <span className="ml-3 text-[12px] text-[#6F7785]">
-          记录数 {tableData.length}
-        </span>
+      {/* 分层 Tabs 标题栏 */}
+      <div className="flex items-center h-12 px-3 border-b border-[#E1E5EB]">
+        <h1 className="text-[16px] font-semibold text-[#2F3540]">数据防泄密日志</h1>
+        <span className="w-[1px] h-4 bg-[#E1E5EB] mx-3" />
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
+          <TabsList className="bg-transparent h-auto p-0 gap-4">
+            {LOG_TABS.map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                variant="underline"
+                className="text-[14px]"
+              >
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
-      {isAdvancedSearchExpanded && (
-        <div className="border-b border-[#E1E5EB]">
-          {/* 日志类型 Tabs */}
-          <div className="flex items-center h-10 px-3 border-b border-[#E1E5EB]">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
-              <TabsList className="bg-transparent h-auto p-0 gap-4">
-                {LOG_TABS.map((tab) => (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    variant="underline"
-                    className="text-[14px]"
-                  >
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
 
-          {/* 操作与筛选区 - 单行布局 */}
-          <div className="flex items-center gap-2 px-3 py-2">
+      {/* 操作与筛选区 - 单行布局 */}
+      <div className="flex items-center gap-2 px-3 pt-2">
         {/* 导出按钮 */}
         <Button
           variant="outline"
@@ -947,9 +912,7 @@ export function DlpLogPage() {
         >
           <RefreshCw className="w-4 h-4 text-[#6F7785]" />
         </button>
-        </div>
-        </div>
-      )}
+      </div>
 
       {/* 数据表格区 - 横向滚动 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
@@ -1017,52 +980,52 @@ export function DlpLogPage() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
 
-      {/* 分页区 */}
-      <div className="flex items-center justify-end h-10 px-3 border-t border-[#E1E5EB]">
-        <div className="flex items-center gap-3">
-          <span className="text-[12px] text-[#6F7785]">共{tableData.length}项</span>
+            {/* 分页区 */}
+            <div className="flex items-center justify-end h-10 px-3 border-t border-[#E1E5EB]">
+              <div className="flex items-center gap-3">
+                <span className="text-[12px] text-[#6F7785]">共{tableData.length}项</span>
 
-          <div className="flex items-center gap-1">
-            <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button className="w-7 h-7 flex items-center justify-center bg-[#1C6EFF] text-white rounded-[2px] text-[12px]">
-              1
-            </button>
-            <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+                <div className="flex items-center gap-1">
+                  <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button className="w-7 h-7 flex items-center justify-center bg-[#1C6EFF] text-white rounded-[2px] text-[12px]">
+                    1
+                  </button>
+                  <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
 
-          <div className="flex items-center gap-1">
-            <span className="text-[12px] text-[#6F7785]">每页</span>
-            <Select defaultValue="100">
-              <SelectTrigger
-                size="sm"
-                className="h-7 w-[60px] text-[12px] rounded-[2px] border-[#D3D7DE]"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="rounded-[2px]">
-                <SelectItem value="50" className="text-[12px] h-7">50</SelectItem>
-                <SelectItem value="100" className="text-[12px] h-7">100</SelectItem>
-                <SelectItem value="200" className="text-[12px] h-7">200</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-[12px] text-[#6F7785]">每页</span>
+                  <Select defaultValue="100">
+                    <SelectTrigger
+                      size="sm"
+                      className="h-7 w-[60px] text-[12px] rounded-[2px] border-[#D3D7DE]"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-[2px]">
+                      <SelectItem value="50" className="text-[12px] h-7">50</SelectItem>
+                      <SelectItem value="100" className="text-[12px] h-7">100</SelectItem>
+                      <SelectItem value="200" className="text-[12px] h-7">200</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-          <div className="flex items-center gap-1">
-            <span className="text-[12px] text-[#6F7785]">前往</span>
-            <input
-              type="text"
-              defaultValue="1"
-              className="w-10 h-7 px-2 text-[12px] text-center border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] focus:outline-none"
-            />
-            <span className="text-[12px] text-[#6F7785]">页</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-[12px] text-[#6F7785]">前往</span>
+                  <input
+                    type="text"
+                    defaultValue="1"
+                    className="w-10 h-7 px-2 text-[12px] text-center border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] focus:outline-none"
+                  />
+                  <span className="text-[12px] text-[#6F7785]">页</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

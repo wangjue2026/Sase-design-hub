@@ -7,7 +7,6 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Search,
   X,
 } from 'lucide-react';
@@ -363,9 +362,6 @@ export function ZeroTrustLogPage() {
   const [timeQuick, setTimeQuick] = useState('today');
   const [timeRange] = useState('2025-08-01 00:00:00 至 2025-08-01 23:59:59');
   
-  // 高级搜索展开/收起状态
-  const [isAdvancedSearchExpanded, setIsAdvancedSearchExpanded] = useState(true);
-  
   // 表格数据状态
   const [tableData, setTableData] = useState(LOG_DATA);
   const [isSearchResult, setIsSearchResult] = useState(false);
@@ -612,37 +608,24 @@ export function ZeroTrustLogPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* 顶部标题栏 - 包含展开/收起箭头、标题、记录数 */}
-      <div 
-        className="flex items-center h-12 px-3 border-b border-[#E1E5EB] cursor-pointer"
-        onClick={() => setIsAdvancedSearchExpanded(!isAdvancedSearchExpanded)}
-      >
-        {/* 展开/收起箭头 */}
-        <button 
-          className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] rounded-[2px] transition-colors"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsAdvancedSearchExpanded(!isAdvancedSearchExpanded);
-          }}
-        >
-          <ChevronDown 
-            className={cn(
-              "w-4 h-4 text-[#6F7785] transition-transform duration-200",
-              !isAdvancedSearchExpanded && "-rotate-90"
-            )} 
-          />
-        </button>
-        
-        {/* 标题标签 */}
-        <div className="px-3 py-1 bg-[#1C6EFF] rounded-[2px]">
-          <span className="text-[14px] font-medium text-white">零信任安全接入日志</span>
-        </div>
-        
-        {/* 记录数 */}
-        <span className="ml-3 text-[12px] text-[#6F7785]">
-          记录数 {tableData.length}
-        </span>
-        
+      {/* 分层 Tabs 标题栏 */}
+      <div className="flex items-center h-12 px-3 border-b border-[#E1E5EB]">
+        <h1 className="text-[16px] font-semibold text-[#2F3540]">零信任安全接入日志</h1>
+        <span className="w-[1px] h-4 bg-[#E1E5EB] mx-3" />
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
+          <TabsList className="bg-transparent h-auto p-0 gap-4">
+            {LOG_TABS.map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                variant="underline"
+                className="text-[14px]"
+              >
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         {/* 右上角功能链接 */}
         <div className="flex items-center gap-4 ml-auto">
           <a href="#" className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF] transition-colors">
@@ -654,287 +637,264 @@ export function ZeroTrustLogPage() {
         </div>
       </div>
 
-      {/* 高级搜索展开区域 */}
-      {isAdvancedSearchExpanded && (
-        <div className="border-b border-[#E1E5EB]">
-          {/* 日志类型 Tabs */}
-          <div className="flex items-center h-10 px-3 border-b border-[#E1E5EB]">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
-              <TabsList className="bg-transparent h-auto p-0 gap-4">
-                {LOG_TABS.map((tab) => (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    variant="underline"
-                    className="text-[14px]"
-                  >
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
+      {/* 操作与筛选区 - 单行布局 */}
+      <div className="flex items-center gap-2 px-3 pt-2">
+        {/* 导出按钮 */}
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 px-3 text-[12px] font-normal text-[#2F3540] border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] rounded-[2px] bg-white"
+        >
+          导出
+        </Button>
 
-          {/* 操作与筛选区 - 单行布局 */}
-          <div className="flex items-center gap-2 px-3 py-2">
-            {/* 导出按钮 */}
-            <Button
-              variant="outline"
+        {/* 时间范围筛选器 */}
+        <div className="flex items-center h-8 border border-[#D3D7DE] rounded-[2px] overflow-hidden">
+          {/* 左侧快捷选择 */}
+          <Select value={timeQuick} onValueChange={setTimeQuick}>
+            <SelectTrigger
               size="sm"
-              className="h-8 px-3 text-[12px] font-normal text-[#2F3540] border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] rounded-[2px] bg-white"
+              className="h-8 w-[72px] min-w-[72px] text-[12px] rounded-none border-0 bg-white border-r border-[#E5E6EB]"
             >
-              导出
-            </Button>
-
-            {/* 时间范围筛选器 */}
-            <div className="flex items-center h-8 border border-[#D3D7DE] rounded-[2px] overflow-hidden">
-              {/* 左侧快捷选择 */}
-              <Select value={timeQuick} onValueChange={setTimeQuick}>
-                <SelectTrigger
-                  size="sm"
-                  className="h-8 w-[72px] min-w-[72px] text-[12px] rounded-none border-0 bg-white border-r border-[#E5E6EB]"
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="rounded-[2px]">
+              {TIME_QUICK_OPTIONS.map((option) => (
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  className="text-[12px] h-8 focus:bg-[#E8F4FF] focus:text-[#1C6EFF]"
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-[2px]">
-                  {TIME_QUICK_OPTIONS.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      className="text-[12px] h-8 focus:bg-[#E8F4FF] focus:text-[#1C6EFF]"
-                    >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-              {/* 时间范围显示 */}
-              <div className="flex items-center h-8 px-2 gap-2 bg-white">
-                <span className="text-[12px] text-[#2F3540] whitespace-nowrap">{timeRange}</span>
-                <button className="flex items-center justify-center w-6 h-6 hover:bg-[#F7F9FC] rounded-[2px] transition-colors">
-                  <Calendar className="w-3.5 h-3.5 text-[#A1A7B3]" />
-                </button>
-              </div>
-            </div>
-
-            {/* 高级搜索框 */}
-            <div className="relative flex-1" ref={fieldDropdownRef}>
-              <div
-                ref={searchBoxRef}
-                onClick={() => {
-                  keywordInputRef.current?.focus();
-                  setShowKeywordDropdown(true);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    handleSearch();
-                  }
-                }}
-                tabIndex={0}
-                className={cn(
-                  "flex items-center min-h-8 bg-[#F7F8FA] border rounded-[2px]",
-                  showFieldDropdown || showKeywordDropdown ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
-                )}
-              >
-                {/* 搜索框内容区 - 筛选项 + 关键字输入，支持换行 */}
-                <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden">
-                  {/* 筛选项区域 */}
-                  {filterConditions.map((condition) => (
-                    <div
-                      key={condition.id}
-                      className={cn(
-                        "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
-                        activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
-                      )}
-                    >
-                      {/* 字段名 */}
-                      <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
-                      
-                      {/* 运算符 */}
-                      {condition.step !== 'operator' && condition.operator && (
-                        <span className="text-[#1C6EFF] font-medium px-1">
-                          {OPERATORS.find(o => o.value === condition.operator)?.label}
-                        </span>
-                      )}
-                      
-                      {/* 值输入或显示 */}
-                      {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
-                        <input
-                          type="text"
-                          value={condition.value}
-                          onChange={(e) => handleValueChange(condition.id, e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              handleValueConfirm(condition.id);
-                            }
-                          }}
-                          onBlur={() => {
-                            if (condition.value) {
-                              handleValueConfirm(condition.id);
-                            }
-                          }}
-                          placeholder="请输入"
-                          className="w-20 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
-                          autoFocus
-                        />
-                      )}
-                      
-                      {/* 关闭按钮 */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRemoveCondition(condition.id);
-                        }}
-                        className="flex items-center justify-center w-5 h-6 hover:bg-[#F7F9FC] transition-colors"
-                      >
-                        <X className="w-3 h-3 text-[#A1A7B3] hover:text-[#6F7785]" />
-                      </button>
-                    </div>
-                  ))}
-                  
-                  {/* 关键字输入区域 - 始终在筛选项后面 */}
-                  <div className="flex items-center shrink-0">
-                    <input
-                      ref={keywordInputRef}
-                      type="text"
-                      value={keywordInput}
-                      onChange={(e) => handleKeywordInput(e.target.value)}
-                      onFocus={() => setShowKeywordDropdown(true)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          if (keywordInput.trim()) {
-                            handleKeywordSuggestionSelect('all');
-                          } else {
-                            handleSearch();
-                          }
-                        }
-                      }}
-                      placeholder={filterConditions.length === 0 ? "输入关键字或选择筛选项..." : ""}
-                      className={cn(
-                        "h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent",
-                        filterConditions.length === 0 && "placeholder:text-[#A1A7B3]"
-                      )}
-                    />
-                  </div>
-                </div>
-                
-                {/* 清空按钮 - 固定在搜索框右侧居中 */}
-                {filterConditions.length > 0 && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleClearAll();
-                    }}
-                    className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors shrink-0"
-                    title="清空所有筛选条件"
-                  >
-                    <X className="w-4 h-4 text-[#A1A7B3]" />
-                  </button>
-                )}
-                
-                {/* 搜索按钮 - 固定在最右侧 */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSearch();
-                  }}
-                  className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors shrink-0"
-                >
-                  <Search className="w-4 h-4 text-white" />
-                </button>
-              </div>
-
-              {/* 关键字/筛选项下拉 - 相对于搜索框左边缘 */}
-              {showKeywordDropdown && (
-                <div 
-                  ref={keywordDropdownRef}
-                  onMouseDown={(e) => e.stopPropagation()}
-                  className="absolute top-full left-0 mt-1 w-[320px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
-                >
-                  <div className="py-1">
-                    {/* 关键字筛选项 - 放在第一位 */}
-                    <button
-                      onClick={handleAddKeywordFilter}
-                      className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
-                    >
-                      {keywordInput ? (
-                        <>以<span className="text-[#1C6EFF] font-medium">关键字</span>筛选项&quot;<span className="text-[#1C6EFF] font-medium">{keywordInput}</span>&quot;搜索</>
-                      ) : (
-                        <>关键字</>
-                      )}
-                    </button>
-                    
-                    {/* 其他筛选项 */}
-                    {SEARCH_FIELDS.map((field) => (
-                      <button
-                        key={field.key}
-                        onClick={() => handleKeywordSuggestionSelect('field', field)}
-                        className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
-                      >
-                        {keywordInput ? (
-                          <>以<span className="text-[#1C6EFF] font-medium">{field.label}</span>筛选项&quot;<span className="text-[#1C6EFF] font-medium">{keywordInput}</span>&quot;搜索</>
-                        ) : (
-                          <>{field.label}</>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 字段选择下拉框 */}
-              {showFieldDropdown && (
-                <div 
-                  onMouseDown={(e) => e.stopPropagation()}
-                  className="absolute top-full left-0 mt-1 w-[280px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
-                >
-                  <div className="py-1">
-                    {SEARCH_FIELDS.map((field) => (
-                      <button
-                        key={field.key}
-                        onClick={() => handleFieldSelect(field)}
-                        className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
-                      >
-                        {field.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 运算符选择下拉框 */}
-              {activeCondition && activeCondition.step === 'operator' && (
-                <div 
-                  onMouseDown={(e) => e.stopPropagation()}
-                  className="absolute top-full left-0 mt-1 w-[200px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
-                >
-                  <div className="py-1">
-                    {OPERATORS.map((operator) => (
-                      <button
-                        key={operator.value}
-                        onClick={() => handleOperatorSelect(activeCondition.id, operator)}
-                        className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors flex items-center justify-between"
-                      >
-                        <span className="font-medium">{operator.label}</span>
-                        <span className="text-[#A1A7B3]">{operator.description}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 刷新按钮 */}
-            <button
-              onClick={handleRefresh}
-              className="flex items-center justify-center w-8 h-8 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white"
-            >
-              <RefreshCw className="w-4 h-4 text-[#6F7785]" />
+          {/* 时间范围显示 */}
+          <div className="flex items-center h-8 px-2 gap-2 bg-white">
+            <span className="text-[12px] text-[#2F3540] whitespace-nowrap">{timeRange}</span>
+            <button className="flex items-center justify-center w-6 h-6 hover:bg-[#F7F9FC] rounded-[2px] transition-colors">
+              <Calendar className="w-3.5 h-3.5 text-[#A1A7B3]" />
             </button>
           </div>
         </div>
-      )}
+
+        {/* 高级搜索框 */}
+        <div className="relative flex-1" ref={fieldDropdownRef}>
+          <div
+            ref={searchBoxRef}
+            onClick={() => {
+              keywordInputRef.current?.focus();
+              setShowKeywordDropdown(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch();
+              }
+            }}
+            tabIndex={0}
+            className={cn(
+              "flex items-center min-h-8 bg-[#F7F8FA] border rounded-[2px]",
+              showFieldDropdown || showKeywordDropdown ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+            )}
+          >
+            {/* 搜索框内容区 - 筛选项 + 关键字输入，支持换行 */}
+            <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden">
+              {/* 筛选项区域 */}
+              {filterConditions.map((condition) => (
+                <div
+                  key={condition.id}
+                  className={cn(
+                    "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
+                    activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+                  )}
+                >
+                  {/* 字段名 */}
+                  <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
+                  
+                  {/* 运算符 */}
+                  {condition.step !== 'operator' && condition.operator && (
+                    <span className="text-[#1C6EFF] font-medium px-1">
+                      {OPERATORS.find(o => o.value === condition.operator)?.label}
+                    </span>
+                  )}
+                  
+                  {/* 值输入或显示 */}
+                  {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
+                    <input
+                      type="text"
+                      value={condition.value}
+                      onChange={(e) => handleValueChange(condition.id, e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleValueConfirm(condition.id);
+                        }
+                      }}
+                      onBlur={() => {
+                        if (condition.value) {
+                          handleValueConfirm(condition.id);
+                        }
+                      }}
+                      placeholder="请输入"
+                      className="w-20 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                      autoFocus
+                    />
+                  )}
+                  
+                  {/* 关闭按钮 */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveCondition(condition.id);
+                    }}
+                    className="flex items-center justify-center w-5 h-6 hover:bg-[#F7F9FC] transition-colors"
+                  >
+                    <X className="w-3 h-3 text-[#A1A7B3] hover:text-[#6F7785]" />
+                  </button>
+                </div>
+              ))}
+              
+              {/* 关键字输入区域 - 始终在筛选项后面 */}
+              <div className="flex items-center shrink-0">
+                <input
+                  ref={keywordInputRef}
+                  type="text"
+                  value={keywordInput}
+                  onChange={(e) => handleKeywordInput(e.target.value)}
+                  onFocus={() => setShowKeywordDropdown(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      if (keywordInput.trim()) {
+                        handleKeywordSuggestionSelect('all');
+                      } else {
+                        handleSearch();
+                      }
+                    }
+                  }}
+                  placeholder={filterConditions.length === 0 ? "输入关键字或选择筛选项..." : ""}
+                  className={cn(
+                    "h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent",
+                    filterConditions.length === 0 && "placeholder:text-[#A1A7B3]"
+                  )}
+                />
+              </div>
+            </div>
+            
+            {/* 清空按钮 - 固定在搜索框右侧居中 */}
+            {filterConditions.length > 0 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleClearAll();
+                }}
+                className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors shrink-0"
+                title="清空所有筛选条件"
+              >
+                <X className="w-4 h-4 text-[#A1A7B3]" />
+              </button>
+            )}
+            
+            {/* 搜索按钮 - 固定在最右侧 */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSearch();
+              }}
+              className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors shrink-0"
+            >
+              <Search className="w-4 h-4 text-white" />
+            </button>
+          </div>
+
+          {/* 关键字/筛选项下拉 - 相对于搜索框左边缘 */}
+          {showKeywordDropdown && (
+            <div 
+              ref={keywordDropdownRef}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="absolute top-full left-0 mt-1 w-[320px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
+            >
+              <div className="py-1">
+                {/* 关键字筛选项 - 放在第一位 */}
+                <button
+                  onClick={handleAddKeywordFilter}
+                  className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
+                >
+                  {keywordInput ? (
+                    <>以<span className="text-[#1C6EFF] font-medium">关键字</span>筛选项&quot;<span className="text-[#1C6EFF] font-medium">{keywordInput}</span>&quot;搜索</>
+                  ) : (
+                    <>关键字</>
+                  )}
+                </button>
+                
+                {/* 其他筛选项 */}
+                {SEARCH_FIELDS.map((field) => (
+                  <button
+                    key={field.key}
+                    onClick={() => handleKeywordSuggestionSelect('field', field)}
+                    className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
+                  >
+                    {keywordInput ? (
+                      <>以<span className="text-[#1C6EFF] font-medium">{field.label}</span>筛选项&quot;<span className="text-[#1C6EFF] font-medium">{keywordInput}</span>&quot;搜索</>
+                    ) : (
+                      <>{field.label}</>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 字段选择下拉框 */}
+          {showFieldDropdown && (
+            <div 
+              onMouseDown={(e) => e.stopPropagation()}
+              className="absolute top-full left-0 mt-1 w-[280px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
+            >
+              <div className="py-1">
+                {SEARCH_FIELDS.map((field) => (
+                  <button
+                    key={field.key}
+                    onClick={() => handleFieldSelect(field)}
+                    className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
+                  >
+                    {field.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 运算符选择下拉框 */}
+          {activeCondition && activeCondition.step === 'operator' && (
+            <div 
+              onMouseDown={(e) => e.stopPropagation()}
+              className="absolute top-full left-0 mt-1 w-[200px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+            >
+              <div className="py-1">
+                {OPERATORS.map((operator) => (
+                  <button
+                    key={operator.value}
+                    onClick={() => handleOperatorSelect(activeCondition.id, operator)}
+                    className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors flex items-center justify-between"
+                  >
+                    <span className="font-medium">{operator.label}</span>
+                    <span className="text-[#A1A7B3]">{operator.description}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 刷新按钮 */}
+        <button
+          onClick={handleRefresh}
+          className="flex items-center justify-center w-8 h-8 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white"
+        >
+          <RefreshCw className="w-4 h-4 text-[#6F7785]" />
+        </button>
+      </div>
 
       {/* 数据表格区 - 横向滚动 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
