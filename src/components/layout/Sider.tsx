@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { MenuItem } from '@/config/menu';
+import type { MenuItem, MenuCategory } from '@/config/menu';
 
 interface SiderProps {
   title: string;
@@ -12,6 +12,113 @@ interface SiderProps {
   openKeys: string[];
   onSelect: (key: string) => void;
   onOpenChange: (keys: string[]) => void;
+  categories?: MenuCategory[]; // 分类菜单数据
+}
+
+// 分类组件 - 渲染分类标题和其下的导航项
+function CategorySection({
+  category,
+  selectedKey,
+  collapsed,
+  onSelect,
+}: {
+  category: MenuCategory;
+  selectedKey: string;
+  collapsed: boolean;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div className="category-section mb-4">
+      {/* 分类标题 - 灰色字展示 */}
+      {!collapsed && (
+        <div className="category-label px-6 py-2 text-[11px] text-[#6F7785] font-normal uppercase tracking-wide">
+          {category.label}
+        </div>
+      )}
+      
+      {/* 分类下的导航项 */}
+      <div className="category-items">
+        {category.children.map((item) => (
+          <NavItemComponent
+            key={item.key}
+            item={item}
+            selectedKey={selectedKey}
+            collapsed={collapsed}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// 导航项组件 - 用于分类下的简单导航
+function NavItemComponent({
+  item,
+  selectedKey,
+  collapsed,
+  onSelect,
+}: {
+  item: MenuItem;
+  selectedKey: string;
+  collapsed: boolean;
+  onSelect: (key: string) => void;
+}) {
+  const isSelected = selectedKey === item.key;
+  const Icon = item.icon;
+
+  return (
+    <div
+      className={cn(
+        "flex items-center h-10 cursor-pointer transition-colors relative",
+        // hover 效果
+        "hover:bg-[rgba(255,255,255,0.05)]",
+        // 选中态：蓝色渐变底色 + 3px 垂直蓝色激活条
+        isSelected && [
+          "bg-gradient-to-r from-[rgba(28,110,255,0.2)] to-transparent",
+          "before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-[#1C6EFF]",
+        ]
+      )}
+      style={{ paddingLeft: collapsed ? 12 : 24 }}
+      onClick={() => onSelect(item.key)}
+    >
+      {/* 图标 */}
+      {Icon && !collapsed && (
+        <span className="w-4 h-4 shrink-0 flex items-center justify-center mr-3">
+          <Icon
+            className={cn(
+              "w-4 h-4",
+              isSelected ? "text-[#1C6EFF]" : "text-[#EDF1F7]"
+            )}
+          />
+        </span>
+      )}
+      
+      {/* 文字 */}
+      {!collapsed && (
+        <span
+          className={cn(
+            "text-[13px] transition-colors",
+            isSelected ? "text-white font-semibold" : "text-[#EDF1F7] font-normal"
+          )}
+        >
+          {item.label}
+        </span>
+      )}
+      
+      {/* 折叠状态下的图标 */}
+      {collapsed && Icon && (
+        <span className="w-4 h-4 shrink-0 flex items-center justify-center mx-auto">
+          <Icon
+            className={cn(
+              "w-4 h-4",
+              isSelected ? "text-[#1C6EFF]" : "text-[#EDF1F7]"
+            )}
+          />
+        </span>
+      )}
+    </div>
+  );
 }
 
 // 菜单层级类型
@@ -223,6 +330,7 @@ export function Sider({
   openKeys,
   onSelect,
   onOpenChange,
+  categories,
 }: SiderProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [hoverExpanded, setHoverExpanded] = useState(false);
@@ -282,18 +390,34 @@ export function Sider({
       
       {/* 菜单区域 */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar-thin scrollbar-thumb-[#3A424D] scrollbar-track-transparent">
-        {menuItems.map((item) => (
-          <MenuItemComponent
-            key={item.key}
-            item={item}
-            level={2}
-            selectedKey={selectedKey}
-            openKeys={openKeys}
-            collapsed={effectiveCollapsed}
-            onSelect={onSelect}
-            onToggle={handleToggle}
-          />
-        ))}
+        {/* 优先渲染分类菜单 */}
+        {categories && categories.length > 0 ? (
+          <>
+            {categories.map((category) => (
+              <CategorySection
+                key={category.key}
+                category={category}
+                selectedKey={selectedKey}
+                collapsed={effectiveCollapsed}
+                onSelect={onSelect}
+              />
+            ))}
+          </>
+        ) : (
+          // 降级渲染传统菜单
+          menuItems.map((item) => (
+            <MenuItemComponent
+              key={item.key}
+              item={item}
+              level={2}
+              selectedKey={selectedKey}
+              openKeys={openKeys}
+              collapsed={effectiveCollapsed}
+              onSelect={onSelect}
+              onToggle={handleToggle}
+            />
+          ))
+        )}
       </nav>
     </aside>
   );
