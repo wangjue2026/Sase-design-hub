@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { Header } from './Header';
 import { Sider } from './Sider';
 import { ZeroTrustLogPage } from '@/components/pages/ZeroTrustLogPage';
 import { DlpLogPage } from '@/components/pages/DlpLogPage';
@@ -153,16 +152,7 @@ export function AtrustLayout({ children }: AtrustLayoutProps) {
 
   return (
     <div className="aTrust-layout h-screen flex flex-col bg-[#F7F8FA]">
-      {/* 顶部导航栏 */}
-      <Header
-        topMenus={filteredTopMenus}
-        currentTopKey={currentTopKey}
-        subscriptionMode={subscriptionMode}
-        onTopMenuChange={handleTopMenuChange}
-        onSubscriptionChange={handleSubscriptionChange}
-      />
-      
-      {/* 主内容区域 */}
+      {/* 主内容区域 - 只保留左侧侧边栏导航 */}
       <div className="flex flex-1 overflow-hidden">
         {/* 左侧侧边栏 */}
         {filteredMenuItems.length > 0 && (
