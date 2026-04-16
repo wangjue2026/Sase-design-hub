@@ -371,44 +371,39 @@ export function AuthorizationPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
 
   return (
-    <>
-      {/* 标题栏 */}
-      <div className="h-12 flex items-center px-3 box-border border-b border-[#E1E5EB]">
+    <div className="flex flex-col h-full">
+      {/* 标题栏 - 同一行，竖线分隔 */}
+      <div className="h-12 flex items-center px-3 border-b border-[#E1E5EB]">
         <h1 className="text-[16px] font-semibold text-[#2F3540]">授权管理</h1>
-      </div>
-
-      {/* 页面 Tab */}
-      <div className="px-3 pt-3">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-[#F7F9FC] rounded-[2px] p-1">
-            {PAGE_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="data-[state=active]:bg-white data-[state=active]:text-[#1C6EFF] data-[state=active]:shadow-sm"
-                >
-                  <Icon className="w-4 h-4 mr-1.5" />
-                  {tab.label}
-                </TabsTrigger>
-              );
-            })}
+        <span className="w-[1px] h-4 bg-[#E1E5EB] mx-3" />
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
+          <TabsList className="bg-transparent h-auto p-0 gap-4">
+            {PAGE_TABS.map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                variant="underline"
+                className="text-[14px]"
+              >
+                {tab.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
+          <div className="flex-1 overflow-auto px-3 pt-3">
+            <TabsContent value="design-guide" className="mt-0">
+              <DesignGuideContent />
+            </TabsContent>
 
-          <TabsContent value="design-guide" className="mt-4">
-            <DesignGuideContent />
-          </TabsContent>
+            <TabsContent value="demo" className="mt-0">
+              <DemoContent />
+            </TabsContent>
 
-          <TabsContent value="demo" className="mt-0">
-            <DemoContent />
-          </TabsContent>
-
-          <TabsContent value="advantage" className="mt-4">
-            <AdvantageContent />
-          </TabsContent>
+            <TabsContent value="advantage" className="mt-0">
+              <AdvantageContent />
+            </TabsContent>
+          </div>
         </Tabs>
       </div>
-    </>
+    </div>
   );
 }
