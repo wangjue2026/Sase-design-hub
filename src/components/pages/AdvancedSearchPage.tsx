@@ -352,7 +352,7 @@ function DesignGuideContent() {
       <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">规范介绍</h3>
       <div className="w-full overflow-hidden">
         <img 
-          src="/design-guide.jpg" 
+          src="https://aka.doubaocdn.com/s/1Tlw1wGBzt" 
           alt="规范介绍"
           className="w-full h-auto"
         />
