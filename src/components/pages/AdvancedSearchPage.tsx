@@ -911,7 +911,7 @@ function DemoContent() {
 
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
-        <div className="h-full border border-[#E1E5EB] rounded-[2px] overflow-hidden flex flex-col">
+        <div className="h-full rounded-[2px] overflow-hidden flex flex-col">
           <div className="flex-1 overflow-x-scroll overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-separate border-spacing-0" style={{ minWidth: '2200px' }}>
               <thead className="sticky top-0 z-10">
