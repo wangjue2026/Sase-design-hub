@@ -419,8 +419,8 @@ export function AlertManagementPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
 
   return (
-    <>
-      {/* 使用新的 PageHeader 组件 */}
+    <div className="flex flex-col h-full">
+      {/* PageHeader 贴住顶部，与左侧导航栏和右侧无间距 */}
       <PageHeader
         title="告警管理"
         tabs={PAGE_TABS}
@@ -428,12 +428,14 @@ export function AlertManagementPage() {
         onTabChange={setActiveTab}
       />
       
-      {/* 内容区 */}
-      <div className="flex-1 overflow-auto p-3">
-        {activeTab === 'design-guide' && <DesignGuideContent />}
-        {activeTab === 'demo' && <DemoContent />}
-        {activeTab === 'advantage' && <AdvantageContent />}
+      {/* 内容区 - 与页头分开，有灰色间距 */}
+      <div className="flex-1 overflow-auto px-3 pb-3 -mt-[1px]">
+        <div className="bg-white rounded-[2px] h-full">
+          {activeTab === 'design-guide' && <DesignGuideContent />}
+          {activeTab === 'demo' && <DemoContent />}
+          {activeTab === 'advantage' && <AdvantageContent />}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

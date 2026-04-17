@@ -49,26 +49,21 @@ export function AtrustLayout({ children }: AtrustLayoutProps) {
       />
       
       {/* 内容区域 */}
-      <main className="flex-1 overflow-auto p-3">
-        {/* 内容卡片 - 白色背景，圆角 2px */}
-        <div className="bg-white rounded-[2px] min-h-full flex flex-col">
+      <main className="flex-1 flex flex-col overflow-hidden">
+        {/* 页面组件渲染 */}
+        <div className="flex-1 overflow-hidden">
           {PageComponent ? (
             <PageComponent />
           ) : (
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-center">
-                <p className="text-[14px] text-[#6F7785]">
-                  当前选中：<span className="text-[#1C6EFF] font-medium">{selectedKey}</span>
-                </p>
-                <p className="text-[12px] text-[#A1A7B3] mt-2">
-                  页面内容区域
-                </p>
-              </div>
+            <div className="h-full flex items-center justify-center bg-white">
+              <p className="text-[14px] text-[#6F7785]">
+                当前选中：<span className="text-[#1C6EFF] font-medium">{selectedKey}</span>
+              </p>
             </div>
           )}
-          
-          {children}
         </div>
+        
+        {children}
       </main>
     </div>
   );
