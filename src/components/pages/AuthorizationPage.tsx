@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, Monitor, TrendingUp, Shield, Users, Check, Plus, Search } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Shield, Users, Check, Plus, Search, BookOpen, Monitor, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 // Tab配置
 const PAGE_TABS = [
@@ -369,45 +369,29 @@ function AdvantageContent() {
 
 export function AuthorizationPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
+  
+  // 页面 Tab 配置
+  const pageTabs = [
+    { value: 'design-guide', label: '设计指南' },
+    { value: 'demo', label: '体验 DEMO' },
+    { value: 'advantage', label: '优势对比' },
+  ];
 
   return (
     <>
-      {/* 标题栏 */}
-      <div className="h-12 flex items-center px-3 box-border border-b border-[#E1E5EB]">
-        <h1 className="text-[16px] font-semibold text-[#2F3540]">授权管理</h1>
-      </div>
-
-      {/* 页面 Tab */}
-      <div className="px-3 pt-3">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-[#F7F9FC] rounded-[2px] p-1">
-            {PAGE_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="data-[state=active]:bg-white data-[state=active]:text-[#1C6EFF] data-[state=active]:shadow-sm"
-                >
-                  <Icon className="w-4 h-4 mr-1.5" />
-                  {tab.label}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-
-          <TabsContent value="design-guide" className="mt-4">
-            <DesignGuideContent />
-          </TabsContent>
-
-          <TabsContent value="demo" className="mt-0">
-            <DemoContent />
-          </TabsContent>
-
-          <TabsContent value="advantage" className="mt-4">
-            <AdvantageContent />
-          </TabsContent>
-        </Tabs>
+      {/* 使用新的 PageHeader 组件 */}
+      <PageHeader
+        title="授权管理"
+        tabs={pageTabs}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
+      
+      {/* 内容区 */}
+      <div className="flex-1 overflow-auto p-3">
+        {activeTab === 'design-guide' && <DesignGuideContent />}
+        {activeTab === 'demo' && <DemoContent />}
+        {activeTab === 'advantage' && <AdvantageContent />}
       </div>
     </>
   );
