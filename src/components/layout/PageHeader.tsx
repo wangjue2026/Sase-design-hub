@@ -29,7 +29,7 @@ export function PageHeader({ title, tabs, activeTab, onTabChange }: PageHeaderPr
         <div className="h-4 w-px bg-[#E1E5EB] mx-3" />
         
         {/* Tab 选项卡 */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center h-12 gap-4">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.value;
             return (
@@ -37,7 +37,7 @@ export function PageHeader({ title, tabs, activeTab, onTabChange }: PageHeaderPr
                 key={tab.value}
                 onClick={() => onTabChange(tab.value)}
                 className={cn(
-                  "relative h-full flex items-center text-[14px] transition-colors",
+                  "relative h-12 flex items-center text-[14px] transition-colors",
                   isActive
                     ? "text-[#1C6EFF] font-medium"
                     : "text-[#2F3540] font-normal hover:text-[#1C6EFF]"
