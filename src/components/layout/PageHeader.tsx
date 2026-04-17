@@ -37,7 +37,7 @@ export function PageHeader({ title, tabs, activeTab, onTabChange }: PageHeaderPr
                 key={tab.value}
                 onClick={() => onTabChange(tab.value)}
                 className={cn(
-                  "relative text-[14px] transition-colors py-1",
+                  "relative h-full flex items-center text-[14px] transition-colors",
                   isActive
                     ? "text-[#1C6EFF] font-medium"
                     : "text-[#2F3540] font-normal hover:text-[#1C6EFF]"
