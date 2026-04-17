@@ -645,13 +645,14 @@ function DemoContent() {
         <h1 className="text-[16px] font-semibold text-[#2F3540]">零信任安全接入日志</h1>
         <span className="w-[1px] h-4 bg-[#E1E5EB] mx-3" />
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
-          <TabsList className="bg-transparent h-auto p-0 gap-4">
+          <TabsList className="bg-transparent h-12 p-0 gap-4">
             {LOG_TABS.map((tab) => (
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
                 variant="underline"
                 className="text-[14px]"
+                style={{ height: '48px' }}
               >
                 {tab.label}
               </TabsTrigger>
