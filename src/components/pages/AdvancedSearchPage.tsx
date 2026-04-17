@@ -352,8 +352,7 @@ function DesignGuideContent() {
       <div className="bg-[#F7F9FC] rounded-[2px] p-4">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件概述</h3>
         <p className="text-[13px] text-[#6F7785] leading-6">
-          高级搜索组件是一种强大的搜索过滤工具，允许用户通过多个条件组合进行精确搜索。
-          支持字段选择、运算符配置、值输入等功能，提供灵活的数据筛选能力。
+          将多个筛选条件集成在一个搜索框里，可以选择或输入不同的筛选类型和对应的选项进行统一搜索，满足多条件联级筛选。
         </p>
       </div>
 
