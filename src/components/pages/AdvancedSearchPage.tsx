@@ -639,7 +639,7 @@ function DemoContent() {
   const activeCondition = filterConditions.find(c => c.id === activeConditionId);
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full pt-3">
       {/* 分层 Tabs 标题栏 */}
       <div className="flex items-center h-12 px-3 border-b border-[#E1E5EB]">
         <h1 className="text-[16px] font-semibold text-[#2F3540]">零信任安全接入日志</h1>
@@ -1145,7 +1145,7 @@ export function AdvancedSearchPage() {
       />
       
       {/* 内容区 - 与页头分开，有灰色间距 */}
-      <div className="flex-1 overflow-auto px-3 pb-3 -mt-[1px]">
+      <div className="flex-1 overflow-auto p-3">
         <div className="bg-white rounded-[2px] h-full">
           {activeTab === 'design-guide' && <DesignGuideContent />}
           {activeTab === 'demo' && <DemoContent />}
