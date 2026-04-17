@@ -17,7 +17,7 @@ export interface PageHeaderProps {
 // 通用页头组件 - 标题 + Tab 布局
 export function PageHeader({ title, tabs, activeTab, onTabChange }: PageHeaderProps) {
   return (
-    <div className="page-header">
+    <div className="page-header bg-white rounded-[2px] border border-[#D3D7DE] mb-4">
       {/* 标题区与 Tab 区 */}
       <div className="flex items-center h-12 px-3">
         {/* 页面标题 */}
