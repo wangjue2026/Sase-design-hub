@@ -639,7 +639,7 @@ function DemoContent() {
   const activeCondition = filterConditions.find(c => c.id === activeConditionId);
 
   return (
-    <div className="flex flex-col h-full pt-3">
+    <div className="flex flex-col h-full">
       {/* 分层 Tabs 标题栏 */}
       <div className="flex items-center h-12 px-3 border-b border-[#E1E5EB]">
         <h1 className="text-[16px] font-semibold text-[#2F3540]">零信任安全接入日志</h1>
