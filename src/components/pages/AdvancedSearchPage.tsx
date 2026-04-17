@@ -348,79 +348,14 @@ const generateMatchedData = (conditions: FilterCondition[], count: number): type
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="p-6 space-y-6">
-      <div className="bg-[#F7F9FC] rounded-[2px] p-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件概述</h3>
-        <p className="text-[13px] text-[#6F7785] leading-6">
-          将多个筛选条件集成在一个搜索框里，可以选择或输入不同的筛选类型和对应的选项进行统一搜索，满足多条件联级筛选。
-        </p>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">交互流程</h3>
-        
-        <div className="space-y-3">
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">1</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">选择字段</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">点击搜索框，展开字段下拉列表，选择要搜索的字段</p>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">2</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">选择运算符</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">支持 =、≠、in、not in、is null、is not null 等运算符</p>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">3</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">输入值</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">在输入框中输入搜索值，支持 Enter 键确认</p>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">4</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">执行搜索</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">点击搜索按钮或按 Enter 键执行搜索</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">视觉规范</h3>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="border border-[#E1E5EB] rounded-[2px] p-3">
-            <p className="text-[12px] text-[#6F7785] mb-2">边框颜色</p>
-            <div className="flex gap-2">
-              <div className="w-6 h-6 border border-[#D3D7DE] rounded-[2px]" title="常规 #D3D7DE"></div>
-              <div className="w-6 h-6 border border-[#1C6EFF] bg-[#1C6EFF] rounded-[2px]" title="激活 #1C6EFF"></div>
-            </div>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-3">
-            <p className="text-[12px] text-[#6F7785] mb-2">圆角</p>
-            <p className="text-[12px] text-[#2F3540] font-medium">全局锁定 2px</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-3">
-            <p className="text-[12px] text-[#6F7785] mb-2">筛选标签</p>
-            <div className="flex gap-1">
-              <span className="px-2 py-0.5 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540]">字段:</span>
-              <span className="px-1 py-0.5 text-[12px] text-[#1C6EFF] font-medium">运算符</span>
-              <span className="px-2 py-0.5 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540]">值</span>
-            </div>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-3">
-            <p className="text-[12px] text-[#6F7785] mb-2">字号</p>
-            <p className="text-[12px] text-[#2F3540]">筛选标签 12px</p>
-          </div>
-        </div>
+    <div className="h-full overflow-auto p-3">
+      <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">规范介绍</h3>
+      <div className="w-full overflow-hidden">
+        <img 
+          src="/design-guide.jpg" 
+          alt="规范介绍"
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );
