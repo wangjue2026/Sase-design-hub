@@ -349,7 +349,6 @@ const generateMatchedData = (conditions: FilterCondition[], count: number): type
 function DesignGuideContent() {
   return (
     <div className="h-full overflow-auto p-3">
-      <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">规范介绍</h3>
       <div className="w-full overflow-hidden">
         <img 
           src="https://aka.doubaocdn.com/s/1Tlw1wGBzt" 
