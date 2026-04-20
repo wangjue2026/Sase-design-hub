@@ -354,7 +354,7 @@ function DesignGuideContent() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        url: 'https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E4%BA%A4%E4%BA%92%E7%A8%BF%EF%BC%88%E7%BB%84%E4%BB%B6%EF%BC%89%402x.jpg&nonce=86d9f2f8-341e-4415-a05c-ddbccdda52dd&project_id=7628867244226986022&sign=1bb5c3a69f723ea3e9242b70d3231f3bd64cc0b50c6760ce67d50404628b2d31'
+        url: 'https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E4%BA%A4%E4%BA%92%E7%A8%BF%EF%BC%88%E7%BB%84%E4%BB%B6%EF%BC%89%402x+%281%29.jpg&nonce=8d219194-dc06-4878-b38c-b8339f9be316&project_id=7628867244226986022&sign=fd46ef0f5ed8cb693ae8eb25d98c308039e7b05c3baf2c22902f94eddb43785e'
       })
     })
     .then(res => res.json())
