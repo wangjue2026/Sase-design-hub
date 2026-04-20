@@ -347,14 +347,39 @@ const generateMatchedData = (conditions: FilterCondition[], count: number): type
 
 // 设计指南内容
 function DesignGuideContent() {
+  const [imageUrl, setImageUrl] = useState<string>('');
+  
+  useEffect(() => {
+    fetch('/api/get-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: 'https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E4%BA%A4%E4%BA%92%E7%A8%BF%EF%BC%88%E7%BB%84%E4%BB%B6%EF%BC%89%402x.jpg&nonce=86d9f2f8-341e-4415-a05c-ddbccdda52dd&project_id=7628867244226986022&sign=1bb5c3a69f723ea3e9242b70d3231f3bd64cc0b50c6760ce67d50404628b2d31'
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.image) {
+        setImageUrl(data.image);
+      }
+    })
+    .catch(console.error);
+  }, []);
+  
   return (
     <div className="h-full overflow-auto p-3">
       <div className="w-full overflow-hidden">
-        <img 
-          src="https://aka.doubaocdn.com/s/1Tlw1wGBzt" 
-          alt="规范介绍"
-          className="w-full h-auto"
-        />
+        {imageUrl ? (
+          <img 
+            src={imageUrl} 
+            alt="规范介绍"
+            className="w-full h-auto"
+          />
+        ) : (
+          <div className="h-64 flex items-center justify-center bg-[#F7F9FC] rounded-[2px]">
+            <span className="text-[13px] text-[#6F7785]">加载中...</span>
+          </div>
+        )}
       </div>
     </div>
   );
