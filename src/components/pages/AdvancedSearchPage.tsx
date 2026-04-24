@@ -51,6 +51,7 @@ const TABLE_COLUMNS = [
   { key: 'proxyIp', label: '代理IP', width: 80 },
   { key: 'operationType', label: '操作子类型', width: 180 },
   { key: 'result', label: '结果', width: 180 },
+  { key: 'operation', label: '操作', width: 100 },
 ];
 
 // 搜索字段
@@ -859,6 +860,9 @@ function DemoContent() {
                       )}>
                         {row.result}
                       </span>
+                    </td>
+                    <td className="px-3 text-[12px]">
+                      <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
                   </tr>
                 ))}
