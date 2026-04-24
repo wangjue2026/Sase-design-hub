@@ -387,11 +387,7 @@ function DesignGuideContent() {
 
 // 体验DEMO内容
 function DemoContent() {
-  const [activeTab, setActiveTab] = useState('user-log');
-  const [timeQuick, setTimeQuick] = useState('today');
-  const [timeRange] = useState('2025-08-01 00:00:00 至 2025-08-01 23:59:59');
   const [tableData, setTableData] = useState(LOG_DATA);
-  const [isSearchResult, setIsSearchResult] = useState(false);
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
@@ -571,10 +567,8 @@ function DemoContent() {
       const count = Math.floor(Math.random() * 3) + 3;
       const newData = generateMatchedData(completedConditions, count);
       setTableData(newData);
-      setIsSearchResult(true);
     } else {
       setTableData(LOG_DATA);
-      setIsSearchResult(false);
     }
     
     setShowKeywordDropdown(false);
@@ -582,91 +576,15 @@ function DemoContent() {
   }, [filterConditions, keywordInput]);
 
   const handleRefresh = useCallback(() => {
-    if (isSearchResult) {
-      const completedConditions = filterConditions.filter(c => 
-        c.fieldKey && c.operator && (c.value || c.operator === 'is null' || c.operator === 'is not null')
-      );
-      const count = Math.floor(Math.random() * 3) + 3;
-      const newData = generateMatchedData(completedConditions, count);
-      setTableData(newData);
-    } else {
-      setTableData(LOG_DATA);
-    }
-  }, [filterConditions, isSearchResult]);
+    setTableData(LOG_DATA);
+  }, []);
 
   const activeCondition = filterConditions.find(c => c.id === activeConditionId);
 
   return (
     <div className="flex flex-col h-full">
-      {/* 分层 Tabs 标题栏 */}
-      <div className="flex items-center h-12 px-3 border-b border-[#E1E5EB]">
-        <h1 className="text-[16px] font-semibold text-[#2F3540]">零信任安全接入日志</h1>
-        <span className="w-[1px] h-4 bg-[#E1E5EB] mx-3" />
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
-          <TabsList className="bg-transparent h-12 p-0 gap-4">
-            {LOG_TABS.map((tab) => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                variant="underline"
-                className="text-[14px]"
-                style={{ height: '48px' }}
-              >
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="flex items-center gap-4 ml-auto">
-          <a href="#" className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF] transition-colors">
-            导出系统日志
-          </a>
-          <a href="#" className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF] transition-colors">
-            演示日志生成器
-          </a>
-        </div>
-      </div>
-
-      {/* 操作与筛选区 */}
+      {/* 高级搜索框 */}
       <div className="flex items-center gap-2 px-3 pt-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 px-3 text-[12px] font-normal text-[#2F3540] border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] rounded-[2px] bg-white"
-        >
-          导出
-        </Button>
-
-        <div className="flex items-center h-8 border border-[#D3D7DE] rounded-[2px] overflow-hidden">
-          <Select value={timeQuick} onValueChange={setTimeQuick}>
-            <SelectTrigger
-              size="sm"
-              className="h-8 w-[72px] min-w-[72px] text-[12px] rounded-none border-0 bg-white border-r border-[#E5E6EB]"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="rounded-[2px]">
-              {TIME_QUICK_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="text-[12px] h-8 focus:bg-[#E8F4FF] focus:text-[#1C6EFF]"
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <div className="flex items-center h-8 px-2 gap-2 bg-white">
-            <span className="text-[12px] text-[#2F3540] whitespace-nowrap">{timeRange}</span>
-            <button className="flex items-center justify-center w-6 h-6 hover:bg-[#F7F9FC] rounded-[2px] transition-colors">
-              <Calendar className="w-3.5 h-3.5 text-[#A1A7B3]" />
-            </button>
-          </div>
-        </div>
-
-        {/* 高级搜索框 */}
         <div className="relative flex-1" ref={fieldDropdownRef}>
           <div
             ref={searchBoxRef}
@@ -695,13 +613,11 @@ function DemoContent() {
                   )}
                 >
                   <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
-                  
                   {condition.step !== 'operator' && condition.operator && (
                     <span className="text-[#1C6EFF] font-medium px-1">
                       {OPERATORS.find(o => o.value === condition.operator)?.label}
                     </span>
                   )}
-                  
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
                     <input
                       type="text"
@@ -722,7 +638,6 @@ function DemoContent() {
                       autoFocus
                     />
                   )}
-                  
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -734,7 +649,6 @@ function DemoContent() {
                   </button>
                 </div>
               ))}
-              
               <div className="flex items-center shrink-0">
                 <input
                   ref={keywordInputRef}
@@ -759,7 +673,6 @@ function DemoContent() {
                 />
               </div>
             </div>
-            
             {filterConditions.length > 0 && (
               <button
                 onClick={(e) => {
@@ -772,7 +685,6 @@ function DemoContent() {
                 <X className="w-4 h-4 text-[#A1A7B3]" />
               </button>
             )}
-            
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -784,6 +696,7 @@ function DemoContent() {
             </button>
           </div>
 
+          {/* 下拉菜单 */}
           {showKeywordDropdown && (
             <div 
               ref={keywordDropdownRef}
@@ -791,53 +704,68 @@ function DemoContent() {
               className="absolute top-full left-0 mt-1 w-[320px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
             >
               <div className="py-1">
-                <button
-                  onClick={handleAddKeywordFilter}
-                  className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
-                >
-                  {keywordInput ? (
-                    <>以<span className="text-[#1C6EFF] font-medium">关键字</span>筛选项&quot;<span className="text-[#1C6EFF] font-medium">{keywordInput}</span>&quot;搜索</>
-                  ) : (
-                    <>关键字</>
-                  )}
-                </button>
-                
-                {SEARCH_FIELDS.map((field) => (
-                  <button
-                    key={field.key}
-                    onClick={() => handleKeywordSuggestionSelect('field', field)}
-                    className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
-                  >
-                    {keywordInput ? (
-                      <>以<span className="text-[#1C6EFF] font-medium">{field.label}</span>筛选项&quot;<span className="text-[#1C6EFF] font-medium">{keywordInput}</span>&quot;搜索</>
-                    ) : (
-                      <>{field.label}</>
-                    )}
-                  </button>
-                ))}
+                <div className="px-3 py-2 border-b border-[#E1E5EB]">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[12px] text-[#6F7785]">选择字段</span>
+                    <button 
+                      onClick={handleAddKeywordFilter}
+                      className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]"
+                    >
+                      添加关键字
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {SEARCH_FIELDS.slice(0, 12).map((field) => (
+                      <button
+                        key={field.key}
+                        onClick={() => handleFieldSelect(field)}
+                        className="px-2 py-1 text-[12px] text-[#2F3540] bg-[#F7F8FA] rounded-[2px] hover:bg-[#EDF1F7] hover:text-[#1C6EFF] transition-colors"
+                      >
+                        {field.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {keywordInput && (
+                  <div className="p-2 border-b border-[#E1E5EB]">
+                    <div className="px-2 py-1.5 text-[12px] text-[#A1A7B3]">建议操作</div>
+                    <button
+                      onClick={() => handleKeywordSuggestionSelect('all')}
+                      className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] rounded-[2px] transition-colors"
+                    >
+                      搜索 "<span className="text-[#1C6EFF]">{keywordInput}</span>" 在所有字段
+                    </button>
+                  </div>
+                )}
+                <div className="p-2">
+                  <div className="px-2 py-1.5 text-[12px] text-[#A1A7B3]">快捷筛选</div>
+                  <div className="flex flex-wrap gap-1">
+                    {QUICK_FILTERS.map((filter) => (
+                      <button
+                        key={filter.key}
+                        onClick={() => {
+                          setFilterConditions([{
+                            id: generateId(),
+                            fieldKey: filter.key,
+                            fieldLabel: filter.label,
+                            operator: '=',
+                            value: filter.value,
+                            step: 'value',
+                          }]);
+                          setShowKeywordDropdown(false);
+                        }}
+                        className="px-2 py-1 text-[12px] text-[#6F7785] bg-[#F7F8FA] rounded-[2px] hover:bg-[#EDF1F7] hover:text-[#1C6EFF] transition-colors"
+                      >
+                        {filter.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
-          {showFieldDropdown && (
-            <div 
-              onMouseDown={(e) => e.stopPropagation()}
-              className="absolute top-full left-0 mt-1 w-[280px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
-            >
-              <div className="py-1">
-                {SEARCH_FIELDS.map((field) => (
-                  <button
-                    key={field.key}
-                    onClick={() => handleFieldSelect(field)}
-                    className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors"
-                  >
-                    {field.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
+          {/* 运算符选择 */}
           {activeCondition && activeCondition.step === 'operator' && (
             <div 
               onMouseDown={(e) => e.stopPropagation()}
@@ -891,12 +819,6 @@ function DemoContent() {
                       </div>
                     </th>
                   ))}
-                  <th
-                    className="h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] text-left sticky right-0 z-20 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[8px] before:shadow-[-4px_0_8px_rgba(0,0,0,0.08)] before:content-['']"
-                    style={{ width: 100, minWidth: 100 }}
-                  >
-                    操作
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -938,16 +860,6 @@ function DemoContent() {
                         {row.result}
                       </span>
                     </td>
-                    <td className="px-3 text-[12px] bg-white sticky right-0 z-10 relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[8px] before:shadow-[-4px_0_8px_rgba(0,0,0,0.08)] before:content-['']">
-                      <div className="flex items-center gap-2">
-                        <button className="text-[#1C6EFF] hover:text-[#4FA1FF] transition-colors">
-                          详情
-                        </button>
-                        <button className="text-[#1C6EFF] hover:text-[#4FA1FF] transition-colors">
-                          行为洞察
-                        </button>
-                      </div>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -960,7 +872,6 @@ function DemoContent() {
       <div className="flex items-center justify-end h-10 px-3 border-t border-[#E1E5EB]">
         <div className="flex items-center gap-3">
           <span className="text-[12px] text-[#6F7785]">共{tableData.length}项</span>
-          
           <div className="flex items-center gap-1">
             <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
               <ChevronLeft className="w-4 h-4" />
@@ -971,33 +882,6 @@ function DemoContent() {
             <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
               <ChevronRight className="w-4 h-4" />
             </button>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="text-[12px] text-[#6F7785]">每页</span>
-            <Select defaultValue="100">
-              <SelectTrigger
-                size="sm"
-                className="h-7 w-[60px] text-[12px] rounded-[2px] border-[#D3D7DE]"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="rounded-[2px]">
-                <SelectItem value="50" className="text-[12px] h-7">50</SelectItem>
-                <SelectItem value="100" className="text-[12px] h-7">100</SelectItem>
-                <SelectItem value="200" className="text-[12px] h-7">200</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="text-[12px] text-[#6F7785]">前往</span>
-            <input
-              type="text"
-              defaultValue="1"
-              className="w-10 h-7 px-2 text-[12px] text-center border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] focus:outline-none"
-            />
-            <span className="text-[12px] text-[#6F7785]">页</span>
           </div>
         </div>
       </div>
