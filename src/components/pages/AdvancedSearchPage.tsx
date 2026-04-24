@@ -810,7 +810,7 @@ function DemoContent() {
                         "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
                         "border-r border-[#E1E5EB]",
                         "text-left",
-                        index === 0 && "pl-4 sticky left-0 z-20 bg-[#EDF1F7]"
+                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 z-20 bg-[#EDF1F7] shadow-[-4px_0_8px_rgba(0,0,0,0.08)]"
                       )}
                       style={{ width: column.width, minWidth: column.width }}
                     >
@@ -828,7 +828,7 @@ function DemoContent() {
                     key={row.id}
                     className="h-10 hover:bg-[#F7F9FC] border-b border-[#E1E5EB] last:border-b-0"
                   >
-                    <td className="pl-4 pr-3 text-[12px] text-[#2F3540] bg-white sticky left-0 z-10">
+                    <td className="pl-4 pr-3 text-[12px] text-[#2F3540] bg-white">
                       {row.time}
                     </td>
                     <td className="px-3 text-[12px] text-[#2F3540]">{row.user}</td>
@@ -861,7 +861,7 @@ function DemoContent() {
                         {row.result}
                       </span>
                     </td>
-                    <td className="px-3 text-[12px]">
+                    <td className="px-3 text-[12px] bg-white sticky right-0 shadow-[-4px_0_8px_rgba(0,0,0,0.08)]">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
                   </tr>
