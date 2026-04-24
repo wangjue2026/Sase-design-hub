@@ -33,6 +33,15 @@ const TIME_QUICK_OPTIONS = [
   { value: 'custom', label: '自定义' },
 ];
 
+// 快捷筛选选项
+const QUICK_FILTERS = [
+  { key: 'level-high', label: '高危', value: 'high' },
+  { key: 'level-medium', label: '中危', value: 'medium' },
+  { key: 'level-low', label: '低危', value: 'low' },
+  { key: 'status-success', label: '成功', value: 'success' },
+  { key: 'status-fail', label: '失败', value: 'fail' },
+];
+
 // 表格列定义
 const TABLE_COLUMNS = [
   { key: 'time', label: '时间', width: 180 },
