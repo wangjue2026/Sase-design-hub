@@ -449,6 +449,7 @@ function DemoContent() {
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
+  const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -458,10 +459,12 @@ function DemoContent() {
       const isInsideSearchBox = searchBoxRef.current && searchBoxRef.current.contains(target);
       const isInsideFieldDropdown = fieldDropdownRef.current && fieldDropdownRef.current.contains(target);
       const isInsideKeywordDropdown = keywordDropdownRef.current && keywordDropdownRef.current.contains(target);
+      const isInsideAdvancedFilter = advancedFilterRef.current && advancedFilterRef.current.contains(target);
       
-      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown) {
+      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
+        setShowAdvancedFilter(false);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
           searchBoxRef.current.blur();
@@ -709,7 +712,6 @@ function DemoContent() {
                   value={keywordInput}
                   onChange={(e) => handleKeywordInput(e.target.value)}
                   onFocus={() => setShowKeywordDropdown(true)}
-                  onBlur={() => setShowKeywordDropdown(false)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       if (keywordInput.trim()) {
@@ -753,6 +755,7 @@ function DemoContent() {
           {/* 高级筛选面板 */}
           {showAdvancedFilter && (
             <div 
+              ref={advancedFilterRef}
               onMouseDown={(e) => e.stopPropagation()}
               className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
             >
