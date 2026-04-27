@@ -811,10 +811,13 @@ function DemoContent() {
                 </div>
                 
                 {/* 底部更多按钮 */}
-                <div className="mt-4 pt-3 border-t border-[#E1E5EB] flex justify-end">
+                <div className="mt-4 flex items-center border-t border-[#E1E5EB] pt-3">
+                  <div className="flex-1" />
                   <button className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]">
                     <span>更多</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
                   </button>
                 </div>
               </div>
