@@ -769,26 +769,19 @@ function DemoContent() {
                       <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
                       <div className="space-y-2 max-h-[280px] overflow-y-auto pr-2">
                         {category.fields.map((field) => (
-                          return (
-                            <button
-                              key={field.key}
-                              className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                            >
-                              {/* 图标 */}
-                              {field.type === 'input' ? (
-                                <Search className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
-                              ) : (
-                                <CheckSquare className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
-                              )}
-                              
-                              {/* 名称 */}
-                              <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
-                              
-                              {/* JSON字段 */}
-                              <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
-                            </button>
-                          );
-                        })}
+                          <button
+                            key={field.key}
+                            className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                          >
+                            {field.type === 'input' ? (
+                              <Search className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                            ) : (
+                              <CheckSquare className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                            )}
+                            <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
+                            <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
+                          </button>
+                        ))}
                       </div>
                     </div>
                   ))}
