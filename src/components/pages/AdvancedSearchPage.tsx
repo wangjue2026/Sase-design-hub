@@ -9,6 +9,9 @@ import {
   ChevronRight,
   Search,
   X,
+  Check,
+  Filter,
+  CheckSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -74,40 +77,40 @@ const FILTER_CATEGORIES = [
   {
     title: '用户信息',
     fields: [
-      { key: 'user', label: '用户名', fieldKey: 'user.name', hasInput: true },
-      { key: 'displayName', label: '显示名', fieldKey: 'actor.displayName', hasInput: true },
-      { key: 'organization', label: '所属组织架构', fieldKey: 'actor.groupPath', hasInput: true },
-      { key: 'userDirectory', label: '所属用户目录', fieldKey: 'actor.domain', hasCheckbox: true },
-      { key: 'authServer', label: '认证服务器', fieldKey: 'actor.loginDomain', hasCheckbox: true },
+      { key: 'user', label: '用户名', fieldKey: 'actor.name', type: 'input' },
+      { key: 'displayName', label: '显示名', fieldKey: 'actor.displayName', type: 'input' },
+      { key: 'organization', label: '所属组织架构', fieldKey: 'actor.groupPath', type: 'input' },
+      { key: 'userDirectory', label: '所属用户目录', fieldKey: 'actor.domain', type: 'select', defaultSelected: true },
+      { key: 'authServer', label: '认证服务器', fieldKey: 'actor.loginDomain', type: 'select', defaultSelected: true },
     ],
   },
   {
     title: '终端信息',
     fields: [
-      { key: 'terminalName', label: '终端名称', fieldKey: 'src.dvc.hostname', hasInput: true },
-      { key: 'macAddress', label: 'MAC地址', fieldKey: 'src.dvc.mac', hasInput: true },
-      { key: 'terminalId', label: '终端ID', fieldKey: 'src.dvc.id', hasInput: true },
-      { key: 'terminalAnalysis', label: '终端分析', fieldKey: 'src.dvc.tags', hasCheckbox: true },
+      { key: 'terminalName', label: '终端名称', fieldKey: 'src.dvc.hostname', type: 'input' },
+      { key: 'macAddress', label: 'MAC地址', fieldKey: 'src.dvc.mac', type: 'input' },
+      { key: 'terminalId', label: '终端ID', fieldKey: 'src.dvc.id', type: 'input' },
+      { key: 'terminalAnalysis', label: '终端分析', fieldKey: 'src.dvc.tags', type: 'select', defaultSelected: true },
     ],
   },
   {
     title: '网络与位置信息',
     fields: [
-      { key: 'clientIp', label: '客户端源IP', fieldKey: 'src.ip', hasInput: true },
-      { key: 'ipAnalysis', label: 'IP分析', fieldKey: 'src.ipTags', hasCheckbox: true },
-      { key: 'ipLocation', label: 'IP归属地', fieldKey: 'src.geo._addr', hasInput: true },
-      { key: 'ipCountry', label: 'IP归属国家', fieldKey: 'src.geo.country', hasCheckbox: true },
-      { key: 'ipCity', label: 'IP归属城市', fieldKey: 'src.geo.city', hasCheckbox: true },
+      { key: 'clientIp', label: '客户端源IP', fieldKey: 'src.ip', type: 'input' },
+      { key: 'ipAnalysis', label: 'IP分析', fieldKey: 'src.ipTags', type: 'select', defaultSelected: true },
+      { key: 'ipLocation', label: 'IP归属地', fieldKey: 'src.geo._addr', type: 'input' },
+      { key: 'ipCountry', label: 'IP归属国家', fieldKey: 'src.geo.country', type: 'select', defaultSelected: true },
+      { key: 'ipCity', label: 'IP归属城市', fieldKey: 'src.geo.city', type: 'select', defaultSelected: true },
     ],
   },
   {
     title: '操作行为与目标',
     fields: [
-      { key: 'mainType', label: '操作类型', fieldKey: 'event.mainType', hasCheckbox: true },
-      { key: 'subType', label: '操作子类型', fieldKey: 'event.subType', hasCheckbox: true },
-      { key: 'targetType', label: '操作对象', fieldKey: 'target.type', hasInput: true },
-      { key: 'targetName', label: '操作内容', fieldKey: 'target.name', hasInput: true },
-      { key: 'targetId', label: '客体ID', fieldKey: 'target.id', hasInput: true },
+      { key: 'mainType', label: '操作类型', fieldKey: 'event.mainType', type: 'select', defaultSelected: true },
+      { key: 'subType', label: '操作子类型', fieldKey: 'event.subType', type: 'select', defaultSelected: true },
+      { key: 'targetType', label: '操作对象', fieldKey: 'target.type', type: 'input' },
+      { key: 'targetName', label: '操作内容', fieldKey: 'target.name', type: 'input' },
+      { key: 'targetId', label: '客体ID', fieldKey: 'target.id', type: 'input' },
     ],
   },
 ];
@@ -756,47 +759,65 @@ function DemoContent() {
           {showAdvancedFilter && (
             <div 
               ref={advancedFilterRef}
-              className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+              className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+              style={{ width: 960 }}
             >
-              <div className="max-h-[400px] overflow-y-auto p-4">
-                <div className="grid grid-cols-2 gap-6">
+              <div className="p-4">
+                <div className="grid grid-cols-4 divide-x divide-[#E1E5EB]">
                   {FILTER_CATEGORIES.map((category) => (
-                    <div key={category.title}>
-                      <div className="text-[13px] font-semibold text-[#2F3540] mb-3">{category.title}</div>
-                      <div className="space-y-2">
-                        {category.fields.map((field) => (
-                          <div key={field.key} className="flex items-center gap-2">
-                            {field.hasCheckbox && (
-                              <input
-                                type="checkbox"
-                                className="w-4 h-4 rounded border-[#D3D7DE] text-[#1C6EFF] focus:ring-[#1C6EFF]"
-                              />
-                            )}
-                            {field.hasInput && (
-                              <div className="relative flex-1">
-                                <input
-                                  type="text"
-                                  placeholder={field.label}
-                                  className="w-full h-7 pl-7 pr-2 text-[12px] border border-[#D3D7DE] rounded-[2px] focus:outline-none focus:border-[#1C6EFF]"
-                                />
-                                <svg className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#A1A7B3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <circle cx="11" cy="11" r="8" />
-                                  <path d="m21 21-4.35-4.35" />
-                                </svg>
+                    <div key={category.title} className="px-4 first:pl-0 last:pr-0">
+                      <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
+                      <div className="space-y-2 max-h-[280px] overflow-y-auto pr-2">
+                        {category.fields.map((field) => {
+                          const isSelected = field.defaultSelected;
+                          return (
+                            <button
+                              key={field.key}
+                              className={cn(
+                                "w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left",
+                                isSelected 
+                                  ? "bg-[#EDF4FF] border border-[#1C6EFF]" 
+                                  : "bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                              )}
+                            >
+                              {/* 选择框 */}
+                              <div className={cn(
+                                "w-4 h-4 rounded-full border flex items-center justify-center shrink-0",
+                                isSelected 
+                                  ? "bg-[#1C6EFF] border-[#1C6EFF]" 
+                                  : "border-[#D3D7DE]"
+                              )}>
+                                {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
                               </div>
-                            )}
-                            {!field.hasCheckbox && !field.hasInput && (
-                              <span className="text-[12px] text-[#2F3540]">{field.label}</span>
-                            )}
-                            <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
-                          </div>
-                        ))}
+                              
+                              {/* 图标 */}
+                              {field.type === 'input' ? (
+                                <Search className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                              ) : (
+                                <CheckSquare className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                              )}
+                              
+                              {/* 名称 */}
+                              <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
+                              
+                              {/* JSON字段 */}
+                              <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   ))}
                 </div>
+                
+                {/* 底部更多按钮 */}
+                <div className="mt-4 pt-3 border-t border-[#E1E5EB] flex justify-end">
+                  <button className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]">
+                    <span>更多</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-
             </div>
           )}
 
