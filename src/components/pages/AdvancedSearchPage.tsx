@@ -643,8 +643,7 @@ function DemoContent() {
           <div
             ref={searchBoxRef}
             onClick={() => {
-              keywordInputRef.current?.focus();
-              setShowKeywordDropdown(true);
+              setShowAdvancedFilter(true);
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -654,7 +653,7 @@ function DemoContent() {
             tabIndex={0}
             className={cn(
               "flex items-center min-h-8 bg-[#F7F8FA] border rounded-[2px]",
-              showFieldDropdown || showKeywordDropdown ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+              showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
             <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden">
@@ -748,23 +747,6 @@ function DemoContent() {
             >
               <Search className="w-4 h-4 text-white" />
             </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowAdvancedFilter(!showAdvancedFilter);
-              }}
-              className={cn(
-                "flex items-center justify-center w-8 h-8 border transition-colors shrink-0 rounded-[2px]",
-                showAdvancedFilter 
-                  ? "bg-[#1C6EFF] border-[#1C6EFF] hover:bg-[#4FA1FF]" 
-                  : "bg-white border-[#D3D7DE] hover:border-[#1C6EFF]"
-              )}
-              title="高级筛选"
-            >
-              <svg className={cn("w-4 h-4", showAdvancedFilter ? "text-white" : "text-[#6F7785]")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-              </svg>
-            </button>
           </div>
 
           {/* 高级筛选面板 */}
@@ -822,74 +804,6 @@ function DemoContent() {
             </div>
           )}
 
-          {/* 下拉菜单 */}
-          {showKeywordDropdown && (
-            <div 
-              ref={keywordDropdownRef}
-              onMouseDown={(e) => e.stopPropagation()}
-              className="absolute top-full left-0 mt-1 w-[320px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-h-[300px] overflow-y-auto"
-            >
-              <div className="py-1">
-                <div className="px-3 py-2 border-b border-[#E1E5EB]">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[12px] text-[#6F7785]">选择字段</span>
-                    <button 
-                      onClick={handleAddKeywordFilter}
-                      className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]"
-                    >
-                      添加关键字
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {SEARCH_FIELDS.slice(0, 12).map((field) => (
-                      <button
-                        key={field.key}
-                        onClick={() => handleFieldSelect(field)}
-                        className="px-2 py-1 text-[12px] text-[#2F3540] bg-[#F7F8FA] rounded-[2px] hover:bg-[#EDF1F7] hover:text-[#1C6EFF] transition-colors"
-                      >
-                        {field.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {keywordInput && (
-                  <div className="p-2 border-b border-[#E1E5EB]">
-                    <div className="px-2 py-1.5 text-[12px] text-[#A1A7B3]">建议操作</div>
-                    <button
-                      onClick={() => handleKeywordSuggestionSelect('all')}
-                      className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] rounded-[2px] transition-colors"
-                    >
-                      搜索 "<span className="text-[#1C6EFF]">{keywordInput}</span>" 在所有字段
-                    </button>
-                  </div>
-                )}
-                <div className="p-2">
-                  <div className="px-2 py-1.5 text-[12px] text-[#A1A7B3]">快捷筛选</div>
-                  <div className="flex flex-wrap gap-1">
-                    {QUICK_FILTERS.map((filter) => (
-                      <button
-                        key={filter.key}
-                        onClick={() => {
-                          setFilterConditions([{
-                            id: generateId(),
-                            fieldKey: filter.key,
-                            fieldLabel: filter.label,
-                            operator: '=',
-                            value: filter.value,
-                            step: 'value',
-                          }]);
-                          setShowKeywordDropdown(false);
-                        }}
-                        className="px-2 py-1 text-[12px] text-[#6F7785] bg-[#F7F8FA] rounded-[2px] hover:bg-[#EDF1F7] hover:text-[#1C6EFF] transition-colors"
-                      >
-                        {filter.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* 运算符选择 */}
           {activeCondition && activeCondition.step === 'operator' && (
