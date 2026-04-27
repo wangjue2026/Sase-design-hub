@@ -823,6 +823,26 @@ function DemoContent() {
                 {/* 展开更多筛选内容 */}
                 {showMoreFilters && (
                   <div className="mt-4">
+                    {/* 收起按钮 - 在三列上方 */}
+                    <div className="mb-3 flex items-center justify-end">
+                      <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
+                      <button
+                        onClick={() => setShowMoreFilters(!showMoreFilters)}
+                        className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
+                      >
+                        <span>收起</span>
+                        <svg
+                          className="w-4 h-4 transition-transform"
+                          style={{ transform: 'rotate(0deg)' }}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <polyline points="18 15 12 9 6 15" />
+                        </svg>
+                      </button>
+                    </div>
                     {/* 更多分组 */}
                     <div className="grid grid-cols-3 gap-4">
                       {MORE_FILTER_CATEGORIES.map((category) => (
@@ -846,26 +866,6 @@ function DemoContent() {
                           </div>
                         </div>
                       ))}
-                    </div>
-                    {/* 收起按钮 - 保持横线+收起按钮在同一行 */}
-                    <div className="mt-4 flex items-center justify-end">
-                      <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
-                      <button
-                        onClick={() => setShowMoreFilters(!showMoreFilters)}
-                        className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
-                      >
-                        <span>收起</span>
-                        <svg
-                          className="w-4 h-4 transition-transform"
-                          style={{ transform: 'rotate(0deg)' }}
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <polyline points="18 15 12 9 6 15" />
-                        </svg>
-                      </button>
                     </div>
                   </div>
                 )}
