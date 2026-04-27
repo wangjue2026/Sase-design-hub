@@ -709,6 +709,7 @@ function DemoContent() {
                   value={keywordInput}
                   onChange={(e) => handleKeywordInput(e.target.value)}
                   onFocus={() => setShowKeywordDropdown(true)}
+                  onBlur={() => setShowKeywordDropdown(false)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       if (keywordInput.trim()) {
