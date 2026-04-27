@@ -823,40 +823,41 @@ function DemoContent() {
                 {/* 展开更多筛选内容 */}
                 {showMoreFilters && (
                   <div className="mt-4">
-                    {/* 更多分组 - 右侧收起按钮 */}
-                    <div className="flex gap-4">
-                      <div className="grid grid-cols-3 gap-4 flex-1">
-                        {MORE_FILTER_CATEGORIES.map((category) => (
-                          <div key={category.title}>
-                            <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
-                            <div className="flex flex-col gap-1.5">
-                              {category.fields.map((field) => (
-                                <button
-                                  key={field.key}
-                                  className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                                >
-                                  {field.type === 'input' ? (
-                                    <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
-                                  ) : (
-                                    <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
-                                  )}
-                                  <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
-                                  <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
-                                </button>
-                              ))}
-                            </div>
+                    {/* 更多分组 */}
+                    <div className="grid grid-cols-3 gap-4">
+                      {MORE_FILTER_CATEGORIES.map((category) => (
+                        <div key={category.title}>
+                          <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
+                          <div className="flex flex-col gap-1.5">
+                            {category.fields.map((field) => (
+                              <button
+                                key={field.key}
+                                className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                              >
+                                {field.type === 'input' ? (
+                                  <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                                ) : (
+                                  <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                                )}
+                                <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
+                                <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
+                              </button>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                      {/* 收起按钮 - 放在右侧 */}
+                        </div>
+                      ))}
+                    </div>
+                    {/* 收起按钮 - 保持横线+收起按钮在同一行 */}
+                    <div className="mt-4 flex items-center justify-end">
+                      <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
                       <button
                         onClick={() => setShowMoreFilters(!showMoreFilters)}
-                        className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC] shrink-0"
+                        className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
                       >
-                        <span>{showMoreFilters ? '收起' : '更多'}</span>
+                        <span>收起</span>
                         <svg
                           className="w-4 h-4 transition-transform"
-                          style={{ transform: showMoreFilters ? 'rotate(0deg)' : 'rotate(180deg)' }}
+                          style={{ transform: 'rotate(0deg)' }}
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -866,28 +867,6 @@ function DemoContent() {
                         </svg>
                       </button>
                     </div>
-                  </div>
-                )}
-
-                {/* 未展开时的更多按钮 */}
-                {!showMoreFilters && (
-                  <div className="mt-4 flex items-center justify-end">
-                    <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
-                    <button
-                      onClick={() => setShowMoreFilters(!showMoreFilters)}
-                      className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
-                    >
-                      <span>更多</span>
-                      <svg
-                        className="w-4 h-4 transition-transform rotate-180"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <polyline points="18 15 12 9 6 15" />
-                      </svg>
-                    </button>
                   </div>
                 )}
               </div>
