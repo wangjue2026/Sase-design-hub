@@ -843,10 +843,10 @@ function DemoContent() {
                         </svg>
                       </button>
                     </div>
-                    {/* 更多分组 - 与上方4列对齐 */}
-                    <div className="grid grid-cols-4 gap-4">
-                      {MORE_FILTER_CATEGORIES.map((category, index) => (
-                        <div key={category.title} className={index === 0 ? 'col-span-2' : ''}>
+                    {/* 更多分组 - 与上方前三列对齐（第四列空出） */}
+                    <div className="grid grid-cols-3 gap-4">
+                      {MORE_FILTER_CATEGORIES.map((category) => (
+                        <div key={category.title}>
                           <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
                           <div className="flex flex-col gap-1.5">
                             {category.fields.map((field) => (
