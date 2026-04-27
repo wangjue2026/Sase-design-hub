@@ -768,28 +768,12 @@ function DemoContent() {
                     <div key={category.title} className="px-4 first:pl-0 last:pr-0">
                       <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
                       <div className="space-y-2 max-h-[280px] overflow-y-auto pr-2">
-                        {category.fields.map((field) => {
-                          const isSelected = field.defaultSelected;
+                        {category.fields.map((field) => (
                           return (
                             <button
                               key={field.key}
-                              className={cn(
-                                "w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left",
-                                isSelected 
-                                  ? "bg-[#EDF4FF] border border-[#1C6EFF]" 
-                                  : "bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                              )}
+                              className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                             >
-                              {/* 选择框 */}
-                              <div className={cn(
-                                "w-4 h-4 rounded-full border flex items-center justify-center shrink-0",
-                                isSelected 
-                                  ? "bg-[#1C6EFF] border-[#1C6EFF]" 
-                                  : "border-[#D3D7DE]"
-                              )}>
-                                {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
-                              </div>
-                              
                               {/* 图标 */}
                               {field.type === 'input' ? (
                                 <Search className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
