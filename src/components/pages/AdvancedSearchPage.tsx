@@ -448,7 +448,9 @@ function DesignGuideContent() {
     })
     .catch(console.error);
   }, []);
-  
+
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+
   return (
     <div className="h-full overflow-auto p-3">
       <div className="w-full overflow-hidden">
