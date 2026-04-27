@@ -869,6 +869,28 @@ function DemoContent() {
                     </div>
                   </div>
                 )}
+
+                {/* 未展开时的更多按钮 */}
+                {!showMoreFilters && (
+                  <div className="mt-4 flex items-center justify-end">
+                    <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
+                    <button
+                      onClick={() => setShowMoreFilters(!showMoreFilters)}
+                      className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
+                    >
+                      <span>更多</span>
+                      <svg
+                        className="w-4 h-4 transition-transform rotate-180"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <polyline points="18 15 12 9 6 15" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
