@@ -774,9 +774,9 @@ function DemoContent() {
                             className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                           >
                             {field.type === 'input' ? (
-                              <Search className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                              <img src="https://aka.doubaocdn.com/s/I7xr1wJpV2" alt="搜索" className="w-3.5 h-3.5 shrink-0" />
                             ) : (
-                              <CheckSquare className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                              <img src="https://aka.doubaocdn.com/s/I7xr1wJpV2" alt="选择" className="w-3.5 h-3.5 shrink-0" />
                             )}
                             <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
                             <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
