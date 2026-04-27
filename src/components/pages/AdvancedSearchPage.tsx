@@ -843,8 +843,8 @@ function DemoContent() {
                         </svg>
                       </button>
                     </div>
-                    {/* 更多分组 - 与上方前三列对齐（第四列空出） */}
-                    <div className="grid grid-cols-3 gap-4">
+                    {/* 更多分组 - 与上方四列对齐（第四列空出） */}
+                    <div className="grid grid-cols-4 gap-4">
                       {MORE_FILTER_CATEGORIES.map((category) => (
                         <div key={category.title}>
                           <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
