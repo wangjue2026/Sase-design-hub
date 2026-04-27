@@ -115,6 +115,33 @@ const FILTER_CATEGORIES = [
   },
 ];
 
+// 更多筛选字段分类（展开时显示）
+const MORE_FILTER_CATEGORIES = [
+  {
+    title: '结果与风险信息',
+    fields: [
+      { key: 'riskLevel', label: '风险等级', fieldKey: 'security.riskLevel', type: 'select' },
+      { key: 'isRisk', label: '是否安全日志', fieldKey: '_isRisk', type: 'select' },
+      { key: 'result', label: '结果', fieldKey: 'event.result', type: 'select' },
+    ],
+  },
+  {
+    title: '安全策略信息',
+    fields: [
+      { key: 'aclName', label: 'ACL策略名称', fieldKey: 'acl.name', type: 'input' },
+      { key: 'aclCode', label: 'ACL策略编号', fieldKey: 'acl.code', type: 'input' },
+    ],
+  },
+  {
+    title: '其他',
+    fields: [
+      { key: 'eventId', label: '日志ID', fieldKey: 'event.id', type: 'input' },
+      { key: 'sessionId', label: '会话ID', fieldKey: 'actor.sTraceId', type: 'input' },
+      { key: 'dataSource', label: '数据来源', fieldKey: 'vendor._datasource', type: 'select' },
+    ],
+  },
+];
+
 // 运算符选项
 const OPERATORS = [
   { value: '=', label: '=', description: '等于' },
@@ -447,10 +474,12 @@ function DemoContent() {
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(false);
   const [filterPanelWidth, setFilterPanelWidth] = useState(960);
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
+  const [moreSearchInput, setMoreSearchInput] = useState('');
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
   const advancedFilterRef = useRef<HTMLDivElement>(null);
@@ -789,14 +818,69 @@ function DemoContent() {
                     </div>
                   ))}
                 </div>
-                
-                {/* 底部更多按钮 */}
+
+                {/* 展开更多筛选内容 */}
+                {showMoreFilters && (
+                  <div className="mt-4">
+                    {/* 全局搜索框 */}
+                    <div className="mb-4">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="输入关键字搜索..."
+                          className="flex-1 h-8 px-3 text-[13px] border border-[#1C6EFF] rounded focus:outline-none focus:border-[#1458CC]"
+                        />
+                        <button className="h-8 px-3 bg-[#1C6EFF] text-white rounded hover:bg-[#1458CC] flex items-center gap-1.5">
+                          <Search className="w-3.5 h-3.5" />
+                          <span className="text-[13px]">搜索</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 更多分组 */}
+                    <div className="grid grid-cols-3 gap-4">
+                      {MORE_FILTER_CATEGORIES.map((category) => (
+                        <div key={category.title}>
+                          <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
+                          <div className="flex flex-col gap-1.5">
+                            {category.fields.map((field) => (
+                              <button
+                                key={field.key}
+                                className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                              >
+                                {field.type === 'input' ? (
+                                  <img src="https://aka.doubaocdn.com/s/I7xr1wJpV2" alt="搜索" className="w-3.5 h-3.5 shrink-0" />
+                                ) : (
+                                  <img src="https://aka.doubaocdn.com/s/I7xr1wJpV2" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                                )}
+                                <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
+                                <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 底部收起按钮 */}
                 <div className="mt-4 flex items-center justify-end">
                   <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
-                  <button className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]">
-                    <span>更多</span>
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="6 9 12 15 18 9" />
+                  <button
+                    onClick={() => setShowMoreFilters(!showMoreFilters)}
+                    className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
+                  >
+                    <span>{showMoreFilters ? '收起' : '更多'}</span>
+                    <svg
+                      className="w-4 h-4 transition-transform"
+                      style={{ transform: showMoreFilters ? 'rotate(0deg)' : 'rotate(180deg)' }}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <polyline points="18 15 12 9 6 15" />
                     </svg>
                   </button>
                 </div>
