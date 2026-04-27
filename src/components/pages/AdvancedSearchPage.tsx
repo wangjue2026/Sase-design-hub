@@ -447,6 +447,7 @@ function DemoContent() {
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
+  const [filterPanelWidth, setFilterPanelWidth] = useState(960);
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
@@ -649,6 +650,8 @@ function DemoContent() {
           <div
             ref={searchBoxRef}
             onClick={() => {
+              const width = searchBoxRef.current?.offsetWidth || 960;
+              setFilterPanelWidth(Math.max(960, width));
               setShowAdvancedFilter(true);
             }}
             onKeyDown={(e) => {
@@ -760,7 +763,7 @@ function DemoContent() {
             <div 
               ref={advancedFilterRef}
               className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
-              style={{ width: 960 }}
+              style={{ width: filterPanelWidth }}
             >
               <div className="p-4">
                 <div className="grid grid-cols-4">
