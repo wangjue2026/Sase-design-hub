@@ -756,7 +756,6 @@ function DemoContent() {
           {showAdvancedFilter && (
             <div 
               ref={advancedFilterRef}
-              onMouseDown={(e) => e.stopPropagation()}
               className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
             >
               <div className="max-h-[400px] overflow-y-auto p-4">
