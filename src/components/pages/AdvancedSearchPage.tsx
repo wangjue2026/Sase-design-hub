@@ -811,8 +811,8 @@ function DemoContent() {
                 </div>
                 
                 {/* 底部更多按钮 */}
-                <div className="mt-4 flex items-center border-t border-[#E1E5EB] pt-3">
-                  <div className="flex-1" />
+                <div className="mt-4 flex items-center justify-end">
+                  <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
                   <button className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]">
                     <span>更多</span>
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
