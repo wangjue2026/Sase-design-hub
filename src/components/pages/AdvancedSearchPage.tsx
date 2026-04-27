@@ -763,7 +763,7 @@ function DemoContent() {
               style={{ width: 960 }}
             >
               <div className="p-4">
-                <div className="grid grid-cols-4 divide-x divide-[#E1E5EB]">
+                <div className="grid grid-cols-4">
                   {FILTER_CATEGORIES.map((category) => (
                     <div key={category.title} className="px-4 first:pl-0 last:pr-0">
                       <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
