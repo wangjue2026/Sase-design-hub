@@ -449,8 +449,6 @@ function DesignGuideContent() {
     .catch(console.error);
   }, []);
 
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
-
   return (
     <div className="h-full overflow-auto p-3">
       <div className="w-full overflow-hidden">
@@ -482,6 +480,7 @@ function DemoContent() {
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
   const [moreSearchInput, setMoreSearchInput] = useState('');
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
   const advancedFilterRef = useRef<HTMLDivElement>(null);
