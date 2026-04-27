@@ -1,6 +1,6 @@
 'use client';
 
-import { SearchOutlined } from '@ant-design/icons';
+import { Search } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -91,7 +91,7 @@ export function Header({
       <div className="actions-area flex items-center mr-4 shrink-0">
         {/* 搜索图标 */}
         <button className="p-2 hover:bg-[#F7F9FC] rounded-md transition-colors">
-          <SearchOutlined className="text-base text-[#6F7785] cursor-pointer hover:text-[#1C6EFF]" />
+          <Search className="w-4 h-4 text-[#6F7785] cursor-pointer hover:text-[#1C6EFF]" />
         </button>
         
         {/* 用户账号 */}
