@@ -69,6 +69,49 @@ const SEARCH_FIELDS = TABLE_COLUMNS.map(col => ({
   label: col.label,
 }));
 
+// 高级筛选面板字段分类
+const FILTER_CATEGORIES = [
+  {
+    title: '用户信息',
+    fields: [
+      { key: 'user', label: '用户名', fieldKey: 'user.name', hasInput: true },
+      { key: 'displayName', label: '显示名', fieldKey: 'actor.displayName', hasInput: true },
+      { key: 'organization', label: '所属组织架构', fieldKey: 'actor.groupPath', hasInput: true },
+      { key: 'userDirectory', label: '所属用户目录', fieldKey: 'actor.domain', hasCheckbox: true },
+      { key: 'authServer', label: '认证服务器', fieldKey: 'actor.loginDomain', hasCheckbox: true },
+    ],
+  },
+  {
+    title: '终端信息',
+    fields: [
+      { key: 'terminalName', label: '终端名称', fieldKey: 'src.dvc.hostname', hasInput: true },
+      { key: 'macAddress', label: 'MAC地址', fieldKey: 'src.dvc.mac', hasInput: true },
+      { key: 'terminalId', label: '终端ID', fieldKey: 'src.dvc.id', hasInput: true },
+      { key: 'terminalAnalysis', label: '终端分析', fieldKey: 'src.dvc.tags', hasCheckbox: true },
+    ],
+  },
+  {
+    title: '网络与位置信息',
+    fields: [
+      { key: 'clientIp', label: '客户端源IP', fieldKey: 'src.ip', hasInput: true },
+      { key: 'ipAnalysis', label: 'IP分析', fieldKey: 'src.ipTags', hasCheckbox: true },
+      { key: 'ipLocation', label: 'IP归属地', fieldKey: 'src.geo._addr', hasInput: true },
+      { key: 'ipCountry', label: 'IP归属国家', fieldKey: 'src.geo.country', hasCheckbox: true },
+      { key: 'ipCity', label: 'IP归属城市', fieldKey: 'src.geo.city', hasCheckbox: true },
+    ],
+  },
+  {
+    title: '操作行为与目标',
+    fields: [
+      { key: 'mainType', label: '操作类型', fieldKey: 'event.mainType', hasCheckbox: true },
+      { key: 'subType', label: '操作子类型', fieldKey: 'event.subType', hasCheckbox: true },
+      { key: 'targetType', label: '操作对象', fieldKey: 'target.type', hasInput: true },
+      { key: 'targetName', label: '操作内容', fieldKey: 'target.name', hasInput: true },
+      { key: 'targetId', label: '客体ID', fieldKey: 'target.id', hasInput: true },
+    ],
+  },
+];
+
 // 运算符选项
 const OPERATORS = [
   { value: '=', label: '=', description: '等于' },
@@ -400,6 +443,7 @@ function DemoContent() {
   const [tableData, setTableData] = useState(LOG_DATA);
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
+  const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
@@ -704,7 +748,79 @@ function DemoContent() {
             >
               <Search className="w-4 h-4 text-white" />
             </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowAdvancedFilter(!showAdvancedFilter);
+              }}
+              className={cn(
+                "flex items-center justify-center w-8 h-8 border transition-colors shrink-0 rounded-[2px]",
+                showAdvancedFilter 
+                  ? "bg-[#1C6EFF] border-[#1C6EFF] hover:bg-[#4FA1FF]" 
+                  : "bg-white border-[#D3D7DE] hover:border-[#1C6EFF]"
+              )}
+              title="高级筛选"
+            >
+              <svg className={cn("w-4 h-4", showAdvancedFilter ? "text-white" : "text-[#6F7785]")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+              </svg>
+            </button>
           </div>
+
+          {/* 高级筛选面板 */}
+          {showAdvancedFilter && (
+            <div 
+              onMouseDown={(e) => e.stopPropagation()}
+              className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+            >
+              <div className="max-h-[400px] overflow-y-auto p-4">
+                <div className="grid grid-cols-2 gap-6">
+                  {FILTER_CATEGORIES.map((category) => (
+                    <div key={category.title}>
+                      <div className="text-[13px] font-semibold text-[#2F3540] mb-3">{category.title}</div>
+                      <div className="space-y-2">
+                        {category.fields.map((field) => (
+                          <div key={field.key} className="flex items-center gap-2">
+                            {field.hasCheckbox && (
+                              <input
+                                type="checkbox"
+                                className="w-4 h-4 rounded border-[#D3D7DE] text-[#1C6EFF] focus:ring-[#1C6EFF]"
+                              />
+                            )}
+                            {field.hasInput && (
+                              <div className="relative flex-1">
+                                <input
+                                  type="text"
+                                  placeholder={field.label}
+                                  className="w-full h-7 pl-7 pr-2 text-[12px] border border-[#D3D7DE] rounded-[2px] focus:outline-none focus:border-[#1C6EFF]"
+                                />
+                                <svg className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#A1A7B3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <circle cx="11" cy="11" r="8" />
+                                  <path d="m21 21-4.35-4.35" />
+                                </svg>
+                              </div>
+                            )}
+                            {!field.hasCheckbox && !field.hasInput && (
+                              <span className="text-[12px] text-[#2F3540]">{field.label}</span>
+                            )}
+                            <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-[#E1E5EB] bg-[#F7F9FC]">
+                <button className="px-4 py-1.5 text-[12px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:bg-[#EDF1F7]">
+                  重置
+                </button>
+                <button className="px-4 py-1.5 text-[12px] text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#4FA1FF]">
+                  确定
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* 下拉菜单 */}
           {showKeywordDropdown && (
