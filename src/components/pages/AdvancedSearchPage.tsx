@@ -793,14 +793,7 @@ function DemoContent() {
                   ))}
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-[#E1E5EB] bg-[#F7F9FC]">
-                <button className="px-4 py-1.5 text-[12px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:bg-[#EDF1F7]">
-                  重置
-                </button>
-                <button className="px-4 py-1.5 text-[12px] text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#4FA1FF]">
-                  确定
-                </button>
-              </div>
+
             </div>
           )}
 
