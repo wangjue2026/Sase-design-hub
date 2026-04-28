@@ -615,7 +615,10 @@ function DemoContent() {
                           setSelectedValue(condition.value);
                           setShowValueSelect(true);
                         }}
-                        className="cursor-pointer text-[#A1A7B3] text-[12px]"
+                        className={cn(
+                          "cursor-pointer text-[12px]",
+                          condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                        )}
                       >
                         {condition.value || "请选择"}
                       </span>
