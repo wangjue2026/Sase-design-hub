@@ -551,7 +551,7 @@ function DemoContent() {
             }}
             tabIndex={0}
             className={cn(
-              "flex items-center min-h-8 bg-[#F7F8FA] border rounded-[2px]",
+              "relative flex min-h-8 bg-[#F7F8FA] border rounded-[2px]",
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
@@ -661,13 +661,14 @@ function DemoContent() {
                 />
               </div>
             </div>
+            <div className="flex items-center shrink-0 relative z-10">
             {filterConditions.length > 0 && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClearAll();
                 }}
-                className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors shrink-0"
+                className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors"
                 title="清空所有筛选条件"
               >
                 <X className="w-4 h-4 text-[#A1A7B3]" />
@@ -678,10 +679,11 @@ function DemoContent() {
                 e.stopPropagation();
                 handleSearch();
               }}
-              className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors shrink-0"
+              className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors"
             >
               <Search className="w-4 h-4 text-white" />
             </button>
+            </div>
           </div>
 
           {/* 高级筛选面板 */}
