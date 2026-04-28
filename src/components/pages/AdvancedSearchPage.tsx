@@ -144,13 +144,26 @@ const MORE_FILTER_CATEGORIES = [
 
 // 运算符选项
 const OPERATORS = [
-  { value: '=', label: '=', description: '等于' },
-  { value: '!=', label: '≠', description: '不等于' },
-  { value: 'in', label: 'in', description: '包含' },
-  { value: 'not in', label: 'not in', description: '不包含' },
-  { value: 'is null', label: 'is null', description: '为空' },
-  { value: 'is not null', label: 'is not null', description: '不为空' },
+  { value: '=', label: '=（等于）' },
+  { value: '!=', label: '≠（不等于）' },
+  { value: 'in', label: 'in（包含）' },
+  { value: 'not in', label: 'not in（不包含）' },
+  { value: 'is null', label: '为空' },
+  { value: 'is not null', label: '不为空' },
 ];
+
+// 获取运算符显示标签（搜索框中用）
+const getOperatorDisplayLabel = (operatorValue: string) => {
+  switch (operatorValue) {
+    case '=': return '=';
+    case '!=': return '≠';
+    case 'in': return 'in';
+    case 'not in': return 'not in';
+    case 'is null': return '为空';
+    case 'is not null': return '不为空';
+    default: return operatorValue;
+  }
+};
 
 // 筛选条件类型
 interface FilterCondition {
@@ -578,7 +591,7 @@ function DemoContent() {
                       }}
                       className="text-[#1C6EFF] font-medium px-1 hover:bg-[#EBF2FF] cursor-pointer"
                     >
-                      {OPERATORS.find(o => o.value === condition.operator)?.label}
+                      {getOperatorDisplayLabel(condition.operator)}
                     </button>
                   )}
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
@@ -806,17 +819,16 @@ function DemoContent() {
             <div 
               ref={operatorDropdownRef}
               onMouseDown={(e) => e.stopPropagation()}
-              className="absolute top-full left-0 mt-1 w-[140px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+              className="absolute top-full left-0 mt-1 w-[130px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
             >
               <div className="py-1">
                 {OPERATORS.map((operator) => (
                   <button
                     key={operator.value}
                     onClick={() => handleOperatorSelect(activeConditionId, operator)}
-                    className="w-full px-3 py-1.5 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors flex items-center gap-2"
+                    className="w-full px-3 py-1.5 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
                   >
-                    <span className="font-medium w-12">{operator.label}</span>
-                    <span className="text-[#A1A7B3] text-[11px]">{operator.description}</span>
+                    {operator.label}
                   </button>
                 ))}
               </div>
