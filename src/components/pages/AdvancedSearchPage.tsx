@@ -720,24 +720,22 @@ function DemoContent() {
   );
 
   return (
-    <div className="flex flex-col h-full overflow-auto p-3">
-      {/* 白色卡片背景包裹两个标题 */}
-      <div className="bg-white rounded-[2px] border border-[#E1E5EB]">
-        {/* 标题1：高级搜索（筛选面板） */}
-        <div className="p-4 border-b border-[#E1E5EB]">
-          <h3 className="text-[14px] font-medium text-[#2F3540] mb-2">高级搜索（筛选面板）</h3>
-          <div className="h-[500px] overflow-hidden">
-            <SearchBox />
-            <DataTable />
-          </div>
+    <div className="flex flex-col h-full overflow-auto">
+      {/* 高级筛选（基础样式） */}
+      <div className="px-3 pt-3">
+        <h3 className="text-[14px] font-medium text-[#2F3540] mb-2">高级筛选（基础样式）</h3>
+        <div className="h-[600px] bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden">
+          <SearchBox />
+          <DataTable />
         </div>
+      </div>
 
-        {/* 标题2：高级搜索（基础样式） */}
-        <div className="p-4">
-          <h3 className="text-[14px] font-medium text-[#2F3540] mb-2">高级搜索（基础样式）</h3>
-          <div className="h-[200px] bg-[#F7F8FA] rounded-[2px] border border-[#E1E5EB] flex items-center justify-center">
-            <span className="text-[14px] text-[#A1A7B3]">内容占位</span>
-          </div>
+      {/* 高级筛选（下拉面板） */}
+      <div className="px-3 pt-3 pb-3">
+        <h3 className="text-[14px] font-medium text-[#2F3540] mb-2">高级筛选（下拉面板）</h3>
+        <div className="h-[600px] bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden">
+          <SearchBox />
+          <DataTable />
         </div>
       </div>
     </div>
