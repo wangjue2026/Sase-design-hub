@@ -877,8 +877,8 @@ function DemoContent() {
           )}
 
 
-          {/* 运算符选择 */}
-          {activeConditionId && (
+          {/* 运算符选择 - 只有在不是选择类筛选项时才显示 */}
+          {activeConditionId && !showValueSelect && (
             <div 
               ref={operatorDropdownRef}
               onMouseDown={(e) => e.stopPropagation()}
