@@ -607,7 +607,7 @@ function DemoContent() {
                   )}
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
                     condition.options ? (
-                      <div
+                      <span
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveConditionId(condition.id);
@@ -615,14 +615,10 @@ function DemoContent() {
                           setSelectedValue(condition.value);
                           setShowValueSelect(true);
                         }}
-                        className={cn(
-                          "flex items-center h-5 px-2 cursor-pointer bg-white border border-[#D3D7DE] rounded text-[12px]",
-                          condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
-                        )}
+                        className="cursor-pointer text-[#A1A7B3] text-[12px]"
                       >
                         {condition.value || "请选择"}
-                        <ChevronDown className="w-3 h-3 ml-1 text-[#6F7785]" />
-                      </div>
+                      </span>
                     ) : (
                       <input
                         type="text"
