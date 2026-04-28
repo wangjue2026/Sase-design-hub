@@ -890,7 +890,7 @@ function DemoContent() {
                         {row.result}
                       </span>
                     </td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED]">
+                    <td className="px-3 text-[12px] border-b border-[#E8EAED] sticky right-0 bg-white shadow-[-6px_0_12px_rgba(0,0,0,0.15)] z-10">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
                   </tr>
