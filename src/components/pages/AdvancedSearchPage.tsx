@@ -80,8 +80,8 @@ const FILTER_CATEGORIES = [
       { key: 'user', label: '工号（真实姓名）', fieldKey: 'actor.name', type: 'input' },
       { key: 'displayName', label: '显示名称', fieldKey: 'actor.displayName', type: 'input' },
       { key: 'organization', label: '组织架构路径', fieldKey: 'actor.groupPath', type: 'input' },
-      { key: 'userDirectory', label: '用户目录', fieldKey: 'actor.domain', type: 'select', defaultSelected: true },
-      { key: 'authServer', label: '认证服务器', fieldKey: 'actor.loginDomain', type: 'select', defaultSelected: true },
+      { key: 'userDirectory', label: '用户目录', fieldKey: 'actor.domain', type: 'select', options: ['本地用户目录', '企业微信', '钉钉'], defaultSelected: true },
+      { key: 'authServer', label: '认证服务器', fieldKey: 'actor.loginDomain', type: 'select', options: ['AD域服务器', 'LDAP认证', 'OAuth2.0'], defaultSelected: true },
     ],
   },
   {
@@ -90,24 +90,24 @@ const FILTER_CATEGORIES = [
       { key: 'terminalName', label: '终端主机名', fieldKey: 'src.dvc.hostname', type: 'input' },
       { key: 'macAddress', label: 'MAC地址', fieldKey: 'src.dvc.mac', type: 'input' },
       { key: 'terminalId', label: '终端标识', fieldKey: 'src.dvc.id', type: 'input' },
-      { key: 'terminalAnalysis', label: '终端标签', fieldKey: 'src.dvc.tags', type: 'select', defaultSelected: true },
+      { key: 'terminalAnalysis', label: '终端标签', fieldKey: 'src.dvc.tags', type: 'select', options: ['受控终端', '非受控终端', '测试设备', '访客设备'], defaultSelected: true },
     ],
   },
   {
     title: '网络与位置信息',
     fields: [
       { key: 'clientIp', label: '源IP地址', fieldKey: 'src.ip', type: 'input' },
-      { key: 'ipAnalysis', label: 'IP标签', fieldKey: 'src.ipTags', type: 'select', defaultSelected: true },
+      { key: 'ipAnalysis', label: 'IP标签', fieldKey: 'src.ipTags', type: 'select', options: ['内网IP', '办公网IP', 'VPN用户', '离职员工'], defaultSelected: true },
       { key: 'ipLocation', label: 'IP归属地', fieldKey: 'src.geo._addr', type: 'input' },
-      { key: 'ipCountry', label: '国家/地区', fieldKey: 'src.geo.country', type: 'select', defaultSelected: true },
-      { key: 'ipCity', label: '城市位置', fieldKey: 'src.geo.city', type: 'select', defaultSelected: true },
+      { key: 'ipCountry', label: '国家/地区', fieldKey: 'src.geo.country', type: 'select', options: ['中国大陆', '中国香港', '美国', '新加坡', '日本'], defaultSelected: true },
+      { key: 'ipCity', label: '城市位置', fieldKey: 'src.geo.city', type: 'select', options: ['深圳', '北京', '上海', '广州', '杭州'], defaultSelected: true },
     ],
   },
   {
     title: '操作行为与目标',
     fields: [
-      { key: 'mainType', label: '主操作类型', fieldKey: 'event.mainType', type: 'select', defaultSelected: true },
-      { key: 'subType', label: '子操作类型', fieldKey: 'event.subType', type: 'select', defaultSelected: true },
+      { key: 'mainType', label: '主操作类型', fieldKey: 'event.mainType', type: 'select', options: ['文件操作', '系统登录', '配置变更', '网络访问'], defaultSelected: true },
+      { key: 'subType', label: '子操作类型', fieldKey: 'event.subType', type: 'select', options: ['文件下载', '文件上传', '文件删除', '远程登录', '策略修改'], defaultSelected: true },
       { key: 'targetType', label: '目标对象类型', fieldKey: 'target.type', type: 'input' },
       { key: 'targetName', label: '目标对象名称', fieldKey: 'target.name', type: 'input' },
       { key: 'targetId', label: '目标对象ID', fieldKey: 'target.id', type: 'input' },
@@ -120,9 +120,9 @@ const MORE_FILTER_CATEGORIES = [
   {
     title: '结果与风险信息',
     fields: [
-      { key: 'riskLevel', label: '风险等级', fieldKey: 'security.riskLevel', type: 'select' },
-      { key: 'isRisk', label: '安全标记', fieldKey: '_isRisk', type: 'select' },
-      { key: 'result', label: '操作结果', fieldKey: 'event.result', type: 'select' },
+      { key: 'riskLevel', label: '风险等级', fieldKey: 'security.riskLevel', type: 'select', options: ['严重', '高危', '中危', '低危', '提示'] },
+      { key: 'isRisk', label: '安全标记', fieldKey: '_isRisk', type: 'select', options: ['是', '否'] },
+      { key: 'result', label: '操作结果', fieldKey: 'event.result', type: 'select', options: ['成功', '失败', '部分成功', '已阻断'] },
     ],
   },
   {
@@ -137,7 +137,7 @@ const MORE_FILTER_CATEGORIES = [
     fields: [
       { key: 'eventId', label: '日志编号', fieldKey: 'event.id', type: 'input' },
       { key: 'sessionId', label: '会话追踪ID', fieldKey: 'actor.sTraceId', type: 'input' },
-      { key: 'dataSource', label: '数据来源', fieldKey: 'vendor._datasource', type: 'select' },
+      { key: 'dataSource', label: '数据来源', fieldKey: 'vendor._datasource', type: 'select', options: ['防火墙', 'VPN网关', '身份认证', '终端管理', '应用代理'] },
     ],
   },
 ];
@@ -160,6 +160,7 @@ interface FilterCondition {
   operator: string;
   value: string;
   step: 'field' | 'operator' | 'value';
+  options?: string[];
 }
 
 // 模拟日志数据
@@ -711,24 +712,41 @@ function DemoContent() {
                     </span>
                   )}
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
-                    <input
-                      type="text"
-                      value={condition.value}
-                      onChange={(e) => handleValueChange(condition.id, e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
+                    condition.options ? (
+                      <select
+                        value={condition.value}
+                        onChange={(e) => {
+                          handleValueChange(condition.id, e.target.value);
                           handleValueConfirm(condition.id);
-                        }
-                      }}
-                      onBlur={() => {
-                        if (condition.value) {
-                          handleValueConfirm(condition.id);
-                        }
-                      }}
-                      placeholder="请输入"
-                      className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
-                      autoFocus
-                    />
+                        }}
+                        className="h-5 px-1 bg-transparent outline-none text-[#2F3540] text-[12px] border border-[#D3D7DE] rounded cursor-pointer"
+                        autoFocus
+                      >
+                        <option value="">请选择</option>
+                        {condition.options.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={condition.value}
+                        onChange={(e) => handleValueChange(condition.id, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            handleValueConfirm(condition.id);
+                          }
+                        }}
+                        onBlur={() => {
+                          if (condition.value) {
+                            handleValueConfirm(condition.id);
+                          }
+                        }}
+                        placeholder="请输入"
+                        className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                        autoFocus
+                      />
+                    )
                   )}
                   <button
                     onClick={(e) => {
@@ -810,6 +828,7 @@ function DemoContent() {
                                 operator: '=',
                                 value: '',
                                 step: 'value' as const,
+                                options: field.options,
                               };
                               setFilterConditions(prev => [...prev, newCondition]);
                               setShowAdvancedFilter(false);
