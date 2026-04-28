@@ -725,8 +725,8 @@ function DemoContent() {
                           handleValueConfirm(condition.id);
                         }
                       }}
-                      placeholder="请输入"
-                      className="w-20 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                      placeholder="--请输入"
+                      className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
                       autoFocus
                     />
                   )}
@@ -804,6 +804,19 @@ function DemoContent() {
                         {category.fields.map((field) => (
                           <button
                             key={field.key}
+                            onClick={() => {
+                              // 添加筛选条件并关闭面板
+                              const newCondition: FilterCondition = {
+                                id: generateId(),
+                                fieldKey: field.fieldKey,
+                                fieldLabel: field.label,
+                                operator: '=',
+                                value: '',
+                                step: 'value' as const,
+                              };
+                              setFilterConditions(prev => [...prev, newCondition]);
+                              setShowAdvancedFilter(false);
+                            }}
                             className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                           >
                             {field.type === 'input' ? (
@@ -852,6 +865,19 @@ function DemoContent() {
                             {category.fields.map((field) => (
                               <button
                                 key={field.key}
+                                onClick={() => {
+                                  // 添加筛选条件并关闭面板
+                                  const newCondition: FilterCondition = {
+                                    id: generateId(),
+                                    fieldKey: field.fieldKey,
+                                    fieldLabel: field.label,
+                                    operator: '=',
+                                    value: '',
+                                    step: 'value' as const,
+                                  };
+                                  setFilterConditions(prev => [...prev, newCondition]);
+                                  setShowAdvancedFilter(false);
+                                }}
                                 className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                               >
                                 {field.type === 'input' ? (
