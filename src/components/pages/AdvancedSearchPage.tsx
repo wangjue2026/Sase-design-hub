@@ -7,6 +7,7 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Search,
   X,
   Check,
@@ -345,12 +346,15 @@ function DemoContent() {
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
   const [moreSearchInput, setMoreSearchInput] = useState('');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [selectedValue, setSelectedValue] = useState('');
+  const [showValueSelect, setShowValueSelect] = useState(false);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
   const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
   const operatorDropdownRef = useRef<HTMLDivElement>(null);
+  const valueSelectRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -360,18 +364,21 @@ function DemoContent() {
       const isInsideKeywordDropdown = keywordDropdownRef.current && keywordDropdownRef.current.contains(target);
       const isInsideAdvancedFilter = advancedFilterRef.current && advancedFilterRef.current.contains(target);
       const isInsideOperatorDropdown = operatorDropdownRef.current && operatorDropdownRef.current.contains(target);
+      const isInsideValueSelect = valueSelectRef.current && valueSelectRef.current.contains(target);
       
       if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
         setActiveConditionId(null);
+        setShowValueSelect(false);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
           searchBoxRef.current.blur();
         }
-      } else if (!isInsideOperatorDropdown && activeConditionId) {
+      } else if (!isInsideOperatorDropdown && !isInsideValueSelect && activeConditionId) {
         setActiveConditionId(null);
+        setShowValueSelect(false);
       }
     };
 
@@ -559,6 +566,7 @@ function DemoContent() {
               const width = searchBoxRef.current?.offsetWidth || 960;
               setFilterPanelWidth(Math.max(960, width));
               setShowAdvancedFilter(true);
+              setShowValueSelect(false);
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -595,20 +603,22 @@ function DemoContent() {
                   )}
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
                     condition.options ? (
-                      <select
-                        value={condition.value}
-                        onChange={(e) => {
-                          handleValueChange(condition.id, e.target.value);
-                          handleValueConfirm(condition.id);
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveConditionId(condition.id);
+                          setShowAdvancedFilter(false);
+                          setSelectedValue(condition.value);
+                          setShowValueSelect(true);
                         }}
-                        className="h-5 px-1 bg-transparent outline-none text-[#2F3540] text-[12px] border border-[#D3D7DE] rounded cursor-pointer"
-                        autoFocus
+                        className={cn(
+                          "flex items-center h-5 px-2 cursor-pointer bg-white border border-[#D3D7DE] rounded text-[12px]",
+                          condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                        )}
                       >
-                        <option value="">请选择</option>
-                        {condition.options.map((opt) => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
+                        {condition.value || "请选择"}
+                        <ChevronDown className="w-3 h-3 ml-1 text-[#6F7785]" />
+                      </div>
                     ) : (
                       <input
                         type="text"
@@ -674,6 +684,39 @@ function DemoContent() {
                 </button>
               )}
             </div>
+
+            {/* 选择类筛选项的下拉框 */}
+            {showValueSelect && activeConditionId && (() => {
+              const condition = filterConditions.find(c => c.id === activeConditionId);
+              if (!condition || !condition.options) return null;
+              return (
+                <div
+                  ref={valueSelectRef}
+                  className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+                  style={{ minWidth: '140px' }}
+                >
+                  <div className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                    {condition.options.map((option) => (
+                      <button
+                        key={option}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleValueChange(condition.id, option);
+                          handleValueConfirm(condition.id);
+                          setShowValueSelect(false);
+                        }}
+                        className={cn(
+                          "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
+                          condition.value === option ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
+                        )}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* 高级筛选面板 */}
@@ -703,8 +746,17 @@ function DemoContent() {
                                 step: 'value' as const,
                                 options: field.options,
                               };
-                              setFilterConditions(prev => [...prev, newCondition]);
+                              const newId = generateId();
+                              setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
                               setShowAdvancedFilter(false);
+                              // 如果是选择类筛选项，自动弹出选择下拉框
+                              if (field.type === 'select' && field.options && field.options.length > 0) {
+                                setTimeout(() => {
+                                  setActiveConditionId(newId);
+                                  setSelectedValue('');
+                                  setShowValueSelect(true);
+                                }, 0);
+                              }
                             }}
                             className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                           >
@@ -763,9 +815,19 @@ function DemoContent() {
                                     operator: '=',
                                     value: '',
                                     step: 'value' as const,
+                                    options: field.options,
                                   };
-                                  setFilterConditions(prev => [...prev, newCondition]);
+                                  const newId = generateId();
+                                  setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
                                   setShowAdvancedFilter(false);
+                                  // 如果是选择类筛选项，自动弹出选择下拉框
+                                  if (field.type === 'select' && field.options && field.options.length > 0) {
+                                    setTimeout(() => {
+                                      setActiveConditionId(newId);
+                                      setSelectedValue('');
+                                      setShowValueSelect(true);
+                                    }, 0);
+                                  }
                                 }}
                                 className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                               >
