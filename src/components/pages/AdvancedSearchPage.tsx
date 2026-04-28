@@ -872,29 +872,40 @@ function DemoContent() {
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden flex flex-col bg-white">
           {/* 表头 - 固定不滚动 */}
-          <table className="border-collapse" style={{ minWidth: '2200px' }}>
-            <thead className="sticky top-0 z-20">
-              <tr className="h-8 bg-[#EDF1F7]">
+          <div className="overflow-hidden">
+            <table className="border-collapse" style={{ minWidth: '2200px' }}>
+              <colgroup>
                 {TABLE_COLUMNS.map((column, index) => (
-                  <th
-                    key={column.key}
-                    className={cn(
-                      "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
-                      "border-r border-[#E1E5EB]",
-                      "text-left",
-                      index === TABLE_COLUMNS.length - 1 && "sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.1)] z-30"
-                    )}
-                    style={{ width: column.width, minWidth: column.width }}
-                  >
-                    <span>{column.label}</span>
-                  </th>
+                  <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
                 ))}
-              </tr>
-            </thead>
-          </table>
+              </colgroup>
+              <thead className="sticky top-0 z-20">
+                <tr className="h-8 bg-[#EDF1F7]">
+                  {TABLE_COLUMNS.map((column, index) => (
+                    <th
+                      key={column.key}
+                      className={cn(
+                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
+                        "border-r border-[#E1E5EB]",
+                        "text-left",
+                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.1)] z-30"
+                      )}
+                    >
+                      <span>{column.label}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            </table>
+          </div>
           {/* 数据区域 - 可滚动 */}
           <div className="flex-1 overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
+              <colgroup>
+                {TABLE_COLUMNS.map((column, index) => (
+                  <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
+                ))}
+              </colgroup>
               <tbody>
                 {currentData.map((row, rowIndex) => (
                   <tr
