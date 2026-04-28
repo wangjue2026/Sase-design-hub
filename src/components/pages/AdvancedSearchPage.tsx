@@ -914,19 +914,19 @@ function DemoContent() {
                       }}
                       className="w-full text-left group"
                     >
-                      <div className="px-4 py-1.5 text-[12px] text-[#2F3540] group-hover:bg-[#F7F9FC] transition-colors">
+                      <div className="px-4 py-0.5 text-[12px] text-[#2F3540] group-hover:bg-[#F7F9FC] transition-colors">
                         以"关键字：{searchInput}"搜索
                       </div>
                       {/* 说明文字 */}
-                      <div className="px-4 pb-1.5 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
-                        关键字搜索范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
+                      <div className="px-4 pb-0.5 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
+                        支持范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
                       </div>
                       {/* 分割线 */}
                       <div className="border-t border-[#E1E5EB]" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-[350px] text-[12px]">
-                    <p>关键字搜索范围：</p>
+                    <p>支持范围：</p>
                     <p>{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}</p>
                   </TooltipContent>
                 </Tooltip>
