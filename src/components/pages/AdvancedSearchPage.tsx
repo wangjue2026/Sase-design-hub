@@ -845,7 +845,7 @@ function DemoContent() {
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
           {/* 整个表格区域可滚动 */}
-          <div className="h-full overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+          <div className="h-full overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
               <colgroup>
                 {TABLE_COLUMNS.map((column) => (
