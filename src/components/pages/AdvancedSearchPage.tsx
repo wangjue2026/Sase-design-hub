@@ -384,7 +384,7 @@ function DemoContent() {
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [activeConditionId]);
+  }, [activeConditionId, showValueSelect]);
 
   const handleFieldSelect = useCallback((field: typeof SEARCH_FIELDS[0]) => {
     const newCondition: FilterCondition = {
