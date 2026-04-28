@@ -588,7 +588,7 @@ function DemoContent() {
                 <div
                   key={condition.id}
                   className={cn(
-                    "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
+                    "relative flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
                     activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
                   )}
                 >
@@ -640,6 +640,37 @@ function DemoContent() {
                       />
                     )
                   )}
+                  {/* 选择类筛选项的下拉框 */}
+                  {showValueSelect && activeConditionId === condition.id && condition.options && (
+                    <div
+                      ref={valueSelectRef}
+                      className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+                      style={{ width: `${(() => {
+                        const maxLen = Math.max(...condition.options.map(o => o.length));
+                        return maxLen > 15 ? 250 : maxLen > 10 ? 200 : 150;
+                      })()}px` }}
+                    >
+                      <div className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                        {condition.options.map((option) => (
+                          <button
+                            key={option}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleValueChange(condition.id, option);
+                              handleValueConfirm(condition.id);
+                              setShowValueSelect(false);
+                            }}
+                            className={cn(
+                              "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
+                              condition.value === option ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
+                            )}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -684,42 +715,6 @@ function DemoContent() {
                 </button>
               )}
             </div>
-
-            {/* 选择类筛选项的下拉框 */}
-            {showValueSelect && activeConditionId && (() => {
-              const condition = filterConditions.find(c => c.id === activeConditionId);
-              if (!condition || !condition.options) return null;
-              // 根据最长选项计算下拉框宽度
-              const maxLength = Math.max(...condition.options.map(o => o.length));
-              const dropdownWidth = maxLength > 15 ? 250 : maxLength > 10 ? 200 : 150;
-              return (
-                <div
-                  ref={valueSelectRef}
-                  className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
-                  style={{ width: `${dropdownWidth}px` }}
-                >
-                  <div className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
-                    {condition.options.map((option) => (
-                      <button
-                        key={option}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleValueChange(condition.id, option);
-                          handleValueConfirm(condition.id);
-                          setShowValueSelect(false);
-                        }}
-                        className={cn(
-                          "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
-                          condition.value === option ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
-                        )}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
           </div>
 
           {/* 高级筛选面板 */}
