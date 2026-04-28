@@ -337,6 +337,7 @@ function DemoContent() {
   const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
+  const operatorDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -345,21 +346,25 @@ function DemoContent() {
       const isInsideFieldDropdown = fieldDropdownRef.current && fieldDropdownRef.current.contains(target);
       const isInsideKeywordDropdown = keywordDropdownRef.current && keywordDropdownRef.current.contains(target);
       const isInsideAdvancedFilter = advancedFilterRef.current && advancedFilterRef.current.contains(target);
+      const isInsideOperatorDropdown = operatorDropdownRef.current && operatorDropdownRef.current.contains(target);
       
       if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
+        setActiveConditionId(null);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
           searchBoxRef.current.blur();
         }
+      } else if (!isInsideOperatorDropdown && activeConditionId) {
+        setActiveConditionId(null);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [activeConditionId]);
 
   const handleFieldSelect = useCallback((field: typeof SEARCH_FIELDS[0]) => {
     const newCondition: FilterCondition = {
@@ -388,9 +393,7 @@ function DemoContent() {
           : c
       )
     );
-    if (operator.value === 'is null' || operator.value === 'is not null') {
-      setActiveConditionId(null);
-    }
+    setActiveConditionId(null);
   }, []);
 
   const handleValueChange = useCallback((conditionId: string, value: string) => {
@@ -810,6 +813,7 @@ function DemoContent() {
           {/* 运算符选择 */}
           {activeConditionId && (
             <div 
+              ref={operatorDropdownRef}
               onMouseDown={(e) => e.stopPropagation()}
               className="absolute top-full left-0 mt-1 w-[140px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
             >
