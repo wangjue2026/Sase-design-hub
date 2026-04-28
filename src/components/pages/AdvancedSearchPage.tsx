@@ -921,6 +921,8 @@ function DemoContent() {
                       <div className="px-4 pb-2 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] transition-colors truncate">
                         关键字搜索范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
                       </div>
+                      {/* 分割线 */}
+                      <div className="border-t border-[#E1E5EB]" />
                     </div>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-[350px] text-[12px]">
