@@ -337,18 +337,6 @@ function DemoContent() {
   const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
-  const [focusOperatorSelectId, setFocusOperatorSelectId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (focusOperatorSelectId) {
-      const selectEl = document.querySelector(`[data-operator-select="${focusOperatorSelectId}"]`) as HTMLSelectElement | null;
-      if (selectEl) {
-        selectEl.focus();
-        selectEl.click(); // 立刻打开下拉框
-      }
-      setFocusOperatorSelectId(null);
-    }
-  }, [focusOperatorSelectId]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -577,32 +565,13 @@ function DemoContent() {
                   )}
                 >
                   <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
-                  {condition.step === 'operator' ? (
-                    <div className="relative">
-                      <select
-                        data-operator-select={condition.id}
-                        value={condition.operator || '='}
-                        onChange={(e) => {
-                          handleOperatorChange(condition.id, e.target.value);
-                          if (e.target.value === 'is null' || e.target.value === 'is not null') {
-                            handleValueConfirm(condition.id);
-                          }
-                        }}
-                        className="h-5 px-1 bg-white border border-[#1C6EFF] outline-none text-[#1C6EFF] text-[12px] rounded cursor-pointer"
-                        autoFocus
-                      >
-                        {OPERATORS.map((op) => (
-                          <option key={op.value} value={op.value}>{op.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                  ) : condition.operator && (
+                  {condition.operator && (
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setFilterConditions(prev => prev.map(c => c.id === condition.id ? { ...c, step: 'operator' as const } : c));
-                        setFocusOperatorSelectId(condition.id);
+                        setActiveConditionId(condition.id);
+                        setShowAdvancedFilter(false);
                       }}
                       className="text-[#1C6EFF] font-medium px-1 hover:bg-[#EBF2FF] cursor-pointer"
                     >
@@ -839,7 +808,7 @@ function DemoContent() {
 
 
           {/* 运算符选择 */}
-          {activeCondition && activeCondition.step === 'operator' && (
+          {activeConditionId && (
             <div 
               onMouseDown={(e) => e.stopPropagation()}
               className="absolute top-full left-0 mt-1 w-[200px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
@@ -848,7 +817,7 @@ function DemoContent() {
                 {OPERATORS.map((operator) => (
                   <button
                     key={operator.value}
-                    onClick={() => handleOperatorSelect(activeCondition.id, operator)}
+                    onClick={() => handleOperatorSelect(activeConditionId, operator)}
                     className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors flex items-center justify-between"
                   >
                     <span className="font-medium">{operator.label}</span>
