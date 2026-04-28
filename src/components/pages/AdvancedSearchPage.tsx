@@ -868,7 +868,7 @@ function DemoContent() {
                       "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
                       "border-r border-[#E1E5EB]",
                       "text-left",
-                      index === TABLE_COLUMNS.length - 1 && "border-r-0 sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.1)]"
+                      index === TABLE_COLUMNS.length - 1 && "sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.1)] z-30"
                     )}
                     style={{ width: column.width, minWidth: column.width }}
                   >
