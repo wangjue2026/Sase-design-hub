@@ -337,6 +337,18 @@ function DemoContent() {
   const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
+  const [focusOperatorSelectId, setFocusOperatorSelectId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (focusOperatorSelectId) {
+      const selectEl = document.querySelector(`[data-operator-select="${focusOperatorSelectId}"]`) as HTMLSelectElement | null;
+      if (selectEl) {
+        selectEl.focus();
+        selectEl.click(); // 立刻打开下拉框
+      }
+      setFocusOperatorSelectId(null);
+    }
+  }, [focusOperatorSelectId]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -568,6 +580,7 @@ function DemoContent() {
                   {condition.step === 'operator' ? (
                     <div className="relative">
                       <select
+                        data-operator-select={condition.id}
                         value={condition.operator || '='}
                         onChange={(e) => {
                           handleOperatorChange(condition.id, e.target.value);
@@ -589,6 +602,7 @@ function DemoContent() {
                       onClick={(e) => {
                         e.stopPropagation();
                         setFilterConditions(prev => prev.map(c => c.id === condition.id ? { ...c, step: 'operator' as const } : c));
+                        setFocusOperatorSelectId(condition.id);
                       }}
                       className="text-[#1C6EFF] font-medium px-1 hover:bg-[#EBF2FF] cursor-pointer"
                     >
