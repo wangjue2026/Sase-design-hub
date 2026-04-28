@@ -710,6 +710,7 @@ function DemoContent() {
                           handleValueChange(condition.id, option);
                           handleValueConfirm(condition.id);
                           setShowValueSelect(false);
+                          handleSearch();
                         }}
                         className={cn(
                           "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
