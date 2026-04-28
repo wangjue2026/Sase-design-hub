@@ -830,9 +830,10 @@ function DemoContent() {
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-full rounded-[2px] overflow-hidden flex flex-col">
-          <div className="flex-1 overflow-x-scroll overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+          {/* 表头 - 不随横向滚动 */}
+          <div className="overflow-hidden flex-shrink-0">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
-              <thead className="sticky top-0 z-10">
+              <thead className="relative">
                 <tr className="h-8 bg-[#EDF1F7]">
                   {TABLE_COLUMNS.map((column, index) => (
                     <th
@@ -841,7 +842,7 @@ function DemoContent() {
                         "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
                         "border-r border-[#E1E5EB]",
                         "text-left",
-                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 z-20 bg-[#EDF1F7]"
+                        index === TABLE_COLUMNS.length - 1 && "border-r-0"
                       )}
                       style={{ width: column.width, minWidth: column.width }}
                     >
@@ -853,6 +854,11 @@ function DemoContent() {
                   ))}
                 </tr>
               </thead>
+            </table>
+          </div>
+          {/* 数据区域 - 可横向滚动 */}
+          <div className="flex-1 overflow-x-scroll overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+            <table className="border-collapse" style={{ minWidth: '2200px' }}>
               <tbody>
                 {currentData.map((row, rowIndex) => (
                   <tr
