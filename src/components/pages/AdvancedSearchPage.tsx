@@ -628,7 +628,7 @@ function DemoContent() {
               {filterConditions.map((condition) => {
                 const tooltipContent = getTagTooltipContent(condition);
                 return (
-                  <Tooltip key={condition.id}>
+                  <Tooltip key={condition.id} delayDuration={500}>
                     <TooltipTrigger asChild>
                       <div
                         className={cn(
@@ -701,6 +701,7 @@ function DemoContent() {
                     <TooltipContent 
                       side="bottom" 
                       sideOffset={6}
+                      hideArrow
                       className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] px-3 py-2"
                     >
                       <div className="text-[13px] leading-[20px]">
