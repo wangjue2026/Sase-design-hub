@@ -635,9 +635,9 @@ function DemoContent() {
                       e.stopPropagation();
                       handleRemoveCondition(condition.id);
                     }}
-                    className="flex items-center justify-center w-5 h-6 hover:bg-[#F7F9FC] transition-colors"
+                    className="flex items-center justify-center w-4 h-4 hover:opacity-70 transition-opacity"
                   >
-                    <X className="w-3 h-3 text-[#A1A7B3] hover:text-[#6F7785]" />
+                    <X className="w-3 h-3 text-[#6F7785]" />
                   </button>
                 </div>
               ))}
