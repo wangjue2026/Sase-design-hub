@@ -167,6 +167,19 @@ const getOperatorDisplayLabel = (operatorValue: string) => {
   }
 };
 
+// 获取所有输入类筛选字段
+const getInputFields = () => {
+  const inputFields: { key: string; label: string; fieldKey: string; type: string }[] = [];
+  FILTER_CATEGORIES.forEach(category => {
+    category.fields.forEach(field => {
+      if (field.type === 'input') {
+        inputFields.push(field);
+      }
+    });
+  });
+  return inputFields;
+};
+
 // 筛选条件类型
 interface FilterCondition {
   id: string;
@@ -176,6 +189,8 @@ interface FilterCondition {
   value: string;
   step: 'field' | 'operator' | 'value';
   options?: string[];
+  type: 'input' | 'select' | 'keyword';
+  inputFields?: string[];
 }
 
 // 生成128条模拟日志数据
@@ -392,20 +407,6 @@ function DemoContent() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [activeConditionId]);
 
-  const handleFieldSelect = useCallback((field: typeof SEARCH_FIELDS[0]) => {
-    const newCondition: FilterCondition = {
-      id: generateId(),
-      fieldKey: field.key,
-      fieldLabel: field.label,
-      operator: '',
-      value: '',
-      step: 'operator',
-    };
-    setFilterConditions(prev => [...prev, newCondition]);
-    setActiveConditionId(newCondition.id);
-    setShowFieldDropdown(false);
-  }, []);
-
   const handleOperatorSelect = useCallback((conditionId: string, operator: typeof OPERATORS[0]) => {
     setFilterConditions(prev =>
       prev.map(c =>
@@ -457,7 +458,31 @@ function DemoContent() {
     setShowKeywordDropdown(true);
   }, []);
 
-  const handleKeywordSuggestionSelect = useCallback((type: 'all' | 'field', field?: typeof SEARCH_FIELDS[0]) => {
+  // 获取输入类筛选项的标签列表
+  const getInputFieldLabels = () => {
+    return FILTER_CATEGORIES
+      .flatMap(c => c.fields)
+      .filter(f => f.type === 'input')
+      .map(f => f.label);
+  };
+
+  // 获取标签的 tooltip 内容
+  const getTagTooltipContent = (condition: FilterCondition) => {
+    if (condition.fieldKey === '__keyword__' || condition.type === 'keyword') {
+      const fieldLabels = condition.inputFields || getInputFieldLabels();
+      return {
+        main: `${condition.fieldLabel} ${condition.operator} ${condition.value}`,
+        sub: `支持搜索：${fieldLabels.join('、')}`,
+      };
+    }
+    return {
+      main: `${condition.fieldLabel} ${condition.operator} ${condition.value}`,
+    };
+  };
+
+  const handleKeywordSuggestionSelect = useCallback((type: 'all' | 'field', field?: typeof FILTER_CATEGORIES[0]['fields'][0]) => {
+    const inputFieldLabels = getInputFieldLabels();
+    
     if (type === 'all' && keywordInput.trim()) {
       setFilterConditions(prev => {
         const existingKeyword = prev.find(c => c.fieldKey === '__keyword__');
@@ -477,6 +502,8 @@ function DemoContent() {
             operator: 'in',
             value: keywordInput,
             step: 'value' as const,
+            type: 'keyword' as const,
+            inputFields: inputFieldLabels,
           },
         ];
       });
@@ -484,7 +511,7 @@ function DemoContent() {
       setShowKeywordDropdown(false);
     } else if (type === 'field' && field) {
       setFilterConditions(prev => {
-        const existingCondition = prev.find(c => c.fieldKey === field.key);
+        const existingCondition = prev.find(c => c.fieldKey === field.fieldKey);
         if (existingCondition) {
           return prev.map(c =>
             c.id === existingCondition.id
@@ -496,11 +523,13 @@ function DemoContent() {
           ...prev,
           {
             id: generateId(),
-            fieldKey: field.key,
+            fieldKey: field.fieldKey,
             fieldLabel: field.label,
             operator: '=',
             value: keywordInput,
             step: 'value' as const,
+            type: field.type as 'input' | 'select',
+            inputFields: field.type === 'input' ? inputFieldLabels : undefined,
           },
         ];
       });
@@ -514,6 +543,7 @@ function DemoContent() {
     setShowKeywordDropdown(false);
     const existingKeyword = filterConditions.find(c => c.fieldKey === '__keyword__');
     if (!existingKeyword) {
+      const inputFieldLabels = getInputFieldLabels();
       const newCondition: FilterCondition = {
         id: generateId(),
         fieldKey: '__keyword__',
@@ -521,6 +551,8 @@ function DemoContent() {
         operator: '',
         value: '',
         step: 'operator',
+        type: 'keyword',
+        inputFields: inputFieldLabels,
       };
       setFilterConditions(prev => [...prev, newCondition]);
       setActiveConditionId(newCondition.id);
@@ -592,76 +624,90 @@ function DemoContent() {
             )}
           >
             <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden w-full">
-              {filterConditions.map((condition) => (
-                <div
-                  key={condition.id}
-                  className={cn(
-                    "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
-                    activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
-                  )}
-                >
-                  <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
-                  {condition.operator && (
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveConditionId(condition.id);
-                        setShowAdvancedFilter(false);
-                      }}
-                      className="text-[#2F3540] px-1 cursor-pointer"
-                    >
-                      {getOperatorDisplayLabel(condition.operator)}
-                    </span>
-                  )}
-                  {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
-                    condition.options ? (
-                      <span
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveConditionId(condition.id);
-                          setShowAdvancedFilter(false);
-                          setSelectedValue(condition.value);
-                          setShowValueSelect(true);
-                        }}
+              {filterConditions.map((condition) => {
+                const tooltipContent = getTagTooltipContent(condition);
+                return (
+                  <Tooltip key={condition.id}>
+                    <TooltipTrigger asChild>
+                      <div
                         className={cn(
-                          "cursor-pointer text-[12px]",
-                          condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                          "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
+                          activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
                         )}
                       >
-                        {condition.value || "请选择"}
-                      </span>
-                    ) : (
-                      <input
-                        type="text"
-                        value={condition.value}
-                        onChange={(e) => handleValueChange(condition.id, e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            handleValueConfirm(condition.id);
-                          }
-                        }}
-                        onBlur={() => {
-                          if (condition.value) {
-                            handleValueConfirm(condition.id);
-                          }
-                        }}
-                        placeholder="请输入"
-                        className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
-                        autoFocus
-                      />
-                    )
-                  )}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveCondition(condition.id);
-                    }}
-                    className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
-                  >
-                    <X className="w-2.5 h-2.5 text-[#6F7785]" />
-                  </button>
-                </div>
-              ))}
+                        <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
+                        {condition.operator && (
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveConditionId(condition.id);
+                              setShowAdvancedFilter(false);
+                            }}
+                            className="text-[#2F3540] px-1 cursor-pointer"
+                          >
+                            {getOperatorDisplayLabel(condition.operator)}
+                          </span>
+                        )}
+                        {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
+                          condition.options ? (
+                            <span
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveConditionId(condition.id);
+                                setShowAdvancedFilter(false);
+                                setSelectedValue(condition.value);
+                                setShowValueSelect(true);
+                              }}
+                              className={cn(
+                                "cursor-pointer text-[12px]",
+                                condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                              )}
+                            >
+                              {condition.value || "请选择"}
+                            </span>
+                          ) : (
+                            <input
+                              type="text"
+                              value={condition.value}
+                              onChange={(e) => handleValueChange(condition.id, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  handleValueConfirm(condition.id);
+                                }
+                              }}
+                              onBlur={() => {
+                                if (condition.value) {
+                                  handleValueConfirm(condition.id);
+                                }
+                              }}
+                              placeholder="请输入"
+                              className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                              autoFocus
+                            />
+                          )
+                        )}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRemoveCondition(condition.id);
+                          }}
+                          className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
+                        >
+                          <X className="w-2.5 h-2.5 text-[#6F7785]" />
+                        </button>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent sideOffset={4}>
+                      <div className="text-[12px] leading-[18px]">
+                        <div className="text-[#2F3540]">{tooltipContent.main}</div>
+                        {'sub' in tooltipContent && (
+                          <div className="text-[#6F7785] mt-1">{tooltipContent.sub}</div>
+                        )}
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })}
               <div className="flex items-center shrink-0">
                 <input
                   ref={keywordInputRef}
@@ -764,6 +810,7 @@ function DemoContent() {
                             key={field.key}
                             onClick={() => {
                               // 添加筛选条件并关闭面板
+                              const inputFieldLabels = getInputFieldLabels();
                               const newCondition: FilterCondition = {
                                 id: generateId(),
                                 fieldKey: field.fieldKey,
@@ -772,6 +819,8 @@ function DemoContent() {
                                 value: '',
                                 step: 'value' as const,
                                 options: field.options,
+                                type: field.type as 'input' | 'select',
+                                inputFields: field.type === 'input' ? inputFieldLabels : undefined,
                               };
                               const newId = generateId();
                               setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
@@ -835,6 +884,7 @@ function DemoContent() {
                                 key={field.key}
                                 onClick={() => {
                                   // 添加筛选条件并关闭面板
+                                  const inputFieldLabels = getInputFieldLabels();
                                   const newCondition: FilterCondition = {
                                     id: generateId(),
                                     fieldKey: field.fieldKey,
@@ -843,6 +893,8 @@ function DemoContent() {
                                     value: '',
                                     step: 'value' as const,
                                     options: field.options,
+                                    type: field.type as 'input' | 'select',
+                                    inputFields: field.type === 'input' ? inputFieldLabels : undefined,
                                   };
                                   const newId = generateId();
                                   setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
@@ -938,6 +990,7 @@ function DemoContent() {
                       onClick={(e) => {
                         e.stopPropagation();
                         // 添加该筛选项并设置值
+                        const inputFieldLabels = getInputFieldLabels();
                         const newCondition: FilterCondition = {
                           id: generateId(),
                           fieldKey: field.fieldKey,
@@ -945,6 +998,8 @@ function DemoContent() {
                           operator: '=',
                           value: searchInput,
                           step: 'value' as const,
+                          type: 'input',
+                          inputFields: inputFieldLabels,
                         };
                         setFilterConditions(prev => [...prev, newCondition]);
                         setShowSearchSuggestions(false);
