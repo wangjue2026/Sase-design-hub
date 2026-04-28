@@ -320,7 +320,8 @@ function DesignGuideContent() {
 function DemoContent() {
   const [tableData, setTableData] = useState(LOG_DATA);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(20);
+  const [jumpPage, setJumpPage] = useState('');
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
@@ -903,44 +904,94 @@ function DemoContent() {
       </div>
 
       {/* 分页区 */}
-      <div className="flex items-center justify-between h-10 px-3 border-t border-[#E1E5EB]">
+      <div className="flex items-center justify-between h-10 px-4 border-t border-[#E1E5EB]">
+        {/* 左侧：共XX项 */}
         <span className="text-[12px] text-[#6F7785]">共 {totalItems} 项</span>
+
+        {/* 中间：分页按钮 */}
         <div className="flex items-center gap-1">
           <button 
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className={`w-7 h-7 flex items-center justify-center rounded-[2px] ${currentPage === 1 ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
+            className={`w-7 h-7 flex items-center justify-center text-[14px] ${currentPage === 1 ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
           >
-            <ChevronLeft className="w-4 h-4" />
+            &lt;
           </button>
-          {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
-            let pageNum;
-            if (totalPages <= 7) {
-              pageNum = i + 1;
-            } else if (currentPage <= 4) {
-              pageNum = i + 1;
-            } else if (currentPage >= totalPages - 3) {
-              pageNum = totalPages - 6 + i;
-            } else {
-              pageNum = currentPage - 3 + i;
+          
+          {/* 页码 */}
+          {Array.from({ length: totalPages }, (_, i) => i + 1).reduce((acc: (number | string)[], pageNum, idx, arr) => {
+            // 显示逻辑：首尾页码 + 当前页附近 + 省略号
+            if (pageNum === 1 || pageNum === totalPages || (pageNum >= currentPage - 2 && pageNum <= currentPage + 2)) {
+              acc.push(pageNum);
+            } else if (acc[acc.length - 1] !== '...') {
+              acc.push('...');
             }
-            return (
+            return acc;
+          }, []).map((pageNum, idx) => (
+            typeof pageNum === 'number' ? (
               <button
                 key={pageNum}
                 onClick={() => setCurrentPage(pageNum)}
-                className={`w-7 h-7 flex items-center justify-center rounded-[2px] text-[12px] ${currentPage === pageNum ? 'bg-[#1C6EFF] text-white' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
+                className={`min-w-[28px] h-7 flex items-center justify-center text-[12px] rounded-full ${currentPage === pageNum ? 'bg-[#1C6EFF] text-white' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
               >
                 {pageNum}
               </button>
-            );
-          })}
+            ) : (
+              <span key={`ellipsis-${idx}`} className="w-7 h-7 flex items-center justify-center text-[#A1A7B3]">…</span>
+            )
+          ))}
+
           <button 
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className={`w-7 h-7 flex items-center justify-center rounded-[2px] ${currentPage === totalPages ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
+            className={`w-7 h-7 flex items-center justify-center text-[14px] ${currentPage === totalPages ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
           >
-            <ChevronRight className="w-4 h-4" />
+            &gt;
           </button>
+        </div>
+
+        {/* 右侧：每页条数和跳转 */}
+        <div className="flex items-center gap-3">
+          {/* 每页条数选择 */}
+          <div className="flex items-center gap-1.5 text-[12px] text-[#454C59]">
+            <span>每页</span>
+            <select 
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="w-14 h-7 px-2 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#454C59] bg-white focus:outline-none focus:border-[#1C6EFF]"
+            >
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+
+          {/* 跳转到某页 */}
+          <div className="flex items-center gap-1.5 text-[12px] text-[#454C59]">
+            <span>前往</span>
+            <input 
+              type="number"
+              min="1"
+              max={totalPages}
+              value={jumpPage}
+              onChange={(e) => setJumpPage(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  const page = parseInt(jumpPage);
+                  if (page >= 1 && page <= totalPages) {
+                    setCurrentPage(page);
+                  }
+                }
+              }}
+              className="w-14 h-7 px-2 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#454C59] text-center focus:outline-none focus:border-[#1C6EFF]"
+            />
+            <span>页</span>
+          </div>
         </div>
       </div>
     </div>
