@@ -660,6 +660,18 @@ function DemoContent() {
                   placeholder={filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : ""}
                   className="h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent min-w-[500px] placeholder:text-[#A1A7B3]"
                 />
+                {filterConditions.length > 0 && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleClearAll();
+                    }}
+                    className="flex items-center justify-center w-6 h-6 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white shrink-0"
+                    title="清空所有筛选条件"
+                  >
+                    <X className="w-3 h-3 text-[#6F7785]" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -823,18 +835,6 @@ function DemoContent() {
 
         {/* 操作按钮组 */}
         <div className="flex items-center gap-1">
-          {filterConditions.length > 0 && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleClearAll();
-              }}
-              className="flex items-center justify-center w-8 h-8 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white"
-              title="清空所有筛选条件"
-            >
-              <X className="w-4 h-4 text-[#6F7785]" />
-            </button>
-          )}
           <button
             onClick={(e) => {
               e.stopPropagation();
