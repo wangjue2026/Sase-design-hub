@@ -354,6 +354,7 @@ function DemoContent() {
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
   const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+  const searchSuggestionsRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
   const operatorDropdownRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
@@ -367,8 +368,9 @@ function DemoContent() {
       const isInsideAdvancedFilter = advancedFilterRef.current && advancedFilterRef.current.contains(target);
       const isInsideOperatorDropdown = operatorDropdownRef.current && operatorDropdownRef.current.contains(target);
       const isInsideValueSelect = valueSelectRef.current && valueSelectRef.current.contains(target);
+      const isInsideSearchSuggestions = searchSuggestionsRef.current && searchSuggestionsRef.current.contains(target);
       
-      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter) {
+      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter && !isInsideSearchSuggestions) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
@@ -668,7 +670,11 @@ function DemoContent() {
                     setKeywordInput(e.target.value);
                     setSearchInput(e.target.value);
                     setShowAdvancedFilter(false);
-                    setShowSearchSuggestions(true);
+                    if (e.target.value) {
+                      setShowSearchSuggestions(true);
+                    } else {
+                      setShowSearchSuggestions(false);
+                    }
                   }}
                   onFocus={() => {
                     setShowAdvancedFilter(false);
@@ -894,7 +900,7 @@ function DemoContent() {
 
           {/* 搜索建议下拉框 */}
           {showSearchSuggestions && searchInput && (
-            <div className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
+            <div ref={searchSuggestionsRef} className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
               <div className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                 {/* 关键字搜索建议 */}
                 <button
