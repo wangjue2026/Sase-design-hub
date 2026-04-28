@@ -838,9 +838,7 @@ function DemoContent() {
                   <div className="mt-4">
                     {/* 收起按钮 - 在三列上方 */}
                     <div className="mb-3 flex items-center justify-end">
-                      <svg className="flex-1 mr-4" viewBox="0 0 100 1" preserveAspectRatio="none">
-                        <path d="M0,0.5 L100,0.5" stroke="#E1E5EB" strokeWidth="1" fill="none"/>
-                      </svg>
+                      <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
                       <button
                         onClick={() => setShowMoreFilters(!showMoreFilters)}
                         className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
@@ -901,9 +899,7 @@ function DemoContent() {
                 {/* 未展开时的更多按钮 */}
                 {!showMoreFilters && (
                   <div className="mt-4 flex items-center justify-end">
-                    <svg className="flex-1 mr-4" viewBox="0 0 100 1" preserveAspectRatio="none">
-                      <path d="M0,0.5 L100,0.5" stroke="#E1E5EB" strokeWidth="1" fill="none"/>
-                    </svg>
+                    <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
                     <button
                       onClick={() => setShowMoreFilters(!showMoreFilters)}
                       className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
