@@ -163,229 +163,76 @@ interface FilterCondition {
   options?: string[];
 }
 
-// 模拟日志数据
-const LOG_DATA = [
-  {
-    id: '1',
-    time: '2026-03-23 20:46:58',
-    user: 'user1 (user1)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: 'test1',
-    terminalAnalysis: '首次登录终端',
-    macAddress: 'MO:CK:1B:4F:0E:98',
-    assetType: '-',
-    clientIp: '1.1.1.1',
-    ipAnalysis: '-',
-    ipLocation: '美国',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '登录',
-    result: '成功',
-    isSecurityLog: false,
-  },
-  {
-    id: '2',
-    time: '2026-03-23 20:46:57',
-    user: 'user1 (user1)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: 'test1',
-    terminalAnalysis: '首次登录终端',
-    macAddress: 'MO:CK:1B:4F:0E:98',
-    assetType: '-',
-    clientIp: '1.1.1.1',
-    ipAnalysis: '-',
-    ipLocation: '美国',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '账号在该终端首次登录',
-    result: '-',
-    isSecurityLog: false,
-  },
-  {
-    id: '3',
-    time: '2026-03-23 20:46:57',
-    user: 'user1 (user1)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: 'test1',
-    terminalAnalysis: '首次登录终端',
-    macAddress: 'MO:CK:1B:4F:0E:98',
-    assetType: '-',
-    clientIp: '1.1.1.1',
-    ipAnalysis: '-',
-    ipLocation: '美国',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '账号在该地点首次登录',
-    result: '-',
-    isSecurityLog: false,
-  },
-  {
-    id: '4',
-    time: '2026-03-23 20:46:56',
-    user: 'user1 (user1)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: 'test1',
-    terminalAnalysis: '-',
-    macAddress: 'MO:CK:1B:4F:0E:98',
-    assetType: '-',
-    clientIp: '1.1.1.1',
-    ipAnalysis: '-',
-    ipLocation: '美国',
-    loginLocationAnalysis: '-',
-    proxyIp: '-',
-    operationType: '本地密码认证',
-    result: '成功',
-    isSecurityLog: false,
-  },
-  {
-    id: '5',
-    time: '2026-03-23 20:46:56',
-    user: 'user1 (user1)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: 'test1',
-    terminalAnalysis: '-',
-    macAddress: 'MO:CK:1B:4F:0E:98',
-    assetType: '-',
-    clientIp: '1.1.1.1',
-    ipAnalysis: '-',
-    ipLocation: '美国',
-    loginLocationAnalysis: '-',
-    proxyIp: '-',
-    operationType: '首次认证爆破 安全日志',
-    result: '-',
-    isSecurityLog: true,
-  },
-  {
-    id: '6',
-    time: '2026-03-23 20:46:56',
-    user: 'user1 (user1)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: 'test1',
-    terminalAnalysis: '-',
-    macAddress: 'MO:CK:1B:4F:0E:98',
-    assetType: '-',
-    clientIp: '1.1.1.1',
-    ipAnalysis: '-',
-    ipLocation: '美国',
-    loginLocationAnalysis: '-',
-    proxyIp: '-',
-    operationType: '本地密码认证',
-    result: '失败（mock log reason）',
-    isSecurityLog: false,
-  },
-  {
-    id: '7',
-    time: '2026-03-23 20:46:19',
-    user: '1233 (1233)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: '12',
-    terminalAnalysis: '授信终端',
-    macAddress: 'MO:CK:6B:51:D4:31',
-    assetType: '-',
-    clientIp: '1.2.3.4',
-    ipAnalysis: '-',
-    ipLocation: '澳大利亚-昆士兰州',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '登录',
-    result: '成功',
-    isSecurityLog: false,
-  },
-  {
-    id: '8',
-    time: '2026-03-23 20:46:18',
-    user: '1233 (1233)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: '12',
-    terminalAnalysis: '授信终端',
-    macAddress: 'MO:CK:6B:51:D4:31',
-    assetType: '-',
-    clientIp: '1.2.3.4',
-    ipAnalysis: '-',
-    ipLocation: '澳大利亚-昆士兰州',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '二次认证爆破 安全日志',
-    result: '-',
-    isSecurityLog: true,
-  },
-  {
-    id: '9',
-    time: '2026-03-23 20:46:18',
-    user: '1233 (1233)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: '12',
-    terminalAnalysis: '授信终端',
-    macAddress: 'MO:CK:6B:51:D4:31',
-    assetType: '-',
-    clientIp: '1.2.3.4',
-    ipAnalysis: '-',
-    ipLocation: '澳大利亚-昆士兰州',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '短信认证',
-    result: '失败（mock log reason）',
-    isSecurityLog: false,
-  },
-  {
-    id: '10',
-    time: '2026-03-23 20:46:18',
-    user: '1233 (1233)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: '12',
-    terminalAnalysis: '授信终端',
-    macAddress: 'MO:CK:6B:51:D4:31',
-    assetType: '-',
-    clientIp: '1.2.3.4',
-    ipAnalysis: '-',
-    ipLocation: '澳大利亚-昆士兰州',
-    loginLocationAnalysis: '首次登录地点',
-    proxyIp: '-',
-    operationType: '账号在该地点首次登录',
-    result: '-',
-    isSecurityLog: false,
-  },
-  {
-    id: '11',
-    time: '2026-03-23 20:46:17',
-    user: '1233 (1233)',
-    userAnalysis: '-',
-    organization: '/mock/groupPath',
-    userDirectory: 'mock',
-    terminal: '12',
-    terminalAnalysis: '-',
-    macAddress: 'MO:CK:6B:51:D4:31',
-    assetType: '-',
-    clientIp: '1.2.3.4',
-    ipAnalysis: '-',
-    ipLocation: '澳大利亚-昆士兰州',
-    loginLocationAnalysis: '-',
-    proxyIp: '-',
-    operationType: '本地密码认证',
-    result: '失败（mock log reason）',
-    isSecurityLog: false,
-  },
-];
+// 生成128条模拟日志数据
+const generateLogData = () => {
+  const users = [
+    { id: '24305', name: '张小龙' },
+    { id: '18762', name: '李明华' },
+    { id: '32901', name: '王建国' },
+    { id: '14567', name: '陈思远' },
+    { id: '27894', name: '刘德明' },
+    { id: '31542', name: '赵伟强' },
+    { id: '19823', name: '周志远' },
+    { id: '25671', name: '吴晓峰' },
+  ];
+  
+  const orgs = [
+    '/安全BG/安全管理部',
+    '/安全BG/安全设计部',
+    '/产品BG/产品研发部',
+    '/产品BG/产品设计部',
+    '/运营BG/用户运营部',
+    '/技术BG/基础架构部',
+    '/财务部/预算管理部',
+    '/人力资源部/招聘培训部',
+  ];
+  
+  const directories = ['本地用户目录', '企业微信', '钉钉'];
+  const terminals = ['PC-Devin-001', 'MacBook-Pro-15', 'Windows-Desk-23', 'Dell-Precision-5520', 'ThinkPad-X1-007'];
+  const terminalTags = ['受控终端', '非受控终端', '测试设备', '授信终端', '访客设备'];
+  const ips = ['192.168.1.101', '10.0.15.234', '172.16.32.89', '203.156.78.201', '10.10.5.67'];
+  const ipTags = ['内网IP', '办公网IP', 'VPN用户', '访客网络'];
+  const countries = ['中国大陆', '中国香港', '美国', '新加坡', '日本'];
+  const cities = ['深圳', '北京', '上海', '广州', '杭州', '香港', '东京', '旧金山'];
+  const mainTypes = ['文件操作', '系统登录', '配置变更', '网络访问', '数据库操作'];
+  const subTypes = ['文件下载', '文件上传', '文件删除', '远程登录', '策略修改', '权限变更'];
+  const results = ['成功', '失败', '部分成功', '已阻断'];
+  const securityLogs = [true, false];
+  
+  const data = [];
+  const baseTime = new Date('2026-03-23T20:46:58');
+  
+  for (let i = 0; i < 128; i++) {
+    const user = users[i % users.length];
+    const time = new Date(baseTime.getTime() - i * 30000);
+    const isSecurity = securityLogs[Math.floor(Math.random() * 2)];
+    
+    data.push({
+      id: String(i + 1),
+      time: time.toISOString().replace('T', ' ').substring(0, 19),
+      user: `${user.id}（${user.name}）`,
+      userAnalysis: terminalTags[Math.floor(Math.random() * terminalTags.length)],
+      organization: orgs[Math.floor(Math.random() * orgs.length)],
+      userDirectory: directories[Math.floor(Math.random() * directories.length)],
+      terminal: terminals[Math.floor(Math.random() * terminals.length)],
+      terminalAnalysis: terminalTags[Math.floor(Math.random() * terminalTags.length)],
+      macAddress: `MO:CK:${Math.floor(Math.random()*255).toString(16).padStart(2,'0').toUpperCase()}:${Math.floor(Math.random()*255).toString(16).padStart(2,'0').toUpperCase()}:${Math.floor(Math.random()*255).toString(16).padStart(2,'0').toUpperCase()}:${Math.floor(Math.random()*255).toString(16).padStart(2,'0').toUpperCase()}`,
+      assetType: '-',
+      clientIp: ips[Math.floor(Math.random() * ips.length)],
+      ipAnalysis: ipTags[Math.floor(Math.random() * ipTags.length)],
+      ipLocation: `${countries[Math.floor(Math.random() * countries.length)]}-${cities[Math.floor(Math.random() * cities.length)]}`,
+      loginLocationAnalysis: Math.random() > 0.5 ? '首次登录地点' : '-',
+      proxyIp: Math.random() > 0.7 ? '10.0.0.1' : '-',
+      operationType: mainTypes[Math.floor(Math.random() * mainTypes.length)],
+      result: results[Math.floor(Math.random() * results.length)],
+      isSecurityLog: isSecurity,
+    });
+  }
+  
+  return data;
+};
+
+const LOG_DATA = generateLogData();
 
 // 生成唯一ID
 const generateId = () => Math.random().toString(36).substr(2, 9);
@@ -472,6 +319,8 @@ function DesignGuideContent() {
 // 体验DEMO内容
 function DemoContent() {
   const [tableData, setTableData] = useState(LOG_DATA);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(20);
   const [filterConditions, setFilterConditions] = useState<FilterCondition[]>([]);
   const [showFieldDropdown, setShowFieldDropdown] = useState(false);
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
@@ -662,6 +511,7 @@ function DemoContent() {
     } else {
       setTableData(LOG_DATA);
     }
+    setCurrentPage(1);
     
     setShowKeywordDropdown(false);
     setShowFieldDropdown(false);
@@ -669,9 +519,17 @@ function DemoContent() {
 
   const handleRefresh = useCallback(() => {
     setTableData(LOG_DATA);
+    setCurrentPage(1);
   }, []);
 
   const activeCondition = filterConditions.find(c => c.id === activeConditionId);
+  
+  // 分页计算
+  const totalItems = tableData.length;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, totalItems);
+  const currentData = tableData.slice(startIndex, endIndex);
 
   return (
     <div className="flex flex-col h-full">
@@ -995,7 +853,7 @@ function DemoContent() {
                 </tr>
               </thead>
               <tbody>
-                {tableData.map((row) => (
+                {currentData.map((row) => (
                   <tr
                     key={row.id}
                     className="h-10 hover:bg-[#F7F9FC] border-b border-[#E1E5EB] last:border-b-0"
@@ -1045,20 +903,44 @@ function DemoContent() {
       </div>
 
       {/* 分页区 */}
-      <div className="flex items-center justify-end h-10 px-3 border-t border-[#E1E5EB]">
-        <div className="flex items-center gap-3">
-          <span className="text-[12px] text-[#6F7785]">共{tableData.length}项</span>
-          <div className="flex items-center gap-1">
-            <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button className="w-7 h-7 flex items-center justify-center bg-[#1C6EFF] text-white rounded-[2px] text-[12px]">
-              1
-            </button>
-            <button className="w-7 h-7 flex items-center justify-center text-[#A1A7B3] cursor-not-allowed">
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+      <div className="flex items-center justify-between h-10 px-3 border-t border-[#E1E5EB]">
+        <span className="text-[12px] text-[#6F7785]">共 {totalItems} 项</span>
+        <div className="flex items-center gap-1">
+          <button 
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className={`w-7 h-7 flex items-center justify-center rounded-[2px] ${currentPage === 1 ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+            let pageNum;
+            if (totalPages <= 7) {
+              pageNum = i + 1;
+            } else if (currentPage <= 4) {
+              pageNum = i + 1;
+            } else if (currentPage >= totalPages - 3) {
+              pageNum = totalPages - 6 + i;
+            } else {
+              pageNum = currentPage - 3 + i;
+            }
+            return (
+              <button
+                key={pageNum}
+                onClick={() => setCurrentPage(pageNum)}
+                className={`w-7 h-7 flex items-center justify-center rounded-[2px] text-[12px] ${currentPage === pageNum ? 'bg-[#1C6EFF] text-white' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
+          <button 
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+            className={`w-7 h-7 flex items-center justify-center rounded-[2px] ${currentPage === totalPages ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>
