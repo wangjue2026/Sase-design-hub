@@ -841,7 +841,7 @@ function DemoContent() {
                         "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
                         "border-r border-[#E1E5EB]",
                         "text-left",
-                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 z-20 bg-[#EDF1F7] shadow-[-4px_0_8px_rgba(0,0,0,0.08)]"
+                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 z-20 bg-[#EDF1F7] shadow-[-6px_0_12px_rgba(0,0,0,0.15)]"
                       )}
                       style={{ width: column.width, minWidth: column.width }}
                     >
@@ -892,7 +892,7 @@ function DemoContent() {
                         {row.result}
                       </span>
                     </td>
-                    <td className="px-3 text-[12px] bg-white sticky right-0 shadow-[-4px_0_8px_rgba(0,0,0,0.08)]">
+                    <td className="px-3 text-[12px] bg-white sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.15)]">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
                   </tr>
