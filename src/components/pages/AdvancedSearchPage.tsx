@@ -538,7 +538,7 @@ function DemoContent() {
   return (
     <div className="flex flex-col h-full">
       {/* 高级搜索框 */}
-      <div className="flex items-center gap-2 px-3 pt-2">
+      <div className="flex items-start gap-2 px-3 pt-2">
         <div className="relative flex-1" ref={fieldDropdownRef}>
           <div
             ref={searchBoxRef}
@@ -554,7 +554,7 @@ function DemoContent() {
             }}
             tabIndex={0}
             className={cn(
-              "relative flex min-h-8 bg-[#F7F8FA] border rounded-[2px]",
+              "relative min-h-8 bg-[#F7F8FA] border rounded-[2px]",
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
@@ -650,28 +650,19 @@ function DemoContent() {
                 />
               </div>
             </div>
-            <div className="flex items-center shrink-0 relative z-10">
-            {filterConditions.length > 0 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleClearAll();
-                }}
-                className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors"
-                title="清空所有筛选条件"
-              >
-                <X className="w-4 h-4 text-[#A1A7B3]" />
-              </button>
-            )}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSearch();
-              }}
-              className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors"
-            >
-              <Search className="w-4 h-4 text-white" />
-            </button>
+            <div className="flex items-center gap-1 px-2 pb-2 absolute top-full left-0 mt-2 ml-2">
+              {filterConditions.length > 0 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleClearAll();
+                  }}
+                  className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors border border-[#D3D7DE] rounded-[2px]"
+                  title="清空所有筛选条件"
+                >
+                  <X className="w-4 h-4 text-[#A1A7B3]" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -832,6 +823,17 @@ function DemoContent() {
             </div>
           )}
         </div>
+
+        {/* 搜索按钮 */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleSearch();
+          }}
+          className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-[2px]"
+        >
+          <Search className="w-4 h-4 text-white" />
+        </button>
 
         <button
           onClick={handleRefresh}
