@@ -853,28 +853,31 @@ function DemoContent() {
 
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
-        <div className="h-full rounded-[2px] overflow-hidden flex flex-col">
-          {/* 表头和数据 - 一起横向滚动 */}
-          <div className="flex-1 overflow-x-auto overflow-y-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+        <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden flex flex-col bg-white">
+          {/* 表头 - 固定不滚动 */}
+          <table className="border-collapse" style={{ minWidth: '2200px' }}>
+            <thead className="sticky top-0 z-20">
+              <tr className="h-8 bg-[#EDF1F7]">
+                {TABLE_COLUMNS.map((column, index) => (
+                  <th
+                    key={column.key}
+                    className={cn(
+                      "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
+                      "border-r border-[#E1E5EB]",
+                      "text-left",
+                      index === TABLE_COLUMNS.length - 1 && "border-r-0 sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.1)]"
+                    )}
+                    style={{ width: column.width, minWidth: column.width }}
+                  >
+                    <span>{column.label}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          </table>
+          {/* 数据区域 - 可滚动 */}
+          <div className="flex-1 overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
-              <thead className="relative">
-                <tr className="h-8 bg-[#EDF1F7]">
-                  {TABLE_COLUMNS.map((column, index) => (
-                    <th
-                      key={column.key}
-                      className={cn(
-                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
-                        "border-r border-[#E1E5EB]",
-                        "text-left",
-                        index === TABLE_COLUMNS.length - 1 && "border-r-0"
-                      )}
-                      style={{ width: column.width, minWidth: column.width }}
-                    >
-                      <span>{column.label}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
               <tbody>
                 {currentData.map((row, rowIndex) => (
                   <tr
@@ -882,20 +885,20 @@ function DemoContent() {
                     className="h-10 hover:bg-[#F7F9FC]"
                   >
                     <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.user}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED]">{row.userAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.organization}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.userDirectory}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.terminal}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.terminalAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.macAddress}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED]">{row.assetType}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.clientIp}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED]">{row.ipAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.ipLocation}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED]">{row.loginLocationAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED]">{row.proxyIp}</td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED]">
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.userAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminal}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.macAddress}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.assetType}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.clientIp}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.ipAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.ipLocation}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.loginLocationAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.proxyIp}</td>
+                    <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
                       <span className="text-[#2F3540]">{row.operationType}</span>
                       {row.isSecurityLog && (
                         <span className="ml-1 px-1 py-0.5 bg-[#E8F4FF] text-[#1C6EFF] text-[10px] rounded-[2px]">
@@ -903,7 +906,7 @@ function DemoContent() {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED]">
+                    <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
                       <span className={cn(
                         row.result === '成功' ? 'text-[#12A679]' :
                         row.result === '-' ? 'text-[#6F7785]' :
