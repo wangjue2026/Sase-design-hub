@@ -87,7 +87,7 @@ const FILTER_CATEGORIES = [
   {
     title: '终端信息',
     fields: [
-      { key: 'terminalName', label: '终端主机名', fieldKey: 'src.dvc.hostname', type: 'input' },
+      { key: 'terminalName', label: '终端名称', fieldKey: 'src.dvc.hostname', type: 'input' },
       { key: 'macAddress', label: 'MAC地址', fieldKey: 'src.dvc.mac', type: 'input' },
       { key: 'terminalId', label: '终端标识', fieldKey: 'src.dvc.id', type: 'input' },
       { key: 'terminalAnalysis', label: '终端标签', fieldKey: 'src.dvc.tags', type: 'select', options: ['受控终端', '非受控终端', '测试设备', '访客设备'], defaultSelected: true },
