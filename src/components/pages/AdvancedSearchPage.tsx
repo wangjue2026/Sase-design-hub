@@ -344,6 +344,8 @@ function DemoContent() {
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
   const [moreSearchInput, setMoreSearchInput] = useState('');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [selectedValue, setSelectedValue] = useState('');
@@ -370,6 +372,7 @@ function DemoContent() {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
+        setShowSearchSuggestions(false);
         setActiveConditionId(null);
         setShowValueSelect(false);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
@@ -661,8 +664,16 @@ function DemoContent() {
                   ref={keywordInputRef}
                   type="text"
                   value={keywordInput}
-                  onChange={(e) => handleKeywordInput(e.target.value)}
-                  onFocus={() => setShowKeywordDropdown(true)}
+                  onChange={(e) => {
+                    setKeywordInput(e.target.value);
+                    setSearchInput(e.target.value);
+                    setShowAdvancedFilter(false);
+                    setShowSearchSuggestions(true);
+                  }}
+                  onFocus={() => {
+                    setShowAdvancedFilter(false);
+                    setShowSearchSuggestions(true);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       if (keywordInput.trim()) {
@@ -876,6 +887,53 @@ function DemoContent() {
                       </svg>
                     </button>
                   </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 搜索建议下拉框 */}
+          {showSearchSuggestions && searchInput && (
+            <div className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
+              <div className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                {/* 关键字搜索建议 */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleKeywordSuggestionSelect('all');
+                    setShowSearchSuggestions(false);
+                  }}
+                  className="w-full px-4 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
+                >
+                  以"关键字：{searchInput}"搜索
+                </button>
+                {/* 输入类筛选项搜索建议 */}
+                {FILTER_CATEGORIES.flatMap(category => 
+                  category.fields.filter(field => field.type === 'input').map(field => (
+                    <button
+                      key={field.key}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // 添加该筛选项并设置值
+                        const newCondition: FilterCondition = {
+                          id: generateId(),
+                          fieldKey: field.fieldKey,
+                          fieldLabel: field.label,
+                          operator: '=',
+                          value: searchInput,
+                          step: 'value' as const,
+                        };
+                        setFilterConditions(prev => [...prev, newCondition]);
+                        setShowSearchSuggestions(false);
+                        setKeywordInput('');
+                        setSearchInput('');
+                        handleSearch();
+                      }}
+                      className="w-full px-4 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
+                    >
+                      以"{field.label}：{searchInput}"搜索
+                    </button>
+                  ))
                 )}
               </div>
             </div>
