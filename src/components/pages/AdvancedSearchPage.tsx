@@ -725,7 +725,7 @@ function DemoContent() {
                           handleValueConfirm(condition.id);
                         }
                       }}
-                      placeholder="--请输入"
+                      placeholder="请输入"
                       className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
                       autoFocus
                     />
