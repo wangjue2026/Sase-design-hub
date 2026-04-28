@@ -811,17 +811,17 @@ function DemoContent() {
           {activeConditionId && (
             <div 
               onMouseDown={(e) => e.stopPropagation()}
-              className="absolute top-full left-0 mt-1 w-[200px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+              className="absolute top-full left-0 mt-1 w-[140px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
             >
               <div className="py-1">
                 {OPERATORS.map((operator) => (
                   <button
                     key={operator.value}
                     onClick={() => handleOperatorSelect(activeConditionId, operator)}
-                    className="w-full px-3 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors flex items-center justify-between"
+                    className="w-full px-3 py-1.5 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] hover:text-[#1C6EFF] transition-colors flex items-center gap-2"
                   >
-                    <span className="font-medium">{operator.label}</span>
-                    <span className="text-[#A1A7B3]">{operator.description}</span>
+                    <span className="font-medium w-12">{operator.label}</span>
+                    <span className="text-[#A1A7B3] text-[11px]">{operator.description}</span>
                   </button>
                 ))}
               </div>
