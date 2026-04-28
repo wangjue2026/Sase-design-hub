@@ -77,7 +77,7 @@ const FILTER_CATEGORIES = [
   {
     title: '用户信息',
     fields: [
-      { key: 'user', label: '工号（真实姓名）', fieldKey: 'actor.name', type: 'input' },
+      { key: 'user', label: '用户名', fieldKey: 'actor.name', type: 'input' },
       { key: 'displayName', label: '显示名称', fieldKey: 'actor.displayName', type: 'input' },
       { key: 'organization', label: '组织架构路径', fieldKey: 'actor.groupPath', type: 'input' },
       { key: 'userDirectory', label: '用户目录', fieldKey: 'actor.domain', type: 'select', options: ['本地用户目录', '企业微信', '钉钉'], defaultSelected: true },
