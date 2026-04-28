@@ -344,17 +344,56 @@ function DemoContent() {
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
+  const [keywordMatchedFields, setKeywordMatchedFields] = useState<typeof FILTER_CATEGORIES[0]['fields']>([]);
+  const [keywordUnmatched, setKeywordUnmatched] = useState('');
   const [moreSearchInput, setMoreSearchInput] = useState('');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [selectedValue, setSelectedValue] = useState('');
   const [showValueSelect, setShowValueSelect] = useState(false);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
+  const keywordDropdownListRef = useRef<HTMLDivElement>(null);
   const advancedFilterRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
   const operatorDropdownRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
+
+  // 获取所有筛选字段（扁平化）
+  const getAllFilterFields = useCallback(() => {
+    const allFields: typeof FILTER_CATEGORIES[0]['fields'] = [];
+    FILTER_CATEGORIES.forEach(category => {
+      allFields.push(...category.fields);
+    });
+    MORE_FILTER_CATEGORIES.forEach(category => {
+      allFields.push(...category.fields);
+    });
+    return allFields;
+  }, []);
+
+  // 关键字输入处理 - 模糊匹配筛选项
+  const handleKeywordInput = useCallback((value: string) => {
+    setKeywordInput(value);
+    setShowKeywordDropdown(true);
+    
+    if (!value.trim()) {
+      setKeywordMatchedFields([]);
+      setKeywordUnmatched('');
+      return;
+    }
+
+    const allFields = getAllFilterFields();
+    const lowerValue = value.toLowerCase();
+    
+    // 模糊匹配：匹配 label 或 fieldKey
+    const matched = allFields.filter(field => 
+      field.label.toLowerCase().includes(lowerValue) ||
+      field.fieldKey.toLowerCase().includes(lowerValue)
+    );
+    
+    setKeywordMatchedFields(matched);
+    setKeywordUnmatched(value);
+  }, [getAllFilterFields]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -444,11 +483,6 @@ function DemoContent() {
   const handleClearAll = useCallback(() => {
     setFilterConditions([]);
     setActiveConditionId(null);
-  }, []);
-
-  const handleKeywordInput = useCallback((value: string) => {
-    setKeywordInput(value);
-    setShowKeywordDropdown(true);
   }, []);
 
   const handleKeywordSuggestionSelect = useCallback((type: 'all' | 'field', field?: typeof SEARCH_FIELDS[0]) => {
@@ -568,21 +602,23 @@ function DemoContent() {
                 ref={searchBoxRef}
                 onClick={() => {
                   const width = searchBoxRef.current?.offsetWidth || 960;
-              setFilterPanelWidth(Math.max(960, width));
-              setShowAdvancedFilter(true);
-              setShowValueSelect(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleSearch();
-              }
-            }}
-            tabIndex={0}
-            className={cn(
-              "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px]",
-              showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
-            )}
-          >
+                  setFilterPanelWidth(Math.max(960, width));
+                  setShowAdvancedFilter(true);
+                  setShowValueSelect(false);
+                  // 自动聚焦到关键字输入框
+                  setTimeout(() => keywordInputRef.current?.focus(), 0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSearch();
+                  }
+                }}
+                tabIndex={0}
+                className={cn(
+                  "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px]",
+                  showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+                )}
+              >
             <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden w-full">
               {filterConditions.map((condition) => (
                 <div
@@ -900,6 +936,154 @@ function DemoContent() {
               </div>
             </div>
           )}
+
+          {/* 关键字搜索下拉框 */}
+          {showKeywordDropdown && keywordInput.trim() && (
+            <div 
+              ref={keywordDropdownRef}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="absolute top-full left-0 mt-1 min-w-[280px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+            >
+              <div 
+                ref={keywordDropdownListRef}
+                className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]"
+              >
+                {/* 匹配到筛选项 - 显示匹配的筛选项 */}
+                {keywordMatchedFields.length > 0 && (
+                  <div className="py-1">
+                    <div className="px-3 py-1.5 text-[11px] text-[#A1A7B3]">匹配到以下筛选项</div>
+                    {keywordMatchedFields.slice(0, 8).map((field) => (
+                      <button
+                        key={field.key}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          // 添加筛选条件并关闭下拉框
+                          const newCondition: FilterCondition = {
+                            id: generateId(),
+                            fieldKey: field.fieldKey,
+                            fieldLabel: field.label,
+                            operator: '=',
+                            value: '',
+                            step: 'value' as const,
+                            options: field.options,
+                          };
+                          const newId = generateId();
+                          setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
+                          setKeywordInput('');
+                          setShowKeywordDropdown(false);
+                          setKeywordMatchedFields([]);
+                          // 如果是选择类筛选项，自动弹出选择下拉框
+                          if (field.type === 'select' && field.options && field.options.length > 0) {
+                            setTimeout(() => {
+                              setActiveConditionId(newId);
+                              setSelectedValue('');
+                              setShowValueSelect(true);
+                            }, 0);
+                          }
+                        }}
+                        className="w-full h-8 px-3 flex items-center gap-2 transition-colors text-left hover:bg-[#F7F9FC]"
+                      >
+                        {field.type === 'input' ? (
+                          <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
+                        <span className="text-[11px] text-[#A1A7B3] truncate shrink-0">({field.fieldKey})</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* 未匹配到筛选项 - 显示关键字搜索选项和输入类筛选项 */}
+                {keywordMatchedFields.length === 0 && (
+                  <div className="py-1">
+                    {/* 关键字搜索选项 */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // 添加关键字搜索条件
+                        setFilterConditions(prev => {
+                          const existingKeyword = prev.find(c => c.fieldKey === '__keyword__');
+                          if (existingKeyword) {
+                            return prev.map(c =>
+                              c.id === existingKeyword.id
+                                ? { ...c, value: keywordUnmatched, operator: 'in' }
+                                : c
+                            );
+                          }
+                          return [
+                            ...prev,
+                            {
+                              id: generateId(),
+                              fieldKey: '__keyword__',
+                              fieldLabel: '关键字',
+                              operator: 'in',
+                              value: keywordUnmatched,
+                              step: 'value' as const,
+                            },
+                          ];
+                        });
+                        setKeywordInput('');
+                        setShowKeywordDropdown(false);
+                      }}
+                      className="w-full h-8 px-3 flex items-center gap-2 transition-colors text-left hover:bg-[#F7F9FC]"
+                    >
+                      <Search className="w-3.5 h-3.5 shrink-0 text-[#1C6EFF]" />
+                      <span className="text-[12px] text-[#2F3540]">关键字：</span>
+                      <span className="text-[12px] text-[#1C6EFF] font-medium">{keywordUnmatched}</span>
+                    </button>
+
+                    {/* 分隔线 */}
+                    <div className="mx-3 my-1.5 h-px bg-[#E1E5EB]" />
+
+                    {/* 所有输入类筛选项 */}
+                    <div className="px-3 py-1.5 text-[11px] text-[#A1A7B3]">以下筛选项</div>
+                    {getAllFilterFields()
+                      .filter(field => field.type === 'input')
+                      .slice(0, 8)
+                      .map((field) => (
+                        <button
+                          key={field.key}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            // 添加筛选条件，以关键字为值
+                            setFilterConditions(prev => {
+                              const existingCondition = prev.find(c => c.fieldKey === field.fieldKey);
+                              if (existingCondition) {
+                                return prev.map(c =>
+                                  c.id === existingCondition.id
+                                    ? { ...c, value: keywordUnmatched, operator: '=' }
+                                    : c
+                                );
+                              }
+                              return [
+                                ...prev,
+                                {
+                                  id: generateId(),
+                                  fieldKey: field.fieldKey,
+                                  fieldLabel: field.label,
+                                  operator: '=',
+                                  value: keywordUnmatched,
+                                  step: 'value' as const,
+                                },
+                              ];
+                            });
+                            setKeywordInput('');
+                            setShowKeywordDropdown(false);
+                          }}
+                          className="w-full h-8 px-3 flex items-center gap-2 transition-colors text-left hover:bg-[#F7F9FC]"
+                        >
+                          <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                          <span className="text-[12px] text-[#2F3540] truncate">{field.label}：</span>
+                          <span className="text-[12px] text-[#1C6EFF] font-medium truncate">{keywordUnmatched}</span>
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* 操作按钮组 */}
@@ -1086,8 +1270,6 @@ function DemoContent() {
             <span>页</span>
           </div>
         </div>
-      </div>
-    </div>
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
