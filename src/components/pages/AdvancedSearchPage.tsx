@@ -839,12 +839,12 @@ function DemoContent() {
 
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
-        <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden flex flex-col bg-white">
-          {/* 表头 - 固定不滚动 */}
-          <div className="overflow-hidden">
+        <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
+          {/* 整个表格区域可滚动 */}
+          <div className="h-full overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
               <colgroup>
-                {TABLE_COLUMNS.map((column, index) => (
+                {TABLE_COLUMNS.map((column) => (
                   <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
                 ))}
               </colgroup>
@@ -854,10 +854,8 @@ function DemoContent() {
                     <th
                       key={column.key}
                       className={cn(
-                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7]",
-                        "border-r border-[#E1E5EB]",
-                        "text-left",
-                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 shadow-[-6px_0_12px_rgba(0,0,0,0.1)] z-30"
+                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left",
+                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 z-30 border-l-2 border-l-[#E1E5EB]"
                       )}
                     >
                       <span>{column.label}</span>
@@ -865,16 +863,6 @@ function DemoContent() {
                   ))}
                 </tr>
               </thead>
-            </table>
-          </div>
-          {/* 数据区域 - 可滚动 */}
-          <div className="flex-1 overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
-            <table className="border-collapse" style={{ minWidth: '2200px' }}>
-              <colgroup>
-                {TABLE_COLUMNS.map((column, index) => (
-                  <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
-                ))}
-              </colgroup>
               <tbody>
                 {currentData.map((row, rowIndex) => (
                   <tr
@@ -912,7 +900,7 @@ function DemoContent() {
                         {row.result}
                       </span>
                     </td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED] sticky right-0 bg-white shadow-[-6px_0_12px_rgba(0,0,0,0.15)] z-10">
+                    <td className="px-3 text-[12px] border-b border-[#E8EAED] sticky right-0 bg-white z-10 border-l-2 border-l-[#E1E5EB]">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
                   </tr>
