@@ -565,10 +565,32 @@ function DemoContent() {
                   )}
                 >
                   <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
-                  {condition.step !== 'operator' && condition.operator && (
-                    <span className="text-[#1C6EFF] font-medium px-1">
+                  {condition.step === 'operator' ? (
+                    <div className="relative">
+                      <select
+                        value={condition.operator || '='}
+                        onChange={(e) => {
+                          handleOperatorChange(condition.id, e.target.value);
+                          if (e.target.value === 'is null' || e.target.value === 'is not null') {
+                            handleValueConfirm(condition.id);
+                          }
+                        }}
+                        className="h-5 px-1 bg-white border border-[#1C6EFF] outline-none text-[#1C6EFF] text-[12px] rounded cursor-pointer"
+                        autoFocus
+                      >
+                        {OPERATORS.map((op) => (
+                          <option key={op.value} value={op.value}>{op.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : condition.operator && (
+                    <button
+                      type="button"
+                      onClick={() => setConditions(prev => prev.map(c => c.id === condition.id ? { ...c, step: 'operator' } : c))}
+                      className="text-[#1C6EFF] font-medium px-1 hover:bg-[#EBF2FF] cursor-pointer"
+                    >
                       {OPERATORS.find(o => o.value === condition.operator)?.label}
-                    </span>
+                    </button>
                   )}
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
                     condition.options ? (
