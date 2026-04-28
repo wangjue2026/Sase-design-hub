@@ -366,7 +366,7 @@ function DemoContent() {
       const isInsideOperatorDropdown = operatorDropdownRef.current && operatorDropdownRef.current.contains(target);
       const isInsideValueSelect = valueSelectRef.current && valueSelectRef.current.contains(target);
       
-      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter) {
+      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter && !isInsideValueSelect) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
