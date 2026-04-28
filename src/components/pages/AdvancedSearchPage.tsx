@@ -963,33 +963,25 @@ function DemoContent() {
           {showSearchSuggestions && searchInput && (
             <div ref={searchSuggestionsRef} className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
               <div className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
-                {/* 关键字搜索建议 - 作为一个整体可hover */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleKeywordSuggestionSelect('all');
-                        setShowSearchSuggestions(false);
-                      }}
-                      className="w-full text-left group"
-                    >
-                      <div className="px-4 pt-1.5 pb-0.5 text-[12px] text-[#2F3540] group-hover:bg-[#F7F9FC] transition-colors">
-                        以"关键字：{searchInput}"搜索
-                      </div>
-                      {/* 说明文字 */}
-                      <div className="px-4 pb-1.5 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
-                        支持范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
-                      </div>
-                      {/* 分割线 */}
-                      <div className="border-t border-[#E1E5EB]" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="max-w-[350px] text-[12px]">
-                    <p>支持范围：</p>
-                    <p>{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}</p>
-                  </TooltipContent>
-                </Tooltip>
+                {/* 关键字搜索建议 */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleKeywordSuggestionSelect('all');
+                    setShowSearchSuggestions(false);
+                  }}
+                  className="w-full text-left group"
+                >
+                  <div className="px-4 pt-1.5 pb-0.5 text-[12px] text-[#2F3540] group-hover:bg-[#F7F9FC] transition-colors">
+                    以"关键字：{searchInput}"搜索
+                  </div>
+                  {/* 说明文字 */}
+                  <div className="px-4 pb-1.5 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
+                    支持范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
+                  </div>
+                  {/* 分割线 */}
+                  <div className="border-t border-[#E1E5EB]" />
+                </button>
                 {/* 输入类筛选项搜索建议 */}
                 {FILTER_CATEGORIES.flatMap(category => 
                   category.fields.filter(field => field.type === 'input').map(field => (
