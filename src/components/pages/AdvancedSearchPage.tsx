@@ -852,8 +852,8 @@ function DemoContent() {
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-full rounded-[2px] overflow-hidden flex flex-col">
-          {/* 表头 - 不随横向滚动 */}
-          <div className="overflow-hidden flex-shrink-0">
+          {/* 表头和数据 - 一起横向滚动 */}
+          <div className="flex-1 overflow-x-auto overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
               <thead className="relative">
                 <tr className="h-8 bg-[#EDF1F7]">
@@ -873,11 +873,6 @@ function DemoContent() {
                   ))}
                 </tr>
               </thead>
-            </table>
-          </div>
-          {/* 数据区域 - 可横向滚动 */}
-          <div className="flex-1 overflow-x-scroll overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
-            <table className="border-collapse" style={{ minWidth: '2200px' }}>
               <tbody>
                 {currentData.map((row, rowIndex) => (
                   <tr
