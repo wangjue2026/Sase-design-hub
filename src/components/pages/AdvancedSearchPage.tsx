@@ -365,6 +365,7 @@ function DemoContent() {
   const [selectedValue, setSelectedValue] = useState('');
   const [showValueSelect, setShowValueSelect] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchKeyword, setSearchKeyword] = useState('');
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
@@ -454,6 +455,49 @@ function DemoContent() {
     setShowValueSelect(false);
   };
 
+  // 关键字搜索逻辑
+  const handleKeywordSearch = (keyword: string) => {
+    setSearchKeyword(keyword);
+    if (!keyword.trim()) {
+      setShowAdvancedFilter(false);
+      return;
+    }
+    setShowAdvancedFilter(true);
+    
+    // 模糊匹配筛选项名称
+    const matchedFields = FILTER_FIELDS.filter(f => 
+      f.label.toLowerCase().includes(keyword.toLowerCase()) || 
+      f.field.toLowerCase().includes(keyword.toLowerCase())
+    );
+    
+    if (matchedFields.length > 0) {
+      // 有匹配的筛选项，显示匹配的筛选项
+      // (后续点击会添加该筛选项)
+    }
+    // 没有匹配时会显示"关键字：xxx"选项
+  };
+
+  // 点击关键字搜索选项
+  const handleKeywordOptionClick = (type: 'all' | 'field', field?: typeof FILTER_FIELDS[0]) => {
+    if (type === 'all') {
+      // 搜索所有输入类筛选项对应的表格字段
+      console.log('关键字搜索:', searchKeyword);
+    } else if (field) {
+      // 添加该筛选项，值为搜索关键字
+      handleAddCondition(field);
+      // 设置该筛选项的值
+      setTimeout(() => {
+        const lastCondition = filterConditions[filterConditions.length - 1];
+        if (lastCondition) {
+          handleValueChange(lastCondition.id, searchKeyword);
+        }
+      }, 0);
+    }
+    setSearchKeyword('');
+    setShowAdvancedFilter(false);
+    setKeywordInput('');
+  };
+
   const handleSearch = () => {
     console.log('搜索条件:', { filterConditions, keywordInput });
   };
@@ -503,6 +547,8 @@ function DemoContent() {
             setFilterPanelWidth(Math.max(960, width));
             setShowAdvancedFilter(true);
             setShowValueSelect(false);
+            // 自动聚焦到关键字输入框
+            setTimeout(() => keywordInputRef.current?.focus(), 0);
           }}
           className={cn("relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px]", showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]")}
         >
@@ -514,9 +560,9 @@ function DemoContent() {
                   {getOperatorDisplayLabel(condition.operator)}
                 </span>
                 {condition.type === 'select' ? (
-                  <div onClick={(e) => { e.stopPropagation(); setActiveConditionId(condition.id); setShowAdvancedFilter(false); setSelectedValue(condition.value); setShowValueSelect(true); }} className="flex items-center h-5 px-2 cursor-pointer bg-white border border-[#D3D7DE] rounded text-[12px] text-[#2F3540]">
+                  <div onClick={(e) => { e.stopPropagation(); setActiveConditionId(condition.id); setShowAdvancedFilter(false); setSelectedValue(condition.value || ''); setShowValueSelect(true); }} className="flex items-center h-5 px-2 cursor-pointer text-[12px] text-[#A1A7B3]">
                     {condition.value || "请选择"}
-                    <ChevronDown className="w-3 h-3 ml-1 text-[#6F7785]" />
+                    <ChevronDown className="w-3 h-3 ml-1" />
                   </div>
                 ) : (
                   <input type="text" value={condition.value} onChange={(e) => handleValueChange(condition.id, e.target.value)} placeholder="请输入" className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]" />
@@ -526,7 +572,7 @@ function DemoContent() {
                 </button>
               </div>
             ))}
-            <input ref={keywordInputRef} type="text" value={keywordInput} onChange={(e) => setKeywordInput(e.target.value)} placeholder={filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容" : ""} className="flex-1 h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent min-w-[200px] placeholder:text-[#A1A7B3]" />
+            <input ref={keywordInputRef} type="text" value={keywordInput} onChange={(e) => { setKeywordInput(e.target.value); handleKeywordSearch(e.target.value); }} placeholder={filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容" : ""} className="flex-1 h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent min-w-[200px] placeholder:text-[#A1A7B3]" />
           </div>
         </div>
 
@@ -534,14 +580,53 @@ function DemoContent() {
         {showAdvancedFilter && (
           <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50" style={{ width: filterPanelWidth }}>
             <div className="p-2 border-b border-[#E1E5EB]">
-              <input type="text" placeholder="搜索字段..." className="w-full h-7 px-2 text-[12px] border border-[#D3D7DE] rounded-[2px] outline-none focus:border-[#1C6EFF]" />
+              <input 
+                type="text" 
+                placeholder="搜索字段..." 
+                value={searchKeyword}
+                onChange={(e) => handleKeywordSearch(e.target.value)}
+                className="w-full h-7 px-2 text-[12px] border border-[#D3D7DE] rounded-[2px] outline-none focus:border-[#1C6EFF]" 
+              />
             </div>
             <div className="max-h-[300px] overflow-y-auto p-2">
-              {FILTER_FIELDS.map((field) => (
-                <div key={field.field} onClick={() => handleAddCondition(field)} className="px-2 py-1.5 text-[12px] text-[#2F3540] cursor-pointer hover:bg-[#F7F9FC] rounded-[2px]">
-                  {field.label} <span className="ml-2 text-[#A1A7B3]">{field.type === 'select' ? '选择' : '输入'}</span>
-                </div>
-              ))}
+              {searchKeyword ? (
+                // 有关键字搜索时，根据匹配结果显示
+                (() => {
+                  const matchedFields = FILTER_FIELDS.filter(f => 
+                    f.label.toLowerCase().includes(searchKeyword.toLowerCase()) || 
+                    f.field.toLowerCase().includes(searchKeyword.toLowerCase())
+                  );
+                  if (matchedFields.length > 0) {
+                    // 有匹配的筛选项
+                    return matchedFields.map((field) => (
+                      <div key={field.field} onClick={() => handleAddCondition(field)} className="px-2 py-1.5 text-[12px] text-[#2F3540] cursor-pointer hover:bg-[#F7F9FC] rounded-[2px]">
+                        {field.label} <span className="ml-2 text-[#A1A7B3]">{field.type === 'select' ? '选择' : '输入'}</span>
+                      </div>
+                    ));
+                  } else {
+                    // 没有匹配的筛选项，显示关键字搜索选项
+                    return (
+                      <>
+                        <div onClick={() => handleKeywordOptionClick('all')} className="px-2 py-1.5 text-[12px] text-[#2F3540] cursor-pointer hover:bg-[#F7F9FC] rounded-[2px]">
+                          关键字：{searchKeyword}
+                        </div>
+                        {FILTER_FIELDS.filter(f => f.type === 'input').map((field) => (
+                          <div key={field.field} onClick={() => handleKeywordOptionClick('field', field)} className="px-2 py-1.5 text-[12px] text-[#2F3540] cursor-pointer hover:bg-[#F7F9FC] rounded-[2px]">
+                            以"{field.label}：{searchKeyword}"搜索
+                          </div>
+                        ))}
+                      </>
+                    );
+                  }
+                })()
+              ) : (
+                // 没有关键字，显示所有筛选项
+                FILTER_FIELDS.map((field) => (
+                  <div key={field.field} onClick={() => handleAddCondition(field)} className="px-2 py-1.5 text-[12px] text-[#2F3540] cursor-pointer hover:bg-[#F7F9FC] rounded-[2px]">
+                    {field.label} <span className="ml-2 text-[#A1A7B3]">{field.type === 'select' ? '选择' : '输入'}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
