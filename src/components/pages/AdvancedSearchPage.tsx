@@ -663,20 +663,6 @@ function DemoContent() {
                 />
               </div>
             </div>
-            <div className="flex items-center gap-1 px-2 pb-2 absolute top-full left-0 mt-2 ml-2">
-              {filterConditions.length > 0 && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleClearAll();
-                  }}
-                  className="flex items-center justify-center w-8 h-8 hover:bg-[#F7F9FC] transition-colors border border-[#D3D7DE] rounded-[2px]"
-                  title="清空所有筛选条件"
-                >
-                  <X className="w-4 h-4 text-[#A1A7B3]" />
-                </button>
-              )}
-            </div>
           </div>
 
           {/* 高级筛选面板 */}
@@ -836,16 +822,30 @@ function DemoContent() {
           )}
         </div>
 
-        {/* 搜索按钮 */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleSearch();
-          }}
-          className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-[2px]"
-        >
-          <Search className="w-4 h-4 text-white" />
-        </button>
+        {/* 操作按钮组 */}
+        <div className="flex items-center gap-1">
+          {filterConditions.length > 0 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleClearAll();
+              }}
+              className="flex items-center justify-center w-8 h-8 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white"
+              title="清空所有筛选条件"
+            >
+              <X className="w-4 h-4 text-[#6F7785]" />
+            </button>
+          )}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSearch();
+            }}
+            className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-[2px]"
+          >
+            <Search className="w-4 h-4 text-white" />
+          </button>
+        </div>
 
         <button
           onClick={handleRefresh}
