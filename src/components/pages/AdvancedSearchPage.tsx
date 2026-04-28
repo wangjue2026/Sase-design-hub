@@ -499,7 +499,7 @@ function DemoContent() {
             id: generateId(),
             fieldKey: '__keyword__',
             fieldLabel: '关键字',
-            operator: 'in',
+            operator: '=',
             value: keywordInput,
             step: 'value' as const,
             type: 'keyword' as const,
