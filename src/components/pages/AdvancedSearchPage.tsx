@@ -914,11 +914,11 @@ function DemoContent() {
                       }}
                       className="w-full text-left group"
                     >
-                      <div className="px-4 py-2 text-[12px] text-[#2F3540] font-medium group-hover:bg-[#F7F9FC] transition-colors">
+                      <div className="px-4 py-1.5 text-[12px] text-[#2F3540] group-hover:bg-[#F7F9FC] transition-colors">
                         以"关键字：{searchInput}"搜索
                       </div>
                       {/* 说明文字 */}
-                      <div className="px-4 pb-2 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
+                      <div className="px-4 pb-1.5 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
                         关键字搜索范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
                       </div>
                       {/* 分割线 */}
