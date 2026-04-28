@@ -856,7 +856,7 @@ function DemoContent() {
                 {currentData.map((row) => (
                   <tr
                     key={row.id}
-                    className="h-10 hover:bg-[#F7F9FC] border-b border-[#E1E5EB] last:border-b-0"
+                    className="h-10 hover:bg-[#F7F9FC] border-b border-[#E8EAED]"
                   >
                     <td className="pl-4 pr-3 text-[12px] text-[#2F3540] bg-white">
                       {row.time}
