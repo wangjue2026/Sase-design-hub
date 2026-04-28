@@ -777,8 +777,33 @@ function AdvantageContent() {
 export function AdvancedSearchPage() {
   const [activeTab, setActiveTab] = useState<'guide' | 'demo' | 'advantage'>('demo');
 
+  const tabs = [
+    { key: 'guide', label: '设计指南' },
+    { key: 'demo', label: '体验DEMO' },
+    { key: 'advantage', label: '优势对比' },
+  ] as const;
+
   return (
     <div className="h-screen flex flex-col bg-[#F7F9FC]">
+      {/* 顶部 Tab 导航 */}
+      <div className="flex items-center justify-center px-4 pt-3">
+        <div className="flex items-center h-9 px-1 bg-[#EDF1F7] rounded-full">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-4 h-7 text-[14px] rounded-full transition-all ${
+                activeTab === tab.key
+                  ? 'bg-[#1C6EFF] text-white'
+                  : 'text-[#6F7785] hover:text-[#2F3540]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {/* 内容区域 */}
       <div className="flex-1 overflow-hidden">
         {activeTab === 'guide' && <GuideContent />}
         {activeTab === 'demo' && <DemoContent />}
@@ -787,3 +812,5 @@ export function AdvancedSearchPage() {
     </div>
   );
 }
+
+export default AdvancedSearchPage;
