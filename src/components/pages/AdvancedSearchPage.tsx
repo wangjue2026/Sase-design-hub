@@ -629,7 +629,7 @@ function DemoContent() {
                 const tooltipContent = getTagTooltipContent(condition);
                 return (
                   <Tooltip key={condition.id} delayDuration={500}>
-                    <TooltipTrigger asChild>
+                    <TooltipTrigger asChild disableFocusTrigger>
                       <div
                         className={cn(
                           "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",

@@ -30,8 +30,36 @@ function Tooltip({
 }
 
 function TooltipTrigger({
+  disableFocusTrigger,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+}: React.ComponentProps<typeof TooltipPrimitive.Trigger> & { disableFocusTrigger?: boolean }) {
+  const [isHovered, setIsHovered] = React.useState(false);
+
+  if (disableFocusTrigger) {
+    return (
+      <TooltipPrimitive.Trigger
+        data-slot="tooltip-trigger"
+        onPointerEnter={(e) => {
+          setIsHovered(true);
+          if (props.onPointerEnter) {
+            props.onPointerEnter(e);
+          }
+        }}
+        onPointerLeave={(e) => {
+          setIsHovered(false);
+          if (props.onPointerEnter) {
+            props.onPointerEnter(e);
+          }
+        }}
+        onFocus={(e) => {
+          // 禁用 focus 触发
+          e.preventDefault();
+        }}
+        {...props}
+      />
+    );
+  }
+
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
