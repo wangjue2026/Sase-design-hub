@@ -918,8 +918,8 @@ function DemoContent() {
                         以"关键字：{searchInput}"搜索
                       </button>
                       {/* 说明文字 */}
-                      <div className="px-4 pb-2 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] transition-colors">
-                        {FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
+                      <div className="px-4 pb-2 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] transition-colors truncate">
+                        关键字搜索范围：{FILTER_CATEGORIES.flatMap(c => c.fields.filter(f => f.type === 'input')).map(f => f.label).join('、')}
                       </div>
                     </div>
                   </TooltipTrigger>
