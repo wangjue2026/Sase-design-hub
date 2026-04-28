@@ -903,8 +903,8 @@ function DemoContent() {
         </div>
       </div>
 
-      {/* 分页区 */}
-      <div className="flex items-center justify-between h-10 px-4 border-t border-[#E1E5EB]">
+      {/* 分页区 - 右下方 */}
+      <div className="flex items-center justify-end gap-4 h-10 px-4 border-t border-[#E1E5EB]">
         {/* 左侧：共XX项 */}
         <span className="text-[12px] text-[#6F7785]">共 {totalItems} 项</span>
 
