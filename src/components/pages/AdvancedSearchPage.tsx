@@ -831,7 +831,7 @@ function DemoContent() {
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-full rounded-[2px] overflow-hidden flex flex-col">
           <div className="flex-1 overflow-x-scroll overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
-            <table className="border-collapse" style={{ minWidth: '2200px' }}>
+            <table className="border-separate" style={{ minWidth: '2200px', borderSpacing: 0 }}>
               <thead className="sticky top-0 z-10">
                 <tr className="h-8 bg-[#EDF1F7]">
                   {TABLE_COLUMNS.map((column, index) => (
