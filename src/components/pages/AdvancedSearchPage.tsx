@@ -757,9 +757,9 @@ function DemoContent() {
                       }
                     }
                   }}
-                  placeholder={filterConditions.length === 0 ? "输入关键字或选择筛选项..." : ""}
+                  placeholder={filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : ""}
                   className={cn(
-                    "h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent",
+                    "h-6 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent min-w-[300px]",
                     filterConditions.length === 0 && "placeholder:text-[#A1A7B3]"
                   )}
                 />
