@@ -834,7 +834,7 @@ function DemoContent() {
         </div>
 
         {/* 操作按钮组 */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -844,14 +844,13 @@ function DemoContent() {
           >
             <Search className="w-4 h-4 text-white" />
           </button>
+          <button
+            onClick={handleRefresh}
+            className="flex items-center justify-center w-8 h-8 border-y border-r border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white rounded-r-[2px]"
+          >
+            <RefreshCw className="w-4 h-4 text-[#6F7785]" />
+          </button>
         </div>
-
-        <button
-          onClick={handleRefresh}
-          className="flex items-center justify-center w-8 h-8 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white"
-        >
-          <RefreshCw className="w-4 h-4 text-[#6F7785]" />
-        </button>
       </div>
 
       {/* 数据表格区 */}
