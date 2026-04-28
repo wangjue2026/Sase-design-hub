@@ -698,7 +698,7 @@ function DemoContent() {
                   {FILTER_CATEGORIES.map((category) => (
                     <div key={category.title} className="px-4 first:pl-0 last:pr-0">
                       <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
-                      <div className="space-y-2 max-h-[280px] overflow-y-auto pr-2">
+                      <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3] pr-2">
                         {category.fields.map((field) => (
                           <button
                             key={field.key}
@@ -855,7 +855,7 @@ function DemoContent() {
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-full rounded-[2px] overflow-hidden flex flex-col">
           {/* 表头和数据 - 一起横向滚动 */}
-          <div className="flex-1 overflow-x-auto overflow-y-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[4px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+          <div className="flex-1 overflow-x-auto overflow-y-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
               <thead className="relative">
                 <tr className="h-8 bg-[#EDF1F7]">
