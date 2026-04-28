@@ -691,7 +691,7 @@ function DemoContent() {
             }}
             tabIndex={0}
             className={cn(
-              "flex items-center min-h-8 bg-[#F7F8FA] border rounded-[2px] min-w-[400px]",
+              "flex items-center min-h-8 bg-[#F7F8FA] border rounded-[2px]",
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
