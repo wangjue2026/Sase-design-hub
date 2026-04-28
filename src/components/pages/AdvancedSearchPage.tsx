@@ -846,10 +846,7 @@ function DemoContent() {
                       )}
                       style={{ width: column.width, minWidth: column.width }}
                     >
-                      <div className="flex items-center gap-1">
-                        <span>{column.label}</span>
-                        <ArrowUpDown className="w-3 h-3 text-[#A1A7B3]" />
-                      </div>
+                      <span>{column.label}</span>
                     </th>
                   ))}
                 </tr>
