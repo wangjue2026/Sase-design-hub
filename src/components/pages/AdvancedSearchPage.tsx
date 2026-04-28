@@ -582,17 +582,16 @@ function DemoContent() {
                 >
                   <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
                   {condition.operator && (
-                    <button
-                      type="button"
+                    <span
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveConditionId(condition.id);
                         setShowAdvancedFilter(false);
                       }}
-                      className="text-[#1C6EFF] font-medium px-1 hover:bg-[#EBF2FF] cursor-pointer"
+                      className="text-[#2F3540] px-1 cursor-pointer"
                     >
                       {getOperatorDisplayLabel(condition.operator)}
-                    </button>
+                    </span>
                   )}
                   {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
                     condition.options ? (
