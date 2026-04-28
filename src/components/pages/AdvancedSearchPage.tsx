@@ -586,7 +586,10 @@ function DemoContent() {
                   ) : condition.operator && (
                     <button
                       type="button"
-                      onClick={() => setConditions(prev => prev.map(c => c.id === condition.id ? { ...c, step: 'operator' } : c))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFilterConditions(prev => prev.map(c => c.id === condition.id ? { ...c, step: 'operator' as const } : c));
+                      }}
                       className="text-[#1C6EFF] font-medium px-1 hover:bg-[#EBF2FF] cursor-pointer"
                     >
                       {OPERATORS.find(o => o.value === condition.operator)?.label}
