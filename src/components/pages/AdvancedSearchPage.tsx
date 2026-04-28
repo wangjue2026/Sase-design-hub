@@ -735,20 +735,6 @@ function DemoContent() {
               className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
               style={{ width: filterPanelWidth }}
             >
-              {/* 关键字搜索建议 */}
-              {keywordInput && showKeywordDropdown && (
-                <div className="px-4 py-3 border-b border-[#E1E5EB]">
-                  <div className="text-[12px] text-[#6F7785] mb-2">关键字搜索</div>
-                  <button
-                    onClick={() => handleKeywordSuggestionSelect('all')}
-                    className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                  >
-                    <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
-                    <span className="text-[12px] text-[#2F3540]">关键字: {keywordInput}</span>
-                    <span className="text-[11px] text-[#A1A7B3]">回车搜索全部字段</span>
-                  </button>
-                </div>
-              )}
               <div className="p-4">
                 <div className="grid grid-cols-4">
                   {FILTER_CATEGORIES.map((category) => (
