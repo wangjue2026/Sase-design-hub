@@ -695,7 +695,7 @@ function DemoContent() {
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
-            <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden">
+            <div className="flex flex-wrap items-center gap-1 px-2 py-1 flex-1 min-h-[32px] overflow-hidden w-full">
               {filterConditions.map((condition) => (
                 <div
                   key={condition.id}
