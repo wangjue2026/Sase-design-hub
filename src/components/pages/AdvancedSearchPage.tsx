@@ -708,9 +708,9 @@ function DemoContent() {
                         side="bottom" 
                         sideOffset={6}
                         hideArrow
-                        className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] px-3 py-2 max-w-[400px] whitespace-normal"
+                        className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] p-3 max-w-[400px]"
                       >
-                        <div className="text-[13px] leading-[20px]">
+                        <div className="text-[13px] leading-[20px] w-full">
                           <div className="text-[#2F3540]">{tooltipContent.main}</div>
                           {'sub' in tooltipContent && (
                             <div className="text-[#6F7785] text-[12px] leading-[18px] mt-1">{tooltipContent.sub}</div>
