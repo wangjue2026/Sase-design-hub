@@ -1062,10 +1062,8 @@ function DemoContent() {
 
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
-        <div className="h-[420px] rounded-[2px] border border-[#E1E5EB] overflow-x-auto overflow-y-hidden bg-white [[&::-webkit-scrollbar]:h-[6px]::-webkit-scrollbar]:h-[4px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
-          {/* 表格固定高度，内部滚动 */}
-          <div className="flex flex-col h-full overflow-hidden">
-            {/* 表头 */}
+        <div className="h-[420px] rounded-[2px] border border-[#E1E5EB] overflow-x-auto bg-white [&::-webkit-scrollbar]:h-[4px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+          <div className="h-full flex flex-col overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse flex-none" style={{ minWidth: '2200px' }}>
               <colgroup>
                 {TABLE_COLUMNS.map((column) => (
