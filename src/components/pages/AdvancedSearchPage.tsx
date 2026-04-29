@@ -1063,21 +1063,22 @@ function DemoContent() {
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-[420px] rounded-[2px] border border-[#E1E5EB]  bg-white">
-          <div className="h-full flex flex-col overflow-x-auto overflow-y-auto ">
+          {/* 统一滚动容器 */}
+        <div className="overflow-x-auto overflow-y-auto ">
             <table className="border-collapse flex-none" style={{ minWidth: '2200px' }}>
               <colgroup>
                 {TABLE_COLUMNS.map((column) => (
                   <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
                 ))}
               </colgroup>
-              <thead className="flex-none sticky top-0 z-20">
+              <thead className="flex-none">
                 <tr className="h-8 bg-[#EDF1F7]">
                   {TABLE_COLUMNS.map((column, index) => (
                     <th
                       key={column.key}
                       className={cn(
-                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left",
-                        index === TABLE_COLUMNS.length - 1 && "sticky right-0 z-30 border-l-2 border-l-[#E1E5EB]"
+                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left sticky top-0 z-10",
+                        index === TABLE_COLUMNS.length - 1 && "border-l-2 border-l-[#E1E5EB]"
                       )}
                     >
                       <span>{column.label}</span>
@@ -1086,8 +1087,7 @@ function DemoContent() {
                 </tr>
               </thead>
             </table>
-            {/* 表格内容可滚动 */}
-            <div className="flex-1 overflow-x-auto overflow-y-auto ">
+              {/* 表格内容 */}
               <table className="border-collapse" style={{ minWidth: '2200px' }}>
                 <colgroup>
                   {TABLE_COLUMNS.map((column) => (
@@ -1140,7 +1140,6 @@ function DemoContent() {
               </table>
             </div>
           </div>
-        </div>
       </div>
 
       {/* 分页区 - 右下方 */}
