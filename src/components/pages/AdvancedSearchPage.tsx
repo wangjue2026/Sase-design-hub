@@ -1062,7 +1062,7 @@ function DemoContent() {
 
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
-        <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
+        <div className="h-[420px] rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
           {/* 整个表格区域可滚动 */}
           {/* 表格固定高度，内部滚动 */}
           <div className="flex flex-col h-full overflow-hidden">
