@@ -849,8 +849,10 @@ function DemoContent() {
                             ) : (
                               <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
                             )}
-                            <span className="text-[12px] text-[#2F3540] w-[100px] truncate">{field.label}</span>
-                            <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                            <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
+                              <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
+                              <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                            </div>
                           </button>
                         ))}
                       </div>
@@ -923,8 +925,10 @@ function DemoContent() {
                                 ) : (
                                   <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
                                 )}
-                                <span className="text-[12px] text-[#2F3540] w-[100px] truncate">{field.label}</span>
-                                <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                                <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
+                                  <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
+                                  <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                                </div>
                               </button>
                             ))}
                           </div>
