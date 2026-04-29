@@ -623,7 +623,7 @@ function DemoContent() {
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
-            <div className="flex flex-wrap items-center gap-1 px-2 py-1 min-h-[32px] w-full">
+            <div className="flex flex-wrap items-center gap-1 px-2 min-h-[32px] w-full">
               {/* 筛选标签 */}
               {filterConditions.map((condition) => {
                 const tooltipContent = getTagTooltipContent(condition);
