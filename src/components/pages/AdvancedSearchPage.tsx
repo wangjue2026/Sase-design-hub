@@ -1059,11 +1059,10 @@ function DemoContent() {
           </button>
         </div>
       </div>
-    </div>
 
       {/* 数据表格区 */}
-      <div className="flex flex-col mt-2 px-3 overflow-hidden" style={{ height: 'calc(100vh - 280px)' }}>
-        <div className="flex-1 rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
+      <div className="flex-1 mt-2 px-3 overflow-hidden">
+        <div className="h-full rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
           {/* 整个表格区域可滚动 */}
           <div className="h-full overflow-auto [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
             <table className="border-collapse" style={{ minWidth: '2200px' }}>
@@ -1132,10 +1131,12 @@ function DemoContent() {
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
 
-          {/* 分页区 - 表格下方 */}
-          <div className="flex items-center justify-end gap-4 h-10 px-4 border-t border-[#E1E5EB] flex-shrink-0">
-            {/* 左侧：共XX项 */}
+      {/* 分页区 - 右下方 */}
+      <div className="flex items-center justify-end gap-4 h-10 px-4 border-t border-[#E1E5EB]">
+        {/* 左侧：共XX项 */}
         <span className="text-[12px] text-[#6F7785]">共 {totalItems} 项</span>
 
         {/* 中间：分页按钮 */}
@@ -1223,6 +1224,8 @@ function DemoContent() {
             <span>页</span>
           </div>
         </div>
+      </div>
+    </div>
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
