@@ -627,92 +627,100 @@ function DemoContent() {
               {/* 筛选标签 */}
               {filterConditions.map((condition) => {
                 const tooltipContent = getTagTooltipContent(condition);
-                return (
-                  <Tooltip key={condition.id} delayDuration={500}>
-                    <TooltipTrigger asChild disableFocusTrigger>
-                      <div
-                        className={cn(
-                          "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
-                          activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
-                        )}
+                const isKeyword = condition.fieldKey === '__keyword__' || condition.type === 'keyword';
+                const tagContent = (
+                  <div
+                    className={cn(
+                      "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
+                      activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+                    )}
+                  >
+                    <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
+                    {condition.operator && (
+                      <span
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveConditionId(condition.id);
+                          setShowAdvancedFilter(false);
+                        }}
+                        className="text-[#2F3540] px-1 cursor-pointer"
                       >
-                        <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
-                        {condition.operator && (
-                          <span
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveConditionId(condition.id);
-                              setShowAdvancedFilter(false);
-                            }}
-                            className="text-[#2F3540] px-1 cursor-pointer"
-                          >
-                            {getOperatorDisplayLabel(condition.operator)}
-                          </span>
-                        )}
-                        {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
-                          condition.options ? (
-                            <span
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveConditionId(condition.id);
-                                setShowAdvancedFilter(false);
-                                setSelectedValue(condition.value);
-                                setShowValueSelect(true);
-                              }}
-                              className={cn(
-                                "cursor-pointer text-[12px]",
-                                condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
-                              )}
-                            >
-                              {condition.value || "请选择"}
-                            </span>
-                          ) : (
-                            <input
-                              type="text"
-                              value={condition.value}
-                              onChange={(e) => handleValueChange(condition.id, e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  handleValueConfirm(condition.id);
-                                }
-                              }}
-                              onBlur={() => {
-                                if (condition.value) {
-                                  handleValueConfirm(condition.id);
-                                }
-                              }}
-                              placeholder="请输入"
-                              className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
-                              autoFocus
-                            />
-                          )
-                        )}
-                        <button
+                        {getOperatorDisplayLabel(condition.operator)}
+                      </span>
+                    )}
+                    {condition.step === 'value' && condition.operator !== 'is null' && condition.operator !== 'is not null' && (
+                      condition.options ? (
+                        <span
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleRemoveCondition(condition.id);
+                            setActiveConditionId(condition.id);
+                            setShowAdvancedFilter(false);
+                            setSelectedValue(condition.value);
+                            setShowValueSelect(true);
                           }}
-                          className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
+                          className={cn(
+                            "cursor-pointer text-[12px]",
+                            condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                          )}
                         >
-                          <X className="w-2.5 h-2.5 text-[#6F7785]" />
-                        </button>
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent 
-                      side="bottom" 
-                      sideOffset={6}
-                      hideArrow
-                      className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] px-3 py-2 max-w-[200px] whitespace-normal"
+                          {condition.value || "请选择"}
+                        </span>
+                      ) : (
+                        <input
+                          type="text"
+                          value={condition.value}
+                          onChange={(e) => handleValueChange(condition.id, e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              handleValueConfirm(condition.id);
+                            }
+                          }}
+                          onBlur={() => {
+                            if (condition.value) {
+                              handleValueConfirm(condition.id);
+                            }
+                          }}
+                          placeholder="请输入"
+                          className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                          autoFocus
+                        />
+                      )
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveCondition(condition.id);
+                      }}
+                      className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
                     >
-                      <div className="text-[13px] leading-[20px]">
-                        <div className="text-[#2F3540]">{tooltipContent.main}</div>
-                        {'sub' in tooltipContent && (
-                          <div className="text-[#6F7785] text-[12px] leading-[18px] mt-1">{tooltipContent.sub}</div>
-                        )}
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
+                      <X className="w-2.5 h-2.5 text-[#6F7785]" />
+                    </button>
+                  </div>
                 );
+                // 只有关键字标签hover时展示提示浮层
+                if (isKeyword) {
+                  return (
+                    <Tooltip key={condition.id} delayDuration={500}>
+                      <TooltipTrigger asChild disableFocusTrigger>
+                        {tagContent}
+                      </TooltipTrigger>
+                      <TooltipContent 
+                        side="bottom" 
+                        sideOffset={6}
+                        hideArrow
+                        className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] px-3 py-2 max-w-[200px] whitespace-normal"
+                      >
+                        <div className="text-[13px] leading-[20px]">
+                          <div className="text-[#2F3540]">{tooltipContent.main}</div>
+                          {'sub' in tooltipContent && (
+                            <div className="text-[#6F7785] text-[12px] leading-[18px] mt-1">{tooltipContent.sub}</div>
+                          )}
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                }
+                return <React.Fragment key={condition.id}>{tagContent}</React.Fragment>;
               })}
               
               {/* 搜索输入框 */}
