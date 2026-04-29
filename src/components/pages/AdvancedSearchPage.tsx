@@ -708,7 +708,7 @@ function DemoContent() {
                         side="bottom" 
                         sideOffset={6}
                         hideArrow
-                        style={{ width: '400px', maxWidth: '400px' }}
+                        style={{ width: '600px', maxWidth: '600px' }}
                         className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] p-3"
                       >
                         <div className="text-[13px] leading-[20px] w-full break-all">
