@@ -1062,8 +1062,7 @@ function DemoContent() {
 
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
-        <div className="h-[420px] rounded-[2px] border border-[#E1E5EB] overflow-hidden bg-white">
-          {/* 整个表格区域可滚动 */}
+        <div className="h-[420px] rounded-[2px] border border-[#E1E5EB] overflow-x-auto overflow-y-hidden bg-white [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-[#F7F9FC] [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
           {/* 表格固定高度，内部滚动 */}
           <div className="flex flex-col h-full overflow-hidden">
             {/* 表头 */}
