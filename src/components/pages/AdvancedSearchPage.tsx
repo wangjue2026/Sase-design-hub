@@ -619,7 +619,7 @@ function DemoContent() {
             }}
             tabIndex={0}
             className={cn(
-              "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-[2px]",
+              "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px]",
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
@@ -1047,7 +1047,7 @@ function DemoContent() {
               e.stopPropagation();
               handleSearch();
             }}
-            className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-l-[2px]"
+            className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-r-[2px]"
           >
             <Search className="w-4 h-4 text-white" />
           </button>
