@@ -1077,7 +1077,7 @@ function DemoContent() {
                     <th
                       key={column.key}
                       className={cn(
-                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left sticky top-0 z-10",
+                        "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left",
                         index === TABLE_COLUMNS.length - 1 && "border-l-2 border-l-[#E1E5EB]"
                       )}
                     >
@@ -1131,7 +1131,7 @@ function DemoContent() {
                         {row.result}
                       </span>
                     </td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED] sticky right-0 bg-white z-10 border-l-2 border-l-[#E1E5EB]">
+                    <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white border-l-2 border-l-[#E1E5EB]">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
                   </tr>
