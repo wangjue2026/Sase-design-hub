@@ -599,9 +599,9 @@ function DemoContent() {
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
         <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
-          {/* 高级搜索框 */}
-          <div className="flex items-start px-3 pt-2">
-            <div className="relative flex-1" ref={fieldDropdownRef}>
+          {/* 搜索框区域 - 靠右放置 */}
+          <div className="flex items-start px-3 pt-2 justify-end">
+            <div className="relative w-[480px]" ref={fieldDropdownRef}>
               <div
                 ref={searchBoxRef}
                 onClick={() => {
@@ -772,7 +772,7 @@ function DemoContent() {
               return (
                 <div
                   ref={valueSelectRef}
-                  className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+                  className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
                   style={{ width: `${dropdownWidth}px` }}
                 >
                   <div className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
@@ -804,7 +804,7 @@ function DemoContent() {
           {showAdvancedFilter && (
             <div 
               ref={advancedFilterRef}
-              className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
+              className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50"
               style={{ width: filterPanelWidth }}
             >
               <div className="p-4">
@@ -961,7 +961,7 @@ function DemoContent() {
 
           {/* 搜索建议下拉框 */}
           {showSearchSuggestions && searchInput && (
-            <div ref={searchSuggestionsRef} className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
+            <div ref={searchSuggestionsRef} className="absolute top-full right-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
               <div className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                 {/* 关键字搜索建议 */}
                 <button
