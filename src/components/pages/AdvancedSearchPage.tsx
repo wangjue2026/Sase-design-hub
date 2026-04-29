@@ -1132,10 +1132,8 @@ function DemoContent() {
             </table>
           </div>
         </div>
-      </div>
-
       {/* 分页区 - 右下方 */}
-      <div className="flex items-center justify-end gap-4 h-10 px-4 border border-t-0 border-[#E1E5EB] rounded-b-[2px] bg-white mt-[-1px]">
+      <div className="flex items-center justify-end gap-4 h-10 px-4 border-t border-[#E1E5EB] bg-white shrink-0">
         {/* 左侧：共XX项 */}
         <span className="text-[12px] text-[#6F7785]">共 {totalItems} 项</span>
 
