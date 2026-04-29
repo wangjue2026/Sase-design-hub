@@ -810,9 +810,9 @@ function DemoContent() {
               <div className="p-4">
                 <div className="grid grid-cols-4 gap-6">
                   {FILTER_CATEGORIES.map((category) => (
-                    <div key={category.title} className="px-4 first:pl-0 last:pr-0">
+                    <div key={category.title}>
                       <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
-                      <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3] pr-2">
+                      <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                         {category.fields.map((field) => (
                           <button
                             key={field.key}
@@ -886,9 +886,9 @@ function DemoContent() {
                     {/* 更多分组 - 与上方四列对齐（第四列空出） */}
                     <div className="grid grid-cols-4 gap-6">
                       {MORE_FILTER_CATEGORIES.map((category) => (
-                        <div key={category.title} className="px-4 first:pl-0 last:pr-0">
+                        <div key={category.title}>
                           <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
-                          <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3] pr-2">
+                          <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                             {category.fields.map((field) => (
                               <button
                                 key={field.key}
@@ -918,7 +918,7 @@ function DemoContent() {
                                     }, 0);
                                   }
                                 }}
-                                className="w-full h-8 px-3 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                                className="w-[214px] h-8 px-4 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                               >
                                 {field.type === 'input' ? (
                                   <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
