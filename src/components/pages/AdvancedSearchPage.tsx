@@ -861,12 +861,12 @@ function DemoContent() {
                 {/* 展开更多筛选内容 */}
                 {showMoreFilters && (
                   <div className="mt-4">
-                    {/* 收起按钮 - 在三列上方，与grid对齐 */}
-                    <div className="mb-3 flex items-center">
-                      <div className="w-[calc(75%-12px)] h-px bg-[#E1E5EB]" />
+                    {/* 收起按钮 - 在三列上方 */}
+                    <div className="mb-3 flex items-center justify-end">
+                      <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
                       <button
                         onClick={() => setShowMoreFilters(!showMoreFilters)}
-                        className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC] ml-auto"
+                        className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
                       >
                         <span>收起</span>
                         <svg
@@ -936,11 +936,11 @@ function DemoContent() {
 
                 {/* 未展开时的更多按钮 */}
                 {!showMoreFilters && (
-                  <div className="mt-4 flex items-center">
-                    <div className="w-[calc(75%-12px)] h-px bg-[#E1E5EB]" />
+                  <div className="mt-4 flex items-center justify-end">
+                    <div className="flex-1 h-px bg-[#E1E5EB] mr-4" />
                     <button
                       onClick={() => setShowMoreFilters(!showMoreFilters)}
-                      className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC] ml-auto"
+                      className="flex items-center gap-1 text-[13px] text-[#1C6EFF] hover:text-[#1458CC]"
                     >
                       <span>更多</span>
                       <svg
