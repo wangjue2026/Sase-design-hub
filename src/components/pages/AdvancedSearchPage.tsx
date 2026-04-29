@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, Fragment } from 'react';
 import { 
   Calendar, 
   RefreshCw, 
@@ -720,7 +720,7 @@ function DemoContent() {
                     </Tooltip>
                   );
                 }
-                return <React.Fragment key={condition.id}>{tagContent}</React.Fragment>;
+                return <Fragment key={condition.id}>{tagContent}</Fragment>;
               })}
               
               {/* 搜索输入框 */}
