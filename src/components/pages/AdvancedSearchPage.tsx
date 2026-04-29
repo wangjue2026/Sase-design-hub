@@ -804,7 +804,7 @@ function DemoContent() {
           {showAdvancedFilter && (
             <div 
               ref={advancedFilterRef}
-              className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 max-w-[900px]">
+              className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[960px]">
               <div className="p-4">
                 <div className="grid grid-cols-4 gap-6">
                   {FILTER_CATEGORIES.map((category) => (
@@ -840,7 +840,7 @@ function DemoContent() {
                                 }, 0);
                               }
                             }}
-                            className="w-[214px] h-8 px-4 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                            className="w-[214px] h-[32px] px-3 py-1 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                           >
                             {field.type === 'input' ? (
                               <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
@@ -916,7 +916,7 @@ function DemoContent() {
                                     }, 0);
                                   }
                                 }}
-                                className="w-[214px] h-8 px-4 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                                className="w-[214px] h-[32px] px-3 py-1 rounded flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
                               >
                                 {field.type === 'input' ? (
                                   <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
