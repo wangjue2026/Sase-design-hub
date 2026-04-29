@@ -800,7 +800,7 @@ function DemoContent() {
           {showAdvancedFilter && (
             <div 
               ref={advancedFilterRef}
-              className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[960px]">
+              className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[960px]">
               <div className="p-4">
                 <div className="grid grid-cols-4 gap-6">
                   {FILTER_CATEGORIES.map((category) => (
