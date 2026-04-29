@@ -598,7 +598,7 @@ function DemoContent() {
       {/* 标题1：高级搜索（筛选面板） */}
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
-        <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden overflow-y-auto" style={{ height: '420px' }}>
+        <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
           {/* 高级搜索框 */}
           <div className="flex items-start px-3 pt-2">
             <div className="relative flex-1" ref={fieldDropdownRef}>
