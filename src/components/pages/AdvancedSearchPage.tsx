@@ -980,6 +980,37 @@ function DemoContent() {
                   {/* 分割线 */}
                   <div className="border-t border-[#E1E5EB]" />
                 </button>
+                {/* 输入类筛选项搜索建议 */}
+                {FILTER_CATEGORIES.flatMap(category => 
+                  category.fields.filter(field => field.type === 'input').map(field => (
+                    <button
+                      key={field.key}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // 添加该筛选项并设置值
+                        const inputFieldLabels = getInputFieldLabels();
+                        const newCondition: FilterCondition = {
+                          id: generateId(),
+                          fieldKey: field.fieldKey,
+                          fieldLabel: field.label,
+                          operator: '=',
+                          value: searchInput,
+                          step: 'value' as const,
+                          type: 'input',
+                          inputFields: inputFieldLabels,
+                        };
+                        setFilterConditions(prev => [...prev, newCondition]);
+                        setShowSearchSuggestions(false);
+                        setKeywordInput('');
+                        setSearchInput('');
+                        handleSearch();
+                      }}
+                      className="w-full px-4 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
+                    >
+                      以"{field.label}：{searchInput}"搜索
+                    </button>
+                  ))
+                )}
               </div>
             </div>
           )}
