@@ -1063,7 +1063,7 @@ function DemoContent() {
       {/* 数据表格区 */}
       <div className="flex-1 mt-2 px-3 overflow-hidden">
         <div className="h-[420px] rounded-[2px] border border-[#E1E5EB]  bg-white">
-          <div className="h-full flex flex-col overflow-y-auto ">
+          <div className="h-full flex flex-col overflow-x-auto overflow-y-auto ">
             <table className="border-collapse flex-none" style={{ minWidth: '2200px' }}>
               <colgroup>
                 {TABLE_COLUMNS.map((column) => (
