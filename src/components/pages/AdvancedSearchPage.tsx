@@ -708,7 +708,8 @@ function DemoContent() {
                         side="bottom" 
                         sideOffset={6}
                         hideArrow
-                        className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] p-3 max-w-[400px]"
+                        style={{ width: '400px', maxWidth: '400px' }}
+                        className="bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] p-3"
                       >
                         <div className="text-[13px] leading-[20px] w-full break-all">
                           <div className="text-[#2F3540]">{tooltipContent.main}</div>
