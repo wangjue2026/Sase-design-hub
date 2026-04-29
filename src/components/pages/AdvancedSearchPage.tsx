@@ -810,7 +810,7 @@ function DemoContent() {
                   {FILTER_CATEGORIES.map((category) => (
                     <div key={category.title}>
                       <div className="text-[13px] text-[#6F7785] mb-3">{category.title}</div>
-                      <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                      <div className="space-y-2 max-h-[280px] overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                         {category.fields.map((field) => (
                           <button
                             key={field.key}
@@ -886,7 +886,7 @@ function DemoContent() {
                       {MORE_FILTER_CATEGORIES.map((category) => (
                         <div key={category.title}>
                           <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
-                          <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                          <div className="space-y-2 max-h-[280px] overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                             {category.fields.map((field) => (
                               <button
                                 key={field.key}
