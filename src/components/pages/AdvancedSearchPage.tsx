@@ -886,7 +886,7 @@ function DemoContent() {
                       {MORE_FILTER_CATEGORIES.map((category) => (
                         <div key={category.title} className="px-4 first:pl-0 last:pr-0">
                           <div className="text-[12px] text-[#6F7785] mb-2">{category.title}</div>
-                          <div className="flex flex-col gap-1.5">
+                          <div className="space-y-2 max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3] pr-2">
                             {category.fields.map((field) => (
                               <button
                                 key={field.key}
