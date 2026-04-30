@@ -570,12 +570,8 @@ function DemoContent() {
   const endIndex = Math.min(startIndex + pageSize, totalItems);
   const currentData = tableData.slice(startIndex, endIndex);
 
-  return (
-    <div className="flex-1 overflow-auto p-4">
-      {/* 标题1：高级搜索（筛选面板） */}
-      <div className="mb-6">
-        <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
-        <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
+  const renderSearchPanelContent = () => (
+    <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
           {/* 搜索框区域 - 靠右放置 */}
           <div className="flex items-start px-3 pt-2 justify-end">
             <div className="relative w-[480px]" ref={fieldDropdownRef}>
@@ -1218,210 +1214,20 @@ function DemoContent() {
         </div>
       </div>
     </div>
+  );
+
+  return (
+    <div className="flex-1 overflow-auto p-4">
+      {/* 标题1：高级搜索（筛选面板） */}
+      <div className="mb-6">
+        <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
+        {renderSearchPanelContent()}
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
       <div className="mt-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（基础样式）</h3>
-        <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
-          {/* 搜索框区域 - 靠右放置 */}
-          <div className="flex items-start px-3 pt-2 justify-end">
-            <div className="relative w-[480px]">
-              <div
-                className="relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px]"
-              >
-                <div className="flex flex-wrap items-center gap-1 px-2 min-h-[32px] w-full">
-                  {/* 占位筛选标签 */}
-                  <div className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0">
-                    <span className="px-2 text-[#2F3540] whitespace-nowrap">用户:</span>
-                    <span className="text-[#2F3540] px-1">等于</span>
-                    <span className="text-[12px] text-[#2F3540]">张三</span>
-                    <span className="px-1 text-[#A1A7B3] cursor-pointer hover:text-[#CF171D]">×</span>
-                  </div>
-                  <div className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0">
-                    <span className="px-2 text-[#2F3540] whitespace-nowrap">终端:</span>
-                    <span className="text-[#2F3540] px-1">包含</span>
-                    <span className="text-[12px] text-[#2F3540]">PC</span>
-                    <span className="px-1 text-[#A1A7B3] cursor-pointer hover:text-[#CF171D]">×</span>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="支持搜索关键字"
-                    className="flex-1 min-w-[120px] h-6 bg-transparent text-[12px] text-[#2F3540] outline-none placeholder:text-[#A1A7B3]"
-                    readOnly
-                  />
-                </div>
-              </div>
-              {/* 搜索按钮 */}
-              <button className="absolute right-0 top-0 h-full px-3 bg-[#1C6EFF] text-white text-[12px] rounded-r-[2px] hover:bg-[#1458CC]">
-                搜索
-              </button>
-            </div>
-          </div>
-
-          {/* 筛选标签展示区 */}
-          <div className="flex items-center flex-wrap gap-2 px-3 py-2 border-t border-[#E8EAED]">
-            <div className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0">
-              <span className="px-2 text-[#2F3540] whitespace-nowrap">用户目录:</span>
-              <span className="text-[#2F3540] px-1">等于</span>
-              <span className="text-[12px] text-[#2F3540]">本地目录</span>
-              <span className="px-1 text-[#A1A7B3] cursor-pointer hover:text-[#CF171D]">×</span>
-            </div>
-            <div className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0">
-              <span className="px-2 text-[#2F3540] whitespace-nowrap">客户端IP:</span>
-              <span className="text-[#2F3540] px-1">属于</span>
-              <span className="text-[12px] text-[#2F3540]">192.168.1.0/24</span>
-              <span className="px-1 text-[#A1A7B3] cursor-pointer hover:text-[#CF171D]">×</span>
-            </div>
-          </div>
-
-          {/* 操作按钮区 */}
-          <div className="flex items-center justify-between px-3 py-2 border-t border-[#E8EAED]">
-            <div className="flex items-center gap-2">
-              <button className="flex items-center gap-1 text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]">
-                <span>清空筛选</span>
-              </button>
-            </div>
-            <div className="flex items-center gap-2">
-              <button className="flex items-center gap-1 px-2 h-7 text-[12px] text-[#454C59] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] bg-white">
-                导出
-              </button>
-              <button className="flex items-center justify-center w-8 h-8 border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] bg-white">
-                <RefreshCw className="w-4 h-4 text-[#6F7785]" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 数据表格区 */}
-        <div className="flex-1 mt-2 overflow-hidden">
-          <div className="h-[420px] rounded-[2px] border border-[#E1E5EB] bg-white">
-            <div className="overflow-x-auto overflow-y-auto h-full">
-              <table className="border-collapse flex-none" style={{ minWidth: '2200px' }}>
-                <colgroup>
-                  {TABLE_COLUMNS.map((column) => (
-                    <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
-                  ))}
-                </colgroup>
-                <thead className="flex-none">
-                  <tr className="h-8 bg-[#EDF1F7]">
-                    {TABLE_COLUMNS.map((column, index) => (
-                      <th
-                        key={column.key}
-                        className={cn(
-                          "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left",
-                          index === TABLE_COLUMNS.length - 1 && "border-l-2 border-l-[#E1E5EB]"
-                        )}
-                      >
-                        <span>{column.label}</span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-              </table>
-              <table className="border-collapse" style={{ minWidth: '2200px' }}>
-                <colgroup>
-                  {TABLE_COLUMNS.map((column) => (
-                    <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
-                  ))}
-                </colgroup>
-                <tbody>
-                {currentData.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="h-10 hover:bg-[#F7F9FC]"
-                  >
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.userAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminal}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.macAddress}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.assetType}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.clientIp}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.ipAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.ipLocation}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.loginLocationAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.proxyIp}</td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
-                      <span className="text-[#2F3540]">{row.operationType}</span>
-                      {row.isSecurityLog && (
-                        <span className="ml-1 px-1 py-0.5 bg-[#E8F4FF] text-[#1C6EFF] text-[10px] rounded-[2px]">
-                          安全日志
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
-                      <span className={cn(
-                        row.result === '成功' ? 'text-[#12A679]' :
-                        row.result === '-' ? 'text-[#6F7785]' :
-                        'text-[#CF171D]'
-                      )}>
-                        {row.result}
-                      </span>
-                    </td>
-                    <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white border-l-2 border-l-[#E1E5EB]">
-                      <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
-                    </td>
-                  </tr>
-                ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* 分页区 */}
-        <div className="flex items-center justify-end gap-4 h-10 px-4 border border-t-0 border-[#E1E5EB] rounded-b-[2px] bg-white mt-[-1px]">
-          <span className="text-[12px] text-[#6F7785]">共 {totalItems} 项</span>
-          <div className="flex items-center gap-1">
-            <button 
-              disabled={currentPage === 1}
-              className={`w-7 h-7 flex items-center justify-center text-[14px] ${currentPage === 1 ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
-            >
-              &lt;
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).reduce((acc: (number | string)[], pageNum, idx, arr) => {
-              if (pageNum === 1 || pageNum === totalPages || (pageNum >= currentPage - 2 && pageNum <= currentPage + 2)) {
-                acc.push(pageNum);
-              } else if (acc[acc.length - 1] !== '...') {
-                acc.push('...');
-              }
-              return acc;
-            }, []).map((pageNum, idx) => (
-              typeof pageNum === 'number' ? (
-                <button
-                  key={pageNum}
-                  className={`min-w-[28px] h-7 flex items-center justify-center text-[12px] rounded-full ${currentPage === pageNum ? 'bg-[#1C6EFF] text-white' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
-                >
-                  {pageNum}
-                </button>
-              ) : (
-                <span key={`ellipsis-${idx}`} className="w-7 h-7 flex items-center justify-center text-[#A1A7B3]">…</span>
-              )
-            ))}
-            <button 
-              disabled={currentPage === totalPages}
-              className={`w-7 h-7 flex items-center justify-center text-[14px] ${currentPage === totalPages ? 'text-[#A1A7B3] cursor-not-allowed' : 'text-[#454C59] hover:bg-[#F7F9FC]'}`}
-            >
-              &gt;
-            </button>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 text-[12px] text-[#454C59]">
-              <span>每页</span>
-              <span className="w-14 h-7 px-2 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#454C59] bg-white flex items-center">10</span>
-              <span>条</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[12px] text-[#454C59]">
-              <span>前往</span>
-              <span className="w-14 h-7 px-2 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#454C59] bg-white flex items-center justify-center">1</span>
-              <span>页</span>
-            </div>
-          </div>
-        </div>
+        {renderSearchPanelContent()}
       </div>
     </div>
   );
