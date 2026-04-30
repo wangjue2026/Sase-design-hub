@@ -11,6 +11,21 @@ const pageTabs = [
   { value: 'comparison', label: '优势对比' },
 ];
 
+// 设计指南内容
+function DesignGuideContent() {
+  return (
+    <div className="h-full overflow-auto p-3">
+      <div className="w-full overflow-hidden">
+        <img 
+          src="/device-multi-selector-guide.svg" 
+          alt="设备选择器（多选）设计指南"
+          className="w-full h-auto"
+        />
+      </div>
+    </div>
+  );
+}
+
 export function DeviceMultiSelectorPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
   const isLoading = useTabLoading(activeTab);
@@ -28,17 +43,19 @@ export function DeviceMultiSelectorPage() {
           {isLoading ? (
             <ContentLoading />
           ) : (
-            <div className="p-6">
-              {activeTab === 'design-guide' && (
-                <div className="text-sm text-[#6F7785]">设备选择器（多选）- 设计指南内容待补充</div>
-              )}
+            <>
+              {activeTab === 'design-guide' && <DesignGuideContent />}
               {activeTab === 'demo' && (
-                <div className="text-sm text-[#6F7785]">设备选择器（多选）- 体验DEMO内容待补充</div>
+                <div className="p-6">
+                  <div className="text-sm text-[#6F7785]">设备选择器（多选）- 体验DEMO内容待补充</div>
+                </div>
               )}
               {activeTab === 'comparison' && (
-                <div className="text-sm text-[#6F7785]">设备选择器（多选）- 优势对比内容待补充</div>
+                <div className="p-6">
+                  <div className="text-sm text-[#6F7785]">设备选择器（多选）- 优势对比内容待补充</div>
+                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       </div>
