@@ -5,6 +5,8 @@ import { Users, Folder, Check, Search, BookOpen, Monitor, TrendingUp } from 'luc
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useTabLoading } from '@/hooks/useTabLoading';
+import { ContentLoading } from '@/components/ui/content-loading';
 
 // Tab配置
 const PAGE_TABS = [
@@ -456,6 +458,7 @@ function AdvantageContent() {
 
 export function ObjectSelectorPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
+  const isLoading = useTabLoading(activeTab);
   
   // 页面 Tab 配置
   const pageTabs = [
@@ -477,9 +480,15 @@ export function ObjectSelectorPage() {
       {/* 内容区 - 与页头分开，有灰色间距 */}
       <div className="flex-1 overflow-auto p-3">
         <div className="bg-white rounded-[2px] h-full">
-          {activeTab === 'design-guide' && <DesignGuideContent />}
-          {activeTab === 'demo' && <DemoContent />}
-          {activeTab === 'advantage' && <AdvantageContent />}
+          {isLoading ? (
+            <ContentLoading />
+          ) : (
+            <>
+              {activeTab === 'design-guide' && <DesignGuideContent />}
+              {activeTab === 'demo' && <DemoContent />}
+              {activeTab === 'advantage' && <AdvantageContent />}
+            </>
+          )}
         </div>
       </div>
     </div>

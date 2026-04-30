@@ -20,6 +20,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTabLoading } from '@/hooks/useTabLoading';
+import { ContentLoading } from '@/components/ui/content-loading';
 
 // 日志类型标签页
 const LOG_TABS = [
@@ -1307,6 +1309,7 @@ function AdvantageContent() {
 
 export function AdvancedSearchPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
+  const isLoading = useTabLoading(activeTab);
   
   // 页面 Tab 配置
   const pageTabs = [
@@ -1328,9 +1331,15 @@ export function AdvancedSearchPage() {
       {/* 内容区 - 与页头分开，有灰色间距 */}
       <div className="flex-1 overflow-auto p-3">
         <div className="bg-white rounded-[2px] h-full">
-          {activeTab === 'design-guide' && <DesignGuideContent />}
-          {activeTab === 'demo' && <DemoContent />}
-          {activeTab === 'advantage' && <AdvantageContent />}
+          {isLoading ? (
+            <ContentLoading />
+          ) : (
+            <>
+              {activeTab === 'design-guide' && <DesignGuideContent />}
+              {activeTab === 'demo' && <DemoContent />}
+              {activeTab === 'advantage' && <AdvantageContent />}
+            </>
+          )}
         </div>
       </div>
     </div>

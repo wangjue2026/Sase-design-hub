@@ -5,6 +5,8 @@ import { Package, CheckCircle, Clock, XCircle, Upload, FileText, Settings, Plus,
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useTabLoading } from '@/hooks/useTabLoading';
+import { ContentLoading } from '@/components/ui/content-loading';
 
 // Tab配置
 const PAGE_TABS = [
@@ -423,6 +425,7 @@ function AdvantageContent() {
 
 export function DeliveryPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
+  const isLoading = useTabLoading(activeTab);
 
   return (
     <div className="flex flex-col h-full">
@@ -437,9 +440,15 @@ export function DeliveryPage() {
       {/* 内容区 - 与页头分开，有灰色间距 */}
       <div className="flex-1 overflow-auto p-3">
         <div className="bg-white rounded-[2px] h-full">
-          {activeTab === 'design-guide' && <DesignGuideContent />}
-          {activeTab === 'demo' && <DemoContent />}
-          {activeTab === 'advantage' && <AdvantageContent />}
+          {isLoading ? (
+            <ContentLoading />
+          ) : (
+            <>
+              {activeTab === 'design-guide' && <DesignGuideContent />}
+              {activeTab === 'demo' && <DemoContent />}
+              {activeTab === 'advantage' && <AdvantageContent />}
+            </>
+          )}
         </div>
       </div>
     </div>
