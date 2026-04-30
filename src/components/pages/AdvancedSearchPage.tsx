@@ -367,7 +367,7 @@ function DesignGuideContent() {
 }
 
 // 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs
-function SearchPanelSection() {
+function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVariant?: 'filter' | 'basic' }) {
   const columns = TABLE_COLUMNS;
   const initialData = LOG_DATA_TYPED;
   const [tableData, setTableData] = useState<TableRow[]>(initialData);
@@ -825,6 +825,47 @@ function SearchPanelSection() {
 
           {/* 高级筛选面板 */}
           {showAdvancedFilter && (
+            filterPanelVariant === 'basic' ? (
+              /* 基础样式 - 4列分类筛选面板 */
+              <div className="absolute left-0 right-0 top-full mt-1 bg-white rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 p-4" style={{ width: '960px' }}>
+                <div className="grid grid-cols-4 gap-6">
+                  {BASIC_FILTER_CATEGORIES.map((category) => (
+                    <div key={category.name}>
+                      <div className="text-[#2F3540] text-xs font-semibold mb-2">{category.name}</div>
+                      <div className="space-y-2">
+                        {category.items.map((item) => (
+                          <button
+                            key={item.field}
+                            className="w-full flex items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#2F3540] hover:bg-[#EDF1F7] rounded-[2px] transition-colors"
+                            onClick={() => {
+                              // 添加筛选标签
+                              const newTag: FilterCondition = {
+                                id: `basic-${Date.now()}-${item.field}`,
+                                fieldKey: item.field,
+                                fieldLabel: item.label,
+                                operator: item.searchable ? '包含' : '等于',
+                                value: '',
+                                step: 'value' as const,
+                                type: item.searchable ? 'keyword' : 'select',
+                              };
+                              setFilterConditions(prev => [...prev, newTag]);
+                              setShowAdvancedFilter(false);
+                            }}
+                          >
+                            <span className="text-[#6F7785] text-sm">{item.searchable ? '🔍' : '☑️'}</span>
+                            <span className="flex-1 truncate">{item.label}</span>
+                            <span className="text-[#9CA3AF] text-[11px] truncate">{item.field}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-end mt-3 pt-3 border-t border-[#EDF1F7]">
+                  <button className="text-[#1C6EFF] text-xs hover:text-[#4FA1FF]">更多 ▾</button>
+                </div>
+              </div>
+            ) : (
             <div 
               ref={advancedFilterRef}
               className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[960px]">
@@ -982,6 +1023,7 @@ function SearchPanelSection() {
                 )}
               </div>
             </div>
+            )
           )}
 
           {/* 搜索建议下拉框 */}
@@ -1315,286 +1357,19 @@ const BASIC_SEARCH_SUGGESTIONS = [
   '网站类型',
 ];
 
-// 基础样式搜索面板组件
-function BasicSearchPanelSection() {
-  const [tableData] = useState(BASIC_LOG_DATA_TYPED);
-  const [searchInput, setSearchInput] = useState('');
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [selectedFilters, setSelectedFilters] = useState<Array<{ label: string; field: string; searchable: boolean }>>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [inputFocused, setInputFocused] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
-  const filterRef = useRef<HTMLDivElement>(null);
-
-  const pageSize = 10;
-  const totalPages = Math.ceil(tableData.length / pageSize);
-  const currentData = tableData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  // 点击外部关闭下拉
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
-        setInputFocused(false);
-      }
-      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
-        setShowFilterPanel(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleSelectSuggestion = (suggestion: string) => {
-    setSearchInput(suggestion);
-    setShowSuggestions(false);
-  };
-
-  const handleToggleFilter = (item: { label: string; field: string; searchable: boolean }) => {
-    setSelectedFilters(prev => {
-      const exists = prev.find(f => f.field === item.field);
-      if (exists) return prev.filter(f => f.field !== item.field);
-      return [...prev, item];
-    });
-  };
-
-  const handleRemoveFilter = (field: string) => {
-    setSelectedFilters(prev => prev.filter(f => f.field !== field));
-  };
-
-  const handleClearFilters = () => {
-    setSelectedFilters([]);
-  };
-
-  return (
-    <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
-      {/* 搜索栏区域 */}
-      <div className="px-4 py-3 border-b border-[#E1E5EB]">
-        <div className="flex items-center gap-3">
-          {/* 已选筛选项标签 */}
-          {selectedFilters.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap">
-              {selectedFilters.map(filter => (
-                <span
-                  key={filter.field}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EDF1F7] text-[#2F3540] text-[12px] rounded-[2px]"
-                >
-                  {filter.label}
-                  <button
-                    onClick={() => handleRemoveFilter(filter.field)}
-                    className="text-[#6F7785] hover:text-[#2F3540] ml-0.5"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          {/* 搜索输入框 */}
-          <div className="flex-1 relative" ref={searchRef}>
-            <input
-              type="text"
-              value={searchInput}
-              onChange={e => setSearchInput(e.target.value)}
-              onFocus={() => { setShowSuggestions(true); setInputFocused(true); }}
-              onBlur={() => { setTimeout(() => setShowSuggestions(false), 150); }}
-              placeholder="点击选择筛选条件或直接输入搜索内容，按回车键进行检索"
-              className="w-full text-[13px] text-[#2F3540] placeholder:text-[#B0B6C0] outline-none bg-transparent"
-            />
-            {/* 搜索建议下拉 */}
-            {showSuggestions && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#D3D7DE] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-20 py-1">
-                {BASIC_SEARCH_SUGGESTIONS.map(suggestion => (
-                  <button
-                    key={suggestion}
-                    onMouseDown={() => handleSelectSuggestion(suggestion)}
-                    className={`w-full text-left px-3 py-2 text-[13px] hover:bg-[#EDF1F7] ${
-                      searchInput === suggestion ? 'text-[#1C6EFF] bg-[#EDF1F7]' : 'text-[#2F3540]'
-                    }`}
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          {/* 筛选按钮 */}
-          <div className="relative" ref={filterRef}>
-            <button
-              onClick={() => setShowFilterPanel(!showFilterPanel)}
-              className={`px-3 py-1.5 text-[13px] rounded-[2px] border transition-colors ${
-                showFilterPanel
-                  ? 'border-[#1C6EFF] text-[#1C6EFF] bg-[#EDF1F7]'
-                  : 'border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF]'
-              }`}
-            >
-              筛选
-            </button>
-            {/* 筛选下拉面板 */}
-            {showFilterPanel && (
-              <div className="absolute top-full right-0 mt-1 bg-white border border-[#D3D7DE] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-20 p-4 w-[720px]">
-                <div className="grid grid-cols-4 gap-6">
-                  {BASIC_FILTER_CATEGORIES.map(category => (
-                    <div key={category.name}>
-                      <div className="text-[12px] text-[#6F7785] font-semibold mb-2">{category.name}</div>
-                      <div className="space-y-1">
-                        {category.items.map(item => {
-                          const isSelected = selectedFilters.some(f => f.field === item.field);
-                          return (
-                            <button
-                              key={item.field}
-                              onClick={() => handleToggleFilter(item)}
-                              className={`w-full flex items-center gap-2 px-2 py-1.5 text-[12px] rounded-[2px] transition-colors ${
-                                isSelected
-                                  ? 'bg-[#EDF1F7] text-[#1C6EFF]'
-                                  : 'text-[#2F3540] hover:bg-[#F7F9FC]'
-                              }`}
-                            >
-                              {item.searchable ? (
-                                <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none">
-                                  <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5"/>
-                                  <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                                </svg>
-                              ) : (
-                                <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none">
-                                  <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-                                  {isSelected && <path d="M5 8L7 10L11 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>}
-                                </svg>
-                              )}
-                              <span className="truncate">{item.label}</span>
-                              <span className="text-[#B0B6C0] ml-auto truncate">({item.field})</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-3 pt-3 border-t border-[#E1E5EB] flex justify-end">
-                  <button
-                    onClick={() => setShowFilterPanel(false)}
-                    className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]"
-                  >
-                    更多 ▾
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-          {/* 搜索按钮 */}
-          <button className="px-4 py-1.5 bg-[#1C6EFF] text-white text-[13px] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors">
-            搜索
-          </button>
-        </div>
-      </div>
-
-      {/* 操作按钮区 */}
-      <div className="px-4 py-2 flex items-center justify-between border-b border-[#E1E5EB] bg-[#F7F9FC]">
-        {selectedFilters.length > 0 ? (
-          <button onClick={handleClearFilters} className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]">
-            清空筛选
-          </button>
-        ) : (
-          <span className="text-[12px] text-[#B0B6C0]">共 {tableData.length} 条记录</span>
-        )}
-        <div className="flex items-center gap-2">
-          <button className="px-3 py-1 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
-            导出
-          </button>
-          <button className="px-2 py-1 border border-[#D3D7DE] rounded-[2px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
-            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-              <path d="M2 8H14M8 2V14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {/* 数据表格区 */}
-      <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: '400px' }}>
-        <table className="w-full border-collapse text-[12px]">
-          <thead className="bg-[#F7F9FC] sticky top-0 z-10">
-            <tr>
-              {BASIC_TABLE_COLUMNS.map(col => (
-                <th key={col.key} className="px-3 py-2 text-left text-[#6F7785] font-normal whitespace-nowrap border-b border-[#E1E5EB]">
-                  {col.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {currentData.map(row => (
-              <tr key={String(row.id)} className="hover:bg-[#F7F9FC] border-b border-[#E1E5EB] last:border-b-0">
-                {BASIC_TABLE_COLUMNS.map(col => (
-                  <td key={col.key} className="px-3 py-2 text-[#2F3540] whitespace-nowrap">
-                    {col.key === 'accessControl' ? (
-                      <span className={row.accessControl === '拒绝' ? 'text-[#CF171D]' : 'text-[#1C6EFF]'}>
-                        {row.accessControl}
-                      </span>
-                    ) : col.key === 'operation' ? (
-                      <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
-                    ) : (
-                      String(row[col.key as keyof typeof row] ?? '')
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* 分页区 */}
-      <div className="px-4 py-2 flex items-center justify-between border-t border-[#E1E5EB] bg-[#F7F9FC]">
-        <span className="text-[12px] text-[#6F7785]">共 {tableData.length} 条</span>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-            disabled={currentPage === 1}
-            className="px-2 py-1 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#1C6EFF] hover:text-[#1C6EFF]"
-          >
-            ‹
-          </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-            <button
-              key={page}
-              onClick={() => setCurrentPage(page)}
-              className={`px-2 py-1 border rounded-[2px] text-[12px] ${
-                currentPage === page
-                  ? 'border-[#1C6EFF] text-[#1C6EFF] bg-[#EDF1F7]'
-                  : 'border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF]'
-              }`}
-            >
-              {page}
-            </button>
-          ))}
-          <button
-            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-            disabled={currentPage === totalPages}
-            className="px-2 py-1 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#1C6EFF] hover:text-[#1C6EFF]"
-          >
-            ›
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 体验DEMO内容 - 渲染两个独立的搜索面板
 function DemoContent() {
   return (
     <div className="flex-1 overflow-auto p-4">
       {/* 标题1：高级搜索（筛选面板） */}
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
-        <SearchPanelSection />
+        <SearchPanelSection filterPanelVariant="filter" />
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
       <div className="mt-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（基础样式）</h3>
-        <BasicSearchPanelSection />
+        <SearchPanelSection filterPanelVariant="basic" />
       </div>
     </div>
   );
