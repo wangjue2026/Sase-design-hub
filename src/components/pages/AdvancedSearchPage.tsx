@@ -323,8 +323,8 @@ function DesignGuideContent() {
   );
 }
 
-// 体验DEMO内容
-function DemoContent() {
+// 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs
+function SearchPanelSection() {
   const [tableData, setTableData] = useState(LOG_DATA);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -570,7 +570,7 @@ function DemoContent() {
   const endIndex = Math.min(startIndex + pageSize, totalItems);
   const currentData = tableData.slice(startIndex, endIndex);
 
-  const renderSearchPanelContent = () => (
+  return (
     <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
           {/* 搜索框区域 - 靠右放置 */}
           <div className="flex items-start px-3 pt-2 justify-end">
@@ -1215,24 +1215,26 @@ function DemoContent() {
       </div>
     </div>
   );
+}
 
+// 体验DEMO内容 - 渲染两个独立的搜索面板
+function DemoContent() {
   return (
     <div className="flex-1 overflow-auto p-4">
       {/* 标题1：高级搜索（筛选面板） */}
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
-        {renderSearchPanelContent()}
+        <SearchPanelSection />
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
       <div className="mt-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（基础样式）</h3>
-        {renderSearchPanelContent()}
+        <SearchPanelSection />
       </div>
     </div>
   );
 }
-
 
 
 export function AdvancedSearchPage() {
