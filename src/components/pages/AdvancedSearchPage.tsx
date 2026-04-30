@@ -280,49 +280,28 @@ const generateLogData = () => {
 const LOG_DATA = generateLogData();
 
 // 基础样式表格数据
-const generateBasicLogData = () => {
-  const users = [
-    { id: '24305', name: 'atrustdemo' },
-  ];
-  const orgs = ['/IT部/GENAI'];
-  const directories = ['本地用户目录'];
-  const terminalTypes = ['PC'];
-  const appTypes = ['访问网站', '人工智能', '网络协议'];
-  const appNames = ['IT行业', 'IT相关', 'Kimi', 'WorkBuddy', 'QUIC'];
-  const accessControls = ['记录', '拒绝'];
-  const baseTime = new Date('2026-04-30T15:14:05');
-
-  const data = [];
-  for (let i = 0; i < 20; i++) {
-    const time = new Date(baseTime.getTime() - i * 15000);
-    const appType = appTypes[Math.floor(Math.random() * appTypes.length)];
-    let appName: string;
-    if (appType === '访问网站') {
-      appName = Math.random() > 0.5 ? 'IT行业' : 'IT相关';
-    } else if (appType === '人工智能') {
-      appName = Math.random() > 0.5 ? 'Kimi' : 'WorkBuddy';
-    } else {
-      appName = 'QUIC';
-    }
-    const accessControl = appType === '网络协议' ? '拒绝' : '记录';
-
-    data.push({
-      id: String(i + 1),
-      index: String(i + 1),
-      time: time.toISOString().replace('T', ' ').substring(0, 19),
-      user: `${users[0].name}（${users[0].id}）`,
-      organization: orgs[0],
-      userDirectory: directories[0],
-      terminalType: terminalTypes[0],
-      appType,
-      appName,
-      accessControl,
-    });
-  }
-  return data;
-};
-
-const BASIC_LOG_DATA = generateBasicLogData();
+const BASIC_LOG_DATA = [
+  { id: '1', index: '1', time: '2026-04-30 15:14:05', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '2', index: '2', time: '2026-04-30 15:13:22', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '3', index: '3', time: '2026-04-30 15:13:22', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '人工智能', appName: 'Kimi', accessControl: '记录' },
+  { id: '4', index: '4', time: '2026-04-30 15:13:22', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '5', index: '5', time: '2026-04-30 15:13:05', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '6', index: '6', time: '2026-04-30 15:13:05', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '7', index: '7', time: '2026-04-30 15:12:54', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '人工智能', appName: 'WorkBuddy', accessControl: '记录' },
+  { id: '8', index: '8', time: '2026-04-30 15:12:47', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT相关', accessControl: '记录' },
+  { id: '9', index: '9', time: '2026-04-30 15:12:47', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '10', index: '10', time: '2026-04-30 15:12:47', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '11', index: '11', time: '2026-04-30 15:12:47', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '网络协议', appName: 'QUIC', accessControl: '拒绝' },
+  { id: '12', index: '12', time: '2026-04-30 15:12:04', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '13', index: '13', time: '2026-04-30 15:11:55', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '人工智能', appName: 'Kimi', accessControl: '记录' },
+  { id: '14', index: '14', time: '2026-04-30 15:11:38', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '15', index: '15', time: '2026-04-30 15:11:22', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT相关', accessControl: '记录' },
+  { id: '16', index: '16', time: '2026-04-30 15:11:15', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '网络协议', appName: 'QUIC', accessControl: '拒绝' },
+  { id: '17', index: '17', time: '2026-04-30 15:10:58', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '人工智能', appName: 'WorkBuddy', accessControl: '记录' },
+  { id: '18', index: '18', time: '2026-04-30 15:10:42', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '19', index: '19', time: '2026-04-30 15:10:25', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT行业', accessControl: '记录' },
+  { id: '20', index: '20', time: '2026-04-30 15:10:08', user: 'atrustdemo (atrustdemo@demo.com)', organization: '/IT部/GENAI', userDirectory: '本地用户目录', terminalType: 'PC', appType: '访问网站', appName: 'IT相关', accessControl: '记录' },
+];
 
 // 表格行通用类型，包含所有可能的字段
 type TableRow = Record<string, string | boolean | undefined>;
