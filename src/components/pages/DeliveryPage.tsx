@@ -435,7 +435,7 @@ export function DeliveryPage() {
       />
       
       {/* 内容区 - 与页头分开，有灰色间距 */}
-      <div className="flex-1 overflow-auto px-3 pb-3 -mt-[1px]">
+      <div className="flex-1 overflow-auto p-3">
         <div className="bg-white rounded-[2px] h-full">
           {activeTab === 'design-guide' && <DesignGuideContent />}
           {activeTab === 'demo' && <DemoContent />}

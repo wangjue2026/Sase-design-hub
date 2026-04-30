@@ -140,9 +140,9 @@ export function Sider({
       {/* 菜单区域 */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar-thin scrollbar-thumb-[#3A424D] scrollbar-track-transparent">
         {groupedMenuItems.map((group) => (
-          <div key={group.category}>
-            {/* 分类标题 - 灰色展示 */}
-            {!effectiveCollapsed && (
+          <div key={group.category || '__no_category__'}>
+            {/* 分类标题 - 灰色展示（无分类时不显示标题） */}
+            {!effectiveCollapsed && group.category && (
               <div className="px-4 py-2 mt-2 first:mt-0">
                 <CategoryTitle label={group.category} />
               </div>
