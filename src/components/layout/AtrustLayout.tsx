@@ -3,11 +3,15 @@
 import { useState, useCallback } from 'react';
 import { Sider } from './Sider';
 import { AdvancedSearchPage } from '@/components/pages/AdvancedSearchPage';
-import { ObjectSelectorPage } from '@/components/pages/ObjectSelectorPage';
-import { NavigationPage } from '@/components/pages/NavigationPage';
 import { AuthorizationPage } from '@/components/pages/AuthorizationPage';
 import { AlertManagementPage } from '@/components/pages/AlertManagementPage';
-import { DeliveryPage } from '@/components/pages/DeliveryPage';
+import { ExperienceVisionPage } from '@/components/pages/ExperienceVisionPage';
+import { AdminRolesPage } from '@/components/pages/AdminRolesPage';
+import { DeviceMultiSelectorPage } from '@/components/pages/DeviceMultiSelectorPage';
+import { DeviceSingleSelectorPage } from '@/components/pages/DeviceSingleSelectorPage';
+import { UserSelectorPage } from '@/components/pages/UserSelectorPage';
+import { TableOperationPage } from '@/components/pages/TableOperationPage';
+import { DetailPage } from '@/components/pages/DetailPage';
 import { menuConfig } from '@/config/menu';
 
 interface AtrustLayoutProps {
@@ -16,17 +20,21 @@ interface AtrustLayoutProps {
 
 // 页面组件映射
 const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
-  'ui-advanced-search': AdvancedSearchPage,
-  'ui-object-selector': ObjectSelectorPage,
-  'ui-navigation': NavigationPage,
+  'vision-experience': ExperienceVisionPage,
   'biz-authorization': AuthorizationPage,
   'biz-alert': AlertManagementPage,
-  'biz-delivery': DeliveryPage,
+  'biz-admin-authorization': AdminRolesPage,
+  'comp-advanced-search': AdvancedSearchPage,
+  'comp-device-selector-multi': DeviceMultiSelectorPage,
+  'comp-device-selector-single': DeviceSingleSelectorPage,
+  'comp-user-selector': UserSelectorPage,
+  'comp-table-operations': TableOperationPage,
+  'comp-detail-page': DetailPage,
 };
 
 export function AtrustLayout({ children }: AtrustLayoutProps) {
   // 当前选中的菜单 key
-  const [selectedKey, setSelectedKey] = useState<string>('ui-advanced-search');
+  const [selectedKey, setSelectedKey] = useState<string>('vision-experience');
   
   // 处理叶子节点选择
   const handleSelect = useCallback((key: string) => {

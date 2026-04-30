@@ -4,26 +4,15 @@
 
 import type { TopMenu, MenuItem } from './types';
 
-// 新导航结构 - UI组件分类
-const uiComponents: MenuItem[] = [
+// 体验愿景
+const visionItems: MenuItem[] = [
   {
-    key: 'ui-advanced-search',
-    label: '高级搜索',
-    category: 'UI组件',
-  },
-  {
-    key: 'ui-object-selector',
-    label: '对象选择器',
-    category: 'UI组件',
-  },
-  {
-    key: 'ui-navigation',
-    label: '导航栏',
-    category: 'UI组件',
+    key: 'vision-experience',
+    label: '体验愿景',
   },
 ];
 
-// 新导航结构 - 业务规范分类
+// 业务规范分类
 const businessRules: MenuItem[] = [
   {
     key: 'biz-authorization',
@@ -36,23 +25,62 @@ const businessRules: MenuItem[] = [
     category: '业务规范',
   },
   {
-    key: 'biz-delivery',
-    label: '交付上架',
+    key: 'biz-admin-authorization',
+    label: '管理员分级分权',
     category: '业务规范',
+  },
+];
+
+// 组件规范分类
+const componentSpecs: MenuItem[] = [
+  {
+    key: 'comp-advanced-search',
+    label: '高级搜索',
+    category: '组件规范',
+  },
+  {
+    key: 'comp-device-selector-multi',
+    label: '设备选择器（多选）',
+    category: '组件规范',
+  },
+  {
+    key: 'comp-device-selector-single',
+    label: '设备选择器（单选）',
+    category: '组件规范',
+  },
+  {
+    key: 'comp-user-selector',
+    label: '用户选择器',
+    category: '组件规范',
+  },
+  {
+    key: 'comp-table-operations',
+    label: '表格操作',
+    category: '组件规范',
+  },
+  {
+    key: 'comp-detail-page',
+    label: '详情页',
+    category: '组件规范',
   },
 ];
 
 // 完整菜单配置
 export const menuConfig: TopMenu[] = [
   {
-    key: 'ui-component',
-    label: 'UI组件',
-    children: uiComponents,
+    key: 'vision',
+    label: '体验愿景',
+    children: visionItems,
   },
   {
     key: 'business-rule',
     label: '业务规范',
     children: businessRules,
+  },
+  {
+    key: 'component-spec',
+    label: '组件规范',
+    children: componentSpecs,
   },
 ];
 
@@ -100,29 +128,9 @@ export function getAllParentKeys(
       return parentKeys;
     }
     if (item.children) {
-      const result = getAllParentKeys(targetKey, item.children, [
-        ...parentKeys,
-        item.key,
-      ]);
-      if (result.length > 0 || item.children.some((c) => c.key === targetKey)) {
-        return result;
-      }
+      const result = getAllParentKeys(targetKey, item.children, [...parentKeys, item.key]);
+      if (result.length > 0) return result;
     }
   }
   return [];
-}
-
-// 根据 key 查找菜单项
-export function findMenuItemByKey(
-  key: string,
-  items: MenuItem[]
-): MenuItem | null {
-  for (const item of items) {
-    if (item.key === key) return item;
-    if (item.children) {
-      const found = findMenuItemByKey(key, item.children);
-      if (found) return found;
-    }
-  }
-  return null;
 }
