@@ -645,7 +645,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               {/* 筛选标签 */}
               {filterConditions.map((condition) => {
                 const tooltipContent = getTagTooltipContent(condition);
-                const isKeyword = condition.fieldKey === '__keyword__' || condition.type === 'keyword';
+                const isKeyword = condition.fieldKey === '__keyword__';
                 const tagContent = (
                   <div
                     className={cn(
