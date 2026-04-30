@@ -1229,83 +1229,7 @@ function DemoContent() {
   );
 }
 
-// 优势对比内容
-function AdvantageContent() {
-  return (
-    <div className="p-6 space-y-6">
-      <div className="bg-[#F7F9FC] rounded-[2px] p-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件优势</h3>
-        <p className="text-[13px] text-[#6F7785] leading-6">
-          高级搜索组件提供了一种灵活、高效的数据筛选方案，帮助用户快速定位目标数据。
-        </p>
-      </div>
 
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">功能对比</h3>
-        <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-[#EDF1F7]">
-                <th className="px-4 py-3 text-[12px] font-medium text-[#454C59] text-left">功能特性</th>
-                <th className="px-4 py-3 text-[12px] font-medium text-[#454C59] text-left">高级搜索</th>
-                <th className="px-4 py-3 text-[12px] font-medium text-[#454C59] text-left">普通搜索</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E1E5EB]">
-              <tr>
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">多条件组合</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">不支持</td>
-              </tr>
-              <tr className="bg-[#FAFBFC]">
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">运算符选择</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持 =、≠、in、not in 等</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">仅支持模糊匹配</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">字段筛选</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持全部字段</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">仅关键字</td>
-              </tr>
-              <tr className="bg-[#FAFBFC]">
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">空值筛选</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持 is null/is not null</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">不支持</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">可视化标签</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持条件标签展示</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">不支持</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">使用场景</h3>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">日志审计</h4>
-            <p className="text-[12px] text-[#6F7785]">多维度筛选日志，快速定位异常事件</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">数据查询</h4>
-            <p className="text-[12px] text-[#6F7785]">复杂条件组合，精确筛选目标数据</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">报表统计</h4>
-            <p className="text-[12px] text-[#6F7785]">灵活的数据过滤，精准统计数据</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">运营分析</h4>
-            <p className="text-[12px] text-[#6F7785]">多维度数据分析，洞察业务趋势</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function AdvancedSearchPage() {
   const [activeTab, setActiveTab] = useState('design-guide');
@@ -1315,7 +1239,7 @@ export function AdvancedSearchPage() {
   const pageTabs = [
     { value: 'design-guide', label: '设计指南' },
     { value: 'demo', label: '体验 DEMO' },
-    { value: 'advantage', label: '优势对比' },
+    { value: 'advantage', label: '优势对比', disabled: true },
   ];
 
   return (
@@ -1337,7 +1261,7 @@ export function AdvancedSearchPage() {
             <>
               {activeTab === 'design-guide' && <DesignGuideContent />}
               {activeTab === 'demo' && <DemoContent />}
-              {activeTab === 'advantage' && <AdvantageContent />}
+
             </>
           )}
         </div>
