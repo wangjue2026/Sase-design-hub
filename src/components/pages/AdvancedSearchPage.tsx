@@ -1295,12 +1295,13 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
 
 // 基础样式的筛选选项定义（简单下拉单选）
 const BASIC_FILTER_OPTIONS = [
-  { label: '用户关键字', key: 'userKeyword' },
-  { label: '关键字', key: 'keyword' },
-  { label: '访问控制', key: 'accessControl' },
+  { label: '用户名', key: 'userName' },
+  { label: '显示名', key: 'displayName' },
+  { label: '所属组织架构', key: 'orgPath' },
+  { label: '所属用户目录', key: 'userDir' },
   { label: '资产类型', key: 'assetType' },
-  { label: '用户', key: 'user' },
   { label: '网站类型', key: 'siteType' },
+  { label: '访问控制', key: 'accessControl' },
 ];
 
 
