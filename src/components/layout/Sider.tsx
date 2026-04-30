@@ -36,26 +36,34 @@ function NavItem({
   onSelect: (key: string) => void;
 }) {
   const isSelected = selectedKey === item.key;
+  const isDisabled = item.disabled;
 
   return (
     <div
       className={cn(
         "nav-item",
-        "flex items-center h-9 px-3 cursor-pointer transition-colors relative",
+        "flex items-center h-9 px-3 transition-colors relative",
+        isDisabled
+          ? "cursor-not-allowed"
+          : "cursor-pointer",
         // 选中态：蓝色渐变底色 + 3px 垂直蓝色激活条
-        isSelected && [
+        isSelected && !isDisabled && [
           "bg-gradient-to-r from-[rgba(28,110,255,0.2)] to-transparent",
           "before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-[#1C6EFF]",
         ],
-        // 非选中态：hover 效果
-        !isSelected && "hover:bg-[rgba(255,255,255,0.05)]"
+        // 非选中态且非禁用：hover 效果
+        !isSelected && !isDisabled && "hover:bg-[rgba(255,255,255,0.05)]"
       )}
-      onClick={() => onSelect(item.key)}
+      onClick={() => !isDisabled && onSelect(item.key)}
     >
       <span
         className={cn(
           "text-[13px] transition-colors",
-          isSelected ? "text-white font-semibold" : "text-[#EDF1F7] font-normal"
+          isDisabled
+            ? "text-[#6F7785] font-normal"
+            : isSelected
+              ? "text-white font-semibold"
+              : "text-[#EDF1F7] font-normal"
         )}
       >
         {item.label}

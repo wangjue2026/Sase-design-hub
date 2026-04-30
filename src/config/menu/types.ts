@@ -24,6 +24,8 @@ export interface MenuItem {
   isCategory?: boolean;
   // 所属分类：用于分组展示
   category?: string;
+  // 是否禁用：禁用后不可点击，灰色显示
+  disabled?: boolean;
 }
 
 // 一级菜单类型

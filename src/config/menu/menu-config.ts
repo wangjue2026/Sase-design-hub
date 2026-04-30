@@ -18,16 +18,19 @@ const businessRules: MenuItem[] = [
     key: 'biz-authorization',
     label: '授权管理',
     category: '业务规范',
+    disabled: true,
   },
   {
     key: 'biz-alert',
     label: '告警管理',
     category: '业务规范',
+    disabled: true,
   },
   {
     key: 'biz-admin-authorization',
     label: '管理员分级分权',
     category: '业务规范',
+    disabled: true,
   },
 ];
 

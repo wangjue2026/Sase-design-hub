@@ -344,8 +344,8 @@ export function NavigationPage() {
   // 页面 Tab 配置
   const pageTabs = [
     { value: 'design-guide', label: '设计指南' },
-    { value: 'demo', label: '体验 DEMO' },
-    { value: 'advantage', label: '优势对比' },
+    { value: 'demo', label: '体验 DEMO', disabled: true },
+    { value: 'advantage', label: '优势对比', disabled: true },
   ];
 
   return (

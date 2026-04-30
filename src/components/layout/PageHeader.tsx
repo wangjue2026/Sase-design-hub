@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 export interface TabItem {
   value: string;
   label: string;
+  disabled?: boolean;
 }
 
 export interface PageHeaderProps {
@@ -35,17 +36,19 @@ export function PageHeader({ title, tabs, activeTab, onTabChange }: PageHeaderPr
             return (
               <button
                 key={tab.value}
-                onClick={() => onTabChange(tab.value)}
+                onClick={() => !tab.disabled && onTabChange(tab.value)}
                 className={cn(
                   "relative h-12 flex items-center text-[14px] transition-colors",
-                  isActive
-                    ? "text-[#1C6EFF] font-medium"
-                    : "text-[#2F3540] font-normal hover:text-[#1C6EFF]"
+                  tab.disabled
+                    ? "text-[#C0C4CC] cursor-not-allowed"
+                    : isActive
+                      ? "text-[#1C6EFF] font-medium"
+                      : "text-[#2F3540] font-normal hover:text-[#1C6EFF]"
                 )}
               >
                 {tab.label}
                 {/* 选中态底部下划线 */}
-                {isActive && (
+                {isActive && !tab.disabled && (
                   <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1C6EFF] rounded-full" />
                 )}
               </button>
