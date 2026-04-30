@@ -367,10 +367,9 @@ function DesignGuideContent() {
 }
 
 // 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs
-function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basic' }) {
-  const isBasic = variant === 'basic';
-  const columns = isBasic ? BASIC_TABLE_COLUMNS : TABLE_COLUMNS;
-  const initialData = isBasic ? BASIC_LOG_DATA_TYPED : LOG_DATA_TYPED;
+function SearchPanelSection() {
+  const columns = TABLE_COLUMNS;
+  const initialData = LOG_DATA_TYPED;
   const [tableData, setTableData] = useState<TableRow[]>(initialData);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -594,7 +593,7 @@ function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basi
       const newData = generateMatchedData(completedConditions, count);
       setTableData(newData);
     } else {
-      setTableData(initialData);
+      setTableData(LOG_DATA_TYPED);
     }
     setCurrentPage(1);
     
@@ -1091,7 +1090,7 @@ function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basi
         <div className="h-[420px] rounded-[2px] border border-[#E1E5EB]  bg-white">
           {/* 统一滚动容器 */}
         <div className="overflow-x-auto overflow-y-auto ">
-            <table className="border-collapse flex-none" style={{ minWidth: isBasic ? '1140px' : '2200px' }}>
+            <table className="border-collapse flex-none" style={{ minWidth: '2200px' }}>
               <colgroup>
                 {columns.map((column) => (
                   <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
@@ -1114,7 +1113,7 @@ function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basi
               </thead>
             </table>
               {/* 表格内容 */}
-              <table className="border-collapse" style={{ minWidth: isBasic ? '1140px' : '2200px' }}>
+              <table className="border-collapse" style={{ minWidth: '2200px' }}>
                 <colgroup>
                   {columns.map((column) => (
                     <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
@@ -1126,43 +1125,20 @@ function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basi
                     key={String(row.id)}
                     className="h-10 hover:bg-[#F7F9FC]"
                   >
-                    {isBasic ? (
-                      <>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.index}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalType}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.appType}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.appName}</td>
-                        <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
-                          <span className={cn(
-                            row.accessControl === '拒绝' ? 'text-[#CF171D]' : 'text-[#2F3540]'
-                          )}>
-                            {row.accessControl}
-                          </span>
-                        </td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white border-l-2 border-l-[#E1E5EB]">
-                          <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
-                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.userAnalysis}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminal}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalAnalysis}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.macAddress}</td>
-                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.assetType}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.clientIp}</td>
-                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.ipAnalysis}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.ipLocation}</td>
-                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.loginLocationAnalysis}</td>
-                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.proxyIp}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.userAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminal}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.macAddress}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.assetType}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.clientIp}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.ipAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.ipLocation}</td>
+                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.loginLocationAnalysis}</td>
+                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.proxyIp}</td>
                     <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
                       <span className="text-[#2F3540]">{row.operationType}</span>
                       {row.isSecurityLog && (
@@ -1183,8 +1159,6 @@ function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basi
                     <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white border-l-2 border-l-[#E1E5EB]">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
-                      </>
-                    )}
                   </tr>
                 ))}
               </tbody>
@@ -1288,6 +1262,325 @@ function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basi
   );
 }
 
+// 基础样式的筛选分类定义
+const BASIC_FILTER_CATEGORIES = [
+  {
+    name: '用户信息',
+    items: [
+      { label: '用户名', field: 'actor.name', searchable: true },
+      { label: '显示名称', field: 'actor.displayName', searchable: true },
+      { label: '组织架构路径', field: 'actor.groupPath', searchable: true },
+      { label: '用户目录', field: 'actor.domain', searchable: false },
+      { label: '认证服务器', field: 'actor.loginDomain', searchable: false },
+    ],
+  },
+  {
+    name: '终端信息',
+    items: [
+      { label: '终端名称', field: 'src.dvc.hostname', searchable: true },
+      { label: 'MAC地址', field: 'src.dvc.mac', searchable: true },
+      { label: '终端标识', field: 'src.dvc.id', searchable: true },
+      { label: '终端标签', field: 'src.dvc.tags', searchable: false },
+    ],
+  },
+  {
+    name: '网络与位置信息',
+    items: [
+      { label: '源IP地址', field: 'src.ip', searchable: true },
+      { label: 'IP标签', field: 'src.ipTags', searchable: false },
+      { label: 'IP归属地', field: 'src.geo._addr', searchable: true },
+      { label: '国家/地区', field: 'src.geo.country', searchable: false },
+      { label: '城市位置', field: 'src.geo.city', searchable: false },
+    ],
+  },
+  {
+    name: '操作行为与目标',
+    items: [
+      { label: '主操作类型', field: 'event.mainType', searchable: false },
+      { label: '子操作类型', field: 'event.subType', searchable: false },
+      { label: '目标对象类型', field: 'target.type', searchable: true },
+      { label: '目标对象名称', field: 'target.name', searchable: true },
+      { label: '目标对象ID', field: 'target.id', searchable: true },
+    ],
+  },
+];
+
+// 搜索建议选项
+const BASIC_SEARCH_SUGGESTIONS = [
+  '用户关键字',
+  '关键字',
+  '访问控制',
+  '资产类型',
+  '用户',
+  '网站类型',
+];
+
+// 基础样式搜索面板组件
+function BasicSearchPanelSection() {
+  const [tableData] = useState(BASIC_LOG_DATA_TYPED);
+  const [searchInput, setSearchInput] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState<Array<{ label: string; field: string; searchable: boolean }>>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [inputFocused, setInputFocused] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  const pageSize = 10;
+  const totalPages = Math.ceil(tableData.length / pageSize);
+  const currentData = tableData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  // 点击外部关闭下拉
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+        setInputFocused(false);
+      }
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setShowFilterPanel(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSelectSuggestion = (suggestion: string) => {
+    setSearchInput(suggestion);
+    setShowSuggestions(false);
+  };
+
+  const handleToggleFilter = (item: { label: string; field: string; searchable: boolean }) => {
+    setSelectedFilters(prev => {
+      const exists = prev.find(f => f.field === item.field);
+      if (exists) return prev.filter(f => f.field !== item.field);
+      return [...prev, item];
+    });
+  };
+
+  const handleRemoveFilter = (field: string) => {
+    setSelectedFilters(prev => prev.filter(f => f.field !== field));
+  };
+
+  const handleClearFilters = () => {
+    setSelectedFilters([]);
+  };
+
+  return (
+    <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
+      {/* 搜索栏区域 */}
+      <div className="px-4 py-3 border-b border-[#E1E5EB]">
+        <div className="flex items-center gap-3">
+          {/* 已选筛选项标签 */}
+          {selectedFilters.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {selectedFilters.map(filter => (
+                <span
+                  key={filter.field}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EDF1F7] text-[#2F3540] text-[12px] rounded-[2px]"
+                >
+                  {filter.label}
+                  <button
+                    onClick={() => handleRemoveFilter(filter.field)}
+                    className="text-[#6F7785] hover:text-[#2F3540] ml-0.5"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          {/* 搜索输入框 */}
+          <div className="flex-1 relative" ref={searchRef}>
+            <input
+              type="text"
+              value={searchInput}
+              onChange={e => setSearchInput(e.target.value)}
+              onFocus={() => { setShowSuggestions(true); setInputFocused(true); }}
+              onBlur={() => { setTimeout(() => setShowSuggestions(false), 150); }}
+              placeholder="点击选择筛选条件或直接输入搜索内容，按回车键进行检索"
+              className="w-full text-[13px] text-[#2F3540] placeholder:text-[#B0B6C0] outline-none bg-transparent"
+            />
+            {/* 搜索建议下拉 */}
+            {showSuggestions && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#D3D7DE] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-20 py-1">
+                {BASIC_SEARCH_SUGGESTIONS.map(suggestion => (
+                  <button
+                    key={suggestion}
+                    onMouseDown={() => handleSelectSuggestion(suggestion)}
+                    className={`w-full text-left px-3 py-2 text-[13px] hover:bg-[#EDF1F7] ${
+                      searchInput === suggestion ? 'text-[#1C6EFF] bg-[#EDF1F7]' : 'text-[#2F3540]'
+                    }`}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          {/* 筛选按钮 */}
+          <div className="relative" ref={filterRef}>
+            <button
+              onClick={() => setShowFilterPanel(!showFilterPanel)}
+              className={`px-3 py-1.5 text-[13px] rounded-[2px] border transition-colors ${
+                showFilterPanel
+                  ? 'border-[#1C6EFF] text-[#1C6EFF] bg-[#EDF1F7]'
+                  : 'border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF]'
+              }`}
+            >
+              筛选
+            </button>
+            {/* 筛选下拉面板 */}
+            {showFilterPanel && (
+              <div className="absolute top-full right-0 mt-1 bg-white border border-[#D3D7DE] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-20 p-4 w-[720px]">
+                <div className="grid grid-cols-4 gap-6">
+                  {BASIC_FILTER_CATEGORIES.map(category => (
+                    <div key={category.name}>
+                      <div className="text-[12px] text-[#6F7785] font-semibold mb-2">{category.name}</div>
+                      <div className="space-y-1">
+                        {category.items.map(item => {
+                          const isSelected = selectedFilters.some(f => f.field === item.field);
+                          return (
+                            <button
+                              key={item.field}
+                              onClick={() => handleToggleFilter(item)}
+                              className={`w-full flex items-center gap-2 px-2 py-1.5 text-[12px] rounded-[2px] transition-colors ${
+                                isSelected
+                                  ? 'bg-[#EDF1F7] text-[#1C6EFF]'
+                                  : 'text-[#2F3540] hover:bg-[#F7F9FC]'
+                              }`}
+                            >
+                              {item.searchable ? (
+                                <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none">
+                                  <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5"/>
+                                  <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                                </svg>
+                              ) : (
+                                <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none">
+                                  <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+                                  {isSelected && <path d="M5 8L7 10L11 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>}
+                                </svg>
+                              )}
+                              <span className="truncate">{item.label}</span>
+                              <span className="text-[#B0B6C0] ml-auto truncate">({item.field})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 pt-3 border-t border-[#E1E5EB] flex justify-end">
+                  <button
+                    onClick={() => setShowFilterPanel(false)}
+                    className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]"
+                  >
+                    更多 ▾
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* 搜索按钮 */}
+          <button className="px-4 py-1.5 bg-[#1C6EFF] text-white text-[13px] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors">
+            搜索
+          </button>
+        </div>
+      </div>
+
+      {/* 操作按钮区 */}
+      <div className="px-4 py-2 flex items-center justify-between border-b border-[#E1E5EB] bg-[#F7F9FC]">
+        {selectedFilters.length > 0 ? (
+          <button onClick={handleClearFilters} className="text-[12px] text-[#1C6EFF] hover:text-[#4FA1FF]">
+            清空筛选
+          </button>
+        ) : (
+          <span className="text-[12px] text-[#B0B6C0]">共 {tableData.length} 条记录</span>
+        )}
+        <div className="flex items-center gap-2">
+          <button className="px-3 py-1 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
+            导出
+          </button>
+          <button className="px-2 py-1 border border-[#D3D7DE] rounded-[2px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+              <path d="M2 8H14M8 2V14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* 数据表格区 */}
+      <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: '400px' }}>
+        <table className="w-full border-collapse text-[12px]">
+          <thead className="bg-[#F7F9FC] sticky top-0 z-10">
+            <tr>
+              {BASIC_TABLE_COLUMNS.map(col => (
+                <th key={col.key} className="px-3 py-2 text-left text-[#6F7785] font-normal whitespace-nowrap border-b border-[#E1E5EB]">
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {currentData.map(row => (
+              <tr key={String(row.id)} className="hover:bg-[#F7F9FC] border-b border-[#E1E5EB] last:border-b-0">
+                {BASIC_TABLE_COLUMNS.map(col => (
+                  <td key={col.key} className="px-3 py-2 text-[#2F3540] whitespace-nowrap">
+                    {col.key === 'accessControl' ? (
+                      <span className={row.accessControl === '拒绝' ? 'text-[#CF171D]' : 'text-[#1C6EFF]'}>
+                        {row.accessControl}
+                      </span>
+                    ) : col.key === 'operation' ? (
+                      <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
+                    ) : (
+                      String(row[col.key as keyof typeof row] ?? '')
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* 分页区 */}
+      <div className="px-4 py-2 flex items-center justify-between border-t border-[#E1E5EB] bg-[#F7F9FC]">
+        <span className="text-[12px] text-[#6F7785]">共 {tableData.length} 条</span>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className="px-2 py-1 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#1C6EFF] hover:text-[#1C6EFF]"
+          >
+            ‹
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+            <button
+              key={page}
+              onClick={() => setCurrentPage(page)}
+              className={`px-2 py-1 border rounded-[2px] text-[12px] ${
+                currentPage === page
+                  ? 'border-[#1C6EFF] text-[#1C6EFF] bg-[#EDF1F7]'
+                  : 'border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF]'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+          <button
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+            className="px-2 py-1 border border-[#D3D7DE] rounded-[2px] text-[12px] text-[#2F3540] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#1C6EFF] hover:text-[#1C6EFF]"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // 体验DEMO内容 - 渲染两个独立的搜索面板
 function DemoContent() {
   return (
@@ -1295,13 +1588,13 @@ function DemoContent() {
       {/* 标题1：高级搜索（筛选面板） */}
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
-        <SearchPanelSection variant="filter" />
+        <SearchPanelSection />
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
       <div className="mt-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（基础样式）</h3>
-        <SearchPanelSection variant="basic" />
+        <BasicSearchPanelSection />
       </div>
     </div>
   );
