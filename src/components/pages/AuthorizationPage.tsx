@@ -23,12 +23,12 @@ export function AuthorizationPage() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
-      <div className="flex-1 overflow-auto p-3">
-        <div className="bg-white rounded-[2px] h-full">
+      <div className="flex-1 overflow-auto p-4">
+        <div className="bg-white rounded-[2px] p-4">
           {isLoading ? (
             <ContentLoading />
           ) : (
-            <div className="p-6">
+            <div>
               {activeTab === 'design-guide' && (
                 <div className="text-sm text-[#6F7785]">授权管理 - 设计指南内容待补充</div>
               )}
