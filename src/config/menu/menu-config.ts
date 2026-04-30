@@ -12,8 +12,8 @@ const visionItems: MenuItem[] = [
   },
 ];
 
-// 业务规范分类
-const businessRules: MenuItem[] = [
+// 业务规范 + 组件规范分类
+const componentSpecs: MenuItem[] = [
   {
     key: 'biz-authorization',
     label: '授权管理',
@@ -32,10 +32,6 @@ const businessRules: MenuItem[] = [
     category: '业务规范',
     disabled: true,
   },
-];
-
-// 组件规范分类
-const componentSpecs: MenuItem[] = [
   {
     key: 'comp-advanced-search',
     label: '高级搜索',
@@ -74,11 +70,6 @@ export const menuConfig: TopMenu[] = [
     key: 'vision',
     label: '体验愿景',
     children: visionItems,
-  },
-  {
-    key: 'business-rule',
-    label: '业务规范',
-    children: businessRules,
   },
   {
     key: 'component-spec',
