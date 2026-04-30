@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, User, LogOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { MenuItem } from '@/config/menu';
-import { useAuth } from '@/components/context/AuthContext';
 
 interface SiderProps {
   title: string;
@@ -13,10 +12,6 @@ interface SiderProps {
   openKeys: string[];
   onSelect: (key: string) => void;
   onOpenChange: (keys: string[]) => void;
-  onLoginClick?: () => void;
-  onLogout?: () => void;
-  isGuest?: boolean;
-  username?: string;
 }
 
 // 分类标题组件 - 灰色展示
@@ -73,14 +68,9 @@ export function Sider({
   menuItems,
   selectedKey,
   onSelect,
-  onLoginClick,
-  onLogout,
-  isGuest = true,
-  username,
 }: SiderProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [hoverExpanded, setHoverExpanded] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
   
   // 实际展开状态
   const effectiveCollapsed = collapsed && !hoverExpanded;
@@ -170,51 +160,6 @@ export function Sider({
           </div>
         ))}
       </nav>
-      {/* 用户信息区域 */}
-      <div className="relative border-t border-[#1E2530]">
-        <div
-          className={cn(
-            "flex items-center gap-3 cursor-pointer hover:bg-[rgba(255,255,255,0.05)] transition-colors",
-            effectiveCollapsed ? "justify-center py-3" : "px-4 py-3"
-          )}
-          onClick={() => {
-            if (isGuest) {
-              onLoginClick();
-            } else {
-              setShowUserMenu(!showUserMenu);
-            }
-          }}
-        >
-          <div className={cn(
-            "w-7 h-7 rounded-full flex items-center justify-center shrink-0",
-            isGuest ? "bg-[#3A424D]" : "bg-[#1C6EFF]"
-          )}>
-            <User className="w-4 h-4 text-white" />
-          </div>
-          {!effectiveCollapsed && (
-            <span className="text-[13px] text-[#A1A7B3] truncate">
-              {isGuest ? '游客' : username}
-            </span>
-          )}
-        </div>
-        
-        {/* 已登录用户下拉菜单 */}
-        {showUserMenu && !isGuest && (
-          <div className="absolute bottom-full left-0 right-0 mb-1 mx-2 bg-[#2F3540] rounded shadow-lg border border-[#3A424D] z-50">
-            <button
-              className="flex items-center gap-2 w-full px-4 py-2.5 text-[13px] text-[#A1A7B3] hover:bg-[rgba(255,255,255,0.05)] hover:text-white transition-colors"
-              onClick={(e) => {
-                e.stopPropagation();
-                onLogout();
-                setShowUserMenu(false);
-              }}
-            >
-              <LogOut className="w-4 h-4" />
-              退出登录
-            </button>
-          </div>
-        )}
-      </div>
     </aside>
   );
 }
