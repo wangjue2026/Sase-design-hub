@@ -9,6 +9,8 @@ import { AuthorizationPage } from '@/components/pages/AuthorizationPage';
 import { AlertManagementPage } from '@/components/pages/AlertManagementPage';
 import { DeliveryPage } from '@/components/pages/DeliveryPage';
 import { menuConfig } from '@/config/menu';
+import { AuthProvider, useAuth } from '@/components/context/AuthContext';
+import AuthModal from '@/components/auth/AuthModal';
 
 interface AtrustLayoutProps {
   children?: React.ReactNode;
@@ -24,9 +26,11 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
   'biz-delivery': DeliveryPage,
 };
 
-export function AtrustLayout({ children }: AtrustLayoutProps) {
+function AtrustLayoutInner({ children }: AtrustLayoutProps) {
   // 当前选中的菜单 key
   const [selectedKey, setSelectedKey] = useState<string>('ui-advanced-search');
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const { isGuest, username, logout } = useAuth();
   
   // 处理叶子节点选择
   const handleSelect = useCallback((key: string) => {
@@ -46,6 +50,10 @@ export function AtrustLayout({ children }: AtrustLayoutProps) {
         openKeys={[]}
         onSelect={handleSelect}
         onOpenChange={() => {}}
+        onLoginClick={() => setShowAuthModal(true)}
+        onLogout={logout}
+        isGuest={isGuest}
+        username={username}
       />
       
       {/* 内容区域 */}
@@ -65,6 +73,17 @@ export function AtrustLayout({ children }: AtrustLayoutProps) {
         
         {children}
       </main>
+
+      {/* 登录/注册弹窗 */}
+      <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </div>
+  );
+}
+
+export function AtrustLayout(props: AtrustLayoutProps) {
+  return (
+    <AuthProvider>
+      <AtrustLayoutInner {...props} />
+    </AuthProvider>
   );
 }
