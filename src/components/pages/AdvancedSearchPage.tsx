@@ -826,43 +826,32 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
           {/* 高级筛选面板 */}
           {showAdvancedFilter && (
             filterPanelVariant === 'basic' ? (
-              /* 基础样式 - 4列分类筛选面板 */
-              <div className="absolute left-0 right-0 top-full mt-1 bg-white rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 p-4" style={{ width: '960px' }}>
-                <div className="grid grid-cols-4 gap-6">
-                  {BASIC_FILTER_CATEGORIES.map((category) => (
-                    <div key={category.name}>
-                      <div className="text-[#2F3540] text-xs font-semibold mb-2">{category.name}</div>
-                      <div className="space-y-2">
-                        {category.items.map((item) => (
-                          <button
-                            key={item.field}
-                            className="w-full flex items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[#2F3540] hover:bg-[#EDF1F7] rounded-[2px] transition-colors"
-                            onClick={() => {
-                              // 添加筛选标签
-                              const newTag: FilterCondition = {
-                                id: `basic-${Date.now()}-${item.field}`,
-                                fieldKey: item.field,
-                                fieldLabel: item.label,
-                                operator: item.searchable ? '包含' : '等于',
-                                value: '',
-                                step: 'value' as const,
-                                type: item.searchable ? 'keyword' : 'select',
-                              };
-                              setFilterConditions(prev => [...prev, newTag]);
-                              setShowAdvancedFilter(false);
-                            }}
-                          >
-                            <span className="text-[#6F7785] text-sm">{item.searchable ? '🔍' : '☑️'}</span>
-                            <span className="flex-1 truncate">{item.label}</span>
-                            <span className="text-[#9CA3AF] text-[11px] truncate">{item.field}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+              /* 基础样式 - 简单下拉单选框 */
+              <div className="absolute left-0 top-full mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[160px]">
+                <div className="py-1">
+                  {BASIC_FILTER_OPTIONS.map((option) => (
+                    <button
+                      key={option.key}
+                      className="w-full px-3 py-2 text-left text-[13px] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
+                      onClick={() => {
+                        // 添加筛选标签
+                        const newTag: FilterCondition = {
+                          id: `basic-${Date.now()}-${option.key}`,
+                          fieldKey: option.key,
+                          fieldLabel: option.label,
+                          operator: '包含',
+                          value: '',
+                          step: 'value' as const,
+                          type: 'keyword',
+                        };
+                        setFilterConditions(prev => [...prev, newTag]);
+                        setShowAdvancedFilter(false);
+                        setTimeout(() => keywordInputRef.current?.focus(), 0);
+                      }}
+                    >
+                      {option.label}
+                    </button>
                   ))}
-                </div>
-                <div className="flex justify-end mt-3 pt-3 border-t border-[#EDF1F7]">
-                  <button className="text-[#1C6EFF] text-xs hover:text-[#4FA1FF]">更多 ▾</button>
                 </div>
               </div>
             ) : (
@@ -1304,58 +1293,16 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   );
 }
 
-// 基础样式的筛选分类定义
-const BASIC_FILTER_CATEGORIES = [
-  {
-    name: '用户信息',
-    items: [
-      { label: '用户名', field: 'actor.name', searchable: true },
-      { label: '显示名称', field: 'actor.displayName', searchable: true },
-      { label: '组织架构路径', field: 'actor.groupPath', searchable: true },
-      { label: '用户目录', field: 'actor.domain', searchable: false },
-      { label: '认证服务器', field: 'actor.loginDomain', searchable: false },
-    ],
-  },
-  {
-    name: '终端信息',
-    items: [
-      { label: '终端名称', field: 'src.dvc.hostname', searchable: true },
-      { label: 'MAC地址', field: 'src.dvc.mac', searchable: true },
-      { label: '终端标识', field: 'src.dvc.id', searchable: true },
-      { label: '终端标签', field: 'src.dvc.tags', searchable: false },
-    ],
-  },
-  {
-    name: '网络与位置信息',
-    items: [
-      { label: '源IP地址', field: 'src.ip', searchable: true },
-      { label: 'IP标签', field: 'src.ipTags', searchable: false },
-      { label: 'IP归属地', field: 'src.geo._addr', searchable: true },
-      { label: '国家/地区', field: 'src.geo.country', searchable: false },
-      { label: '城市位置', field: 'src.geo.city', searchable: false },
-    ],
-  },
-  {
-    name: '操作行为与目标',
-    items: [
-      { label: '主操作类型', field: 'event.mainType', searchable: false },
-      { label: '子操作类型', field: 'event.subType', searchable: false },
-      { label: '目标对象类型', field: 'target.type', searchable: true },
-      { label: '目标对象名称', field: 'target.name', searchable: true },
-      { label: '目标对象ID', field: 'target.id', searchable: true },
-    ],
-  },
+// 基础样式的筛选选项定义（简单下拉单选）
+const BASIC_FILTER_OPTIONS = [
+  { label: '用户关键字', key: 'userKeyword' },
+  { label: '关键字', key: 'keyword' },
+  { label: '访问控制', key: 'accessControl' },
+  { label: '资产类型', key: 'assetType' },
+  { label: '用户', key: 'user' },
+  { label: '网站类型', key: 'siteType' },
 ];
 
-// 搜索建议选项
-const BASIC_SEARCH_SUGGESTIONS = [
-  '用户关键字',
-  '关键字',
-  '访问控制',
-  '资产类型',
-  '用户',
-  '网站类型',
-];
 
 function DemoContent() {
   return (
