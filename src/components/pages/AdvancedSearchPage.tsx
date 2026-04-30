@@ -71,6 +71,19 @@ const TABLE_COLUMNS = [
 ];
 
 // 搜索字段
+const BASIC_TABLE_COLUMNS = [
+  { key: 'index', label: '序号', width: 60 },
+  { key: 'time', label: '时间', width: 180 },
+  { key: 'user', label: '用户', width: 180 },
+  { key: 'organization', label: '所属组织架构', width: 140 },
+  { key: 'userDirectory', label: '所属用户目录', width: 120 },
+  { key: 'terminalType', label: '终端类型', width: 80 },
+  { key: 'appType', label: '应用类型', width: 100 },
+  { key: 'appName', label: '应用名称', width: 120 },
+  { key: 'accessControl', label: '访问控制', width: 80 },
+  { key: 'operation', label: '操作', width: 80 },
+];
+
 const SEARCH_FIELDS = TABLE_COLUMNS.map(col => ({
   key: col.key,
   label: col.label,
@@ -266,6 +279,57 @@ const generateLogData = () => {
 
 const LOG_DATA = generateLogData();
 
+// 基础样式表格数据
+const generateBasicLogData = () => {
+  const users = [
+    { id: '24305', name: 'atrustdemo' },
+  ];
+  const orgs = ['/IT部/GENAI'];
+  const directories = ['本地用户目录'];
+  const terminalTypes = ['PC'];
+  const appTypes = ['访问网站', '人工智能', '网络协议'];
+  const appNames = ['IT行业', 'IT相关', 'Kimi', 'WorkBuddy', 'QUIC'];
+  const accessControls = ['记录', '拒绝'];
+  const baseTime = new Date('2026-04-30T15:14:05');
+
+  const data = [];
+  for (let i = 0; i < 20; i++) {
+    const time = new Date(baseTime.getTime() - i * 15000);
+    const appType = appTypes[Math.floor(Math.random() * appTypes.length)];
+    let appName: string;
+    if (appType === '访问网站') {
+      appName = Math.random() > 0.5 ? 'IT行业' : 'IT相关';
+    } else if (appType === '人工智能') {
+      appName = Math.random() > 0.5 ? 'Kimi' : 'WorkBuddy';
+    } else {
+      appName = 'QUIC';
+    }
+    const accessControl = appType === '网络协议' ? '拒绝' : '记录';
+
+    data.push({
+      id: String(i + 1),
+      index: String(i + 1),
+      time: time.toISOString().replace('T', ' ').substring(0, 19),
+      user: `${users[0].name}（${users[0].id}）`,
+      organization: orgs[0],
+      userDirectory: directories[0],
+      terminalType: terminalTypes[0],
+      appType,
+      appName,
+      accessControl,
+    });
+  }
+  return data;
+};
+
+const BASIC_LOG_DATA = generateBasicLogData();
+
+// 表格行通用类型，包含所有可能的字段
+type TableRow = Record<string, string | boolean | undefined>;
+
+const LOG_DATA_TYPED: TableRow[] = LOG_DATA as unknown as TableRow[];
+const BASIC_LOG_DATA_TYPED: TableRow[] = BASIC_LOG_DATA as unknown as TableRow[];
+
 // 生成唯一ID
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
@@ -324,8 +388,11 @@ function DesignGuideContent() {
 }
 
 // 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs
-function SearchPanelSection() {
-  const [tableData, setTableData] = useState(LOG_DATA);
+function SearchPanelSection({ variant = 'filter' }: { variant?: 'filter' | 'basic' }) {
+  const isBasic = variant === 'basic';
+  const columns = isBasic ? BASIC_TABLE_COLUMNS : TABLE_COLUMNS;
+  const initialData = isBasic ? BASIC_LOG_DATA_TYPED : LOG_DATA_TYPED;
+  const [tableData, setTableData] = useState<TableRow[]>(initialData);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [jumpPage, setJumpPage] = useState('');
@@ -548,7 +615,7 @@ function SearchPanelSection() {
       const newData = generateMatchedData(completedConditions, count);
       setTableData(newData);
     } else {
-      setTableData(LOG_DATA);
+      setTableData(initialData);
     }
     setCurrentPage(1);
     
@@ -557,7 +624,7 @@ function SearchPanelSection() {
   }, [filterConditions, keywordInput]);
 
   const handleRefresh = useCallback(() => {
-    setTableData(LOG_DATA);
+    setTableData(initialData);
     setCurrentPage(1);
   }, []);
 
@@ -1045,20 +1112,20 @@ function SearchPanelSection() {
         <div className="h-[420px] rounded-[2px] border border-[#E1E5EB]  bg-white">
           {/* 统一滚动容器 */}
         <div className="overflow-x-auto overflow-y-auto ">
-            <table className="border-collapse flex-none" style={{ minWidth: '2200px' }}>
+            <table className="border-collapse flex-none" style={{ minWidth: isBasic ? '1140px' : '2200px' }}>
               <colgroup>
-                {TABLE_COLUMNS.map((column) => (
+                {columns.map((column) => (
                   <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
                 ))}
               </colgroup>
               <thead className="flex-none">
                 <tr className="h-8 bg-[#EDF1F7]">
-                  {TABLE_COLUMNS.map((column, index) => (
+                  {columns.map((column, index) => (
                     <th
                       key={column.key}
                       className={cn(
                         "h-8 px-3 text-[12px] font-normal text-[#454C59] bg-[#EDF1F7] border-r border-[#E1E5EB] text-left",
-                        index === TABLE_COLUMNS.length - 1 && "border-l-2 border-l-[#E1E5EB]"
+                        index === columns.length - 1 && "border-l-2 border-l-[#E1E5EB]"
                       )}
                     >
                       <span>{column.label}</span>
@@ -1068,32 +1135,55 @@ function SearchPanelSection() {
               </thead>
             </table>
               {/* 表格内容 */}
-              <table className="border-collapse" style={{ minWidth: '2200px' }}>
+              <table className="border-collapse" style={{ minWidth: isBasic ? '1140px' : '2200px' }}>
                 <colgroup>
-                  {TABLE_COLUMNS.map((column) => (
+                  {columns.map((column) => (
                     <col key={column.key} style={{ width: column.width, minWidth: column.width }} />
                   ))}
                 </colgroup>
                 <tbody>
                 {currentData.map((row, rowIndex) => (
                   <tr
-                    key={row.id}
+                    key={String(row.id)}
                     className="h-10 hover:bg-[#F7F9FC]"
                   >
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.userAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminal}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.macAddress}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.assetType}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.clientIp}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.ipAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.ipLocation}</td>
-                    <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.loginLocationAnalysis}</td>
-                    <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.proxyIp}</td>
+                    {isBasic ? (
+                      <>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.index}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalType}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.appType}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.appName}</td>
+                        <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
+                          <span className={cn(
+                            row.accessControl === '拒绝' ? 'text-[#CF171D]' : 'text-[#2F3540]'
+                          )}>
+                            {row.accessControl}
+                          </span>
+                        </td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white border-l-2 border-l-[#E1E5EB]">
+                          <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.time}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.user}</td>
+                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.userAnalysis}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.organization}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.userDirectory}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminal}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.terminalAnalysis}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.macAddress}</td>
+                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.assetType}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.clientIp}</td>
+                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.ipAnalysis}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.ipLocation}</td>
+                        <td className="px-3 text-[12px] text-[#2F3540] border-b border-[#E8EAED] bg-white">{row.loginLocationAnalysis}</td>
+                        <td className="px-3 text-[12px] text-[#6F7785] border-b border-[#E8EAED] bg-white">{row.proxyIp}</td>
                     <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white">
                       <span className="text-[#2F3540]">{row.operationType}</span>
                       {row.isSecurityLog && (
@@ -1114,6 +1204,8 @@ function SearchPanelSection() {
                     <td className="px-3 text-[12px] border-b border-[#E8EAED] bg-white border-l-2 border-l-[#E1E5EB]">
                       <button className="text-[#1C6EFF] hover:text-[#4FA1FF]">详情</button>
                     </td>
+                      </>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -1224,13 +1316,13 @@ function DemoContent() {
       {/* 标题1：高级搜索（筛选面板） */}
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
-        <SearchPanelSection />
+        <SearchPanelSection variant="filter" />
       </div>
 
       {/* 标题2：高级搜索（基础样式） */}
       <div className="mt-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（基础样式）</h3>
-        <SearchPanelSection />
+        <SearchPanelSection variant="basic" />
       </div>
     </div>
   );
