@@ -842,7 +842,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           operator: '=',
                           value: '',
                           step: 'value' as const,
-                          type: 'keyword',
+                          type: 'input',
                         };
                         setFilterConditions(prev => [...prev, newTag]);
                         setShowAdvancedFilter(false);
@@ -1053,7 +1053,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           operator: '=',
                           value: searchInput,
                           step: 'value' as const,
-                          type: 'keyword',
+                          type: 'input',
                         };
                         setFilterConditions(prev => [...prev, newCondition]);
                         setShowSearchSuggestions(false);
