@@ -1017,6 +1017,59 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
 
           {/* 搜索建议下拉框 */}
           {showSearchSuggestions && searchInput && (
+            filterPanelVariant === 'basic' ? (
+              /* 基础样式 - 使用BASIC_FILTER_OPTIONS的搜索建议 */
+              <div ref={searchSuggestionsRef} className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
+                <div className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                  {/* 关键字搜索建议 */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleKeywordSuggestionSelect('all');
+                      setShowSearchSuggestions(false);
+                    }}
+                    className="w-full text-left group"
+                  >
+                    <div className="px-4 pt-1.5 pb-0.5 text-[12px] text-[#2F3540] group-hover:bg-[#F7F9FC] transition-colors">
+                      以"关键字：{searchInput}"搜索
+                    </div>
+                    {/* 说明文字 */}
+                    <div className="px-4 pb-1.5 text-[11px] text-[#A1A7B3] group-hover:text-[#6F7785] group-hover:bg-[#F7F9FC] transition-colors truncate">
+                      支持范围：{BASIC_FILTER_OPTIONS.map(f => f.label).join('、')}
+                    </div>
+                    {/* 分割线 */}
+                    <div className="border-t border-[#E1E5EB]" />
+                  </button>
+                  {/* 基础样式筛选项搜索建议 */}
+                  {BASIC_FILTER_OPTIONS.map(option => (
+                    <button
+                      key={option.key}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const newCondition: FilterCondition = {
+                          id: generateId(),
+                          fieldKey: option.key,
+                          fieldLabel: option.label,
+                          operator: '包含',
+                          value: searchInput,
+                          step: 'value' as const,
+                          type: 'keyword',
+                        };
+                        setFilterConditions(prev => [...prev, newCondition]);
+                        setShowSearchSuggestions(false);
+                        setKeywordInput('');
+                        setSearchInput('');
+                        handleSearch();
+                      }}
+                      className="w-full px-4 py-2 text-left text-[12px] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
+                    >
+                      以"{option.label}：{searchInput}"搜索
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* 筛选面板样式 - 使用FILTER_CATEGORIES的搜索建议 */
             <div ref={searchSuggestionsRef} className="absolute top-full left-0 mt-1 w-[400px] bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50">
               <div className="max-h-[280px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                 {/* 关键字搜索建议 */}
@@ -1071,6 +1124,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 )}
               </div>
             </div>
+            )
           )}
 
 
