@@ -354,12 +354,14 @@ const generateMatchedData = (conditions: FilterCondition[], count: number): type
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="w-full overflow-hidden">
-      <img 
-        src="/interaction-guide.svg" 
-        alt="高级搜索设计指南"
-        className="w-full h-auto"
-      />
+    <div className="h-full overflow-auto p-3">
+      <div className="w-full overflow-hidden">
+        <img 
+          src="/interaction-guide.svg" 
+          alt="高级搜索设计指南"
+          className="w-full h-auto"
+        />
+      </div>
     </div>
   );
 }
@@ -1359,7 +1361,7 @@ const BASIC_FILTER_OPTIONS = [
 
 function DemoContent() {
   return (
-    <div>
+    <div className="flex-1 overflow-auto p-4">
       {/* 标题1：高级搜索（筛选面板） */}
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
@@ -1398,8 +1400,8 @@ export function AdvancedSearchPage() {
       />
       
       {/* 内容区 - 与页头分开，有灰色间距 */}
-      <div className="flex-1 overflow-auto p-4">
-        <div className="bg-white rounded-[2px] p-4">
+      <div className="flex-1 overflow-auto p-3">
+        <div className="bg-white rounded-[2px] h-full">
           {isLoading ? (
             <ContentLoading />
           ) : (

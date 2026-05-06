@@ -18,7 +18,7 @@ const PAGE_TABS = [
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6">
       <div className="bg-[#F7F9FC] rounded-[2px] p-4">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件概述</h3>
         <p className="text-[13px] text-[#6F7785] leading-6">
@@ -147,7 +147,7 @@ function DemoContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6">
       <div className="grid grid-cols-2 gap-6">
         {/* 用户选择器 */}
         <div className="border border-[#E1E5EB] rounded-[2px]">
@@ -381,7 +381,7 @@ function DeptItem({
 // 优势对比内容
 function AdvantageContent() {
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6">
       <div className="bg-[#F7F9FC] rounded-[2px] p-4">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件优势</h3>
         <p className="text-[13px] text-[#6F7785] leading-6">
@@ -478,8 +478,8 @@ export function ObjectSelectorPage() {
       />
       
       {/* 内容区 - 与页头分开，有灰色间距 */}
-      <div className="flex-1 overflow-auto p-4">
-        <div className="bg-white rounded-[2px] p-4">
+      <div className="flex-1 overflow-auto p-3">
+        <div className="bg-white rounded-[2px] h-full">
           {isLoading ? (
             <ContentLoading />
           ) : (

@@ -14,7 +14,7 @@ const pageTabs = [
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="overflow-auto">
+    <div className="h-full overflow-auto p-3">
       <div className="w-full overflow-hidden">
         <img 
           src="/device-multi-selector-guide.svg" 
@@ -38,20 +38,20 @@ export function DeviceMultiSelectorPage() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
-      <div className="flex-1 overflow-auto p-4">
-        <div className="bg-white rounded-[2px] p-4">
+      <div className="flex-1 overflow-auto p-3">
+        <div className="bg-white rounded-[2px] h-full">
           {isLoading ? (
             <ContentLoading />
           ) : (
             <>
               {activeTab === 'design-guide' && <DesignGuideContent />}
               {activeTab === 'demo' && (
-                <div>
+                <div className="p-6">
                   <div className="text-sm text-[#6F7785]">设备选择器（多选）- 体验DEMO内容待补充</div>
                 </div>
               )}
               {activeTab === 'comparison' && (
-                <div>
+                <div className="p-6">
                   <div className="text-sm text-[#6F7785]">设备选择器（多选）- 优势对比内容待补充</div>
                 </div>
               )}

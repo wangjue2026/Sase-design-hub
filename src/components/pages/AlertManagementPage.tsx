@@ -23,12 +23,12 @@ export function AlertManagementPage() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
-      <div className="flex-1 overflow-auto p-4">
-        <div className="bg-white rounded-[2px] p-4">
+      <div className="flex-1 overflow-auto p-3">
+        <div className="bg-white rounded-[2px] h-full">
           {isLoading ? (
             <ContentLoading />
           ) : (
-            <div>
+            <div className="p-6">
               {activeTab === 'design-guide' && (
                 <div className="text-sm text-[#6F7785]">告警管理 - 设计指南内容待补充</div>
               )}
