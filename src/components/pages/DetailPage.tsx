@@ -14,7 +14,7 @@ const pageTabs = [
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="h-full overflow-auto p-3">
+    <div className="overflow-auto">
       <div className="w-full overflow-hidden">
         <img 
           src="/detail-page-guide.svg" 
@@ -38,20 +38,20 @@ export function DetailPage() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
-      <div className="flex-1 overflow-auto p-3">
-        <div className="bg-white rounded-[2px] h-full">
+      <div className="flex-1 overflow-auto p-4">
+        <div className="bg-white rounded-[2px] p-4">
           {isLoading ? (
             <ContentLoading />
           ) : (
             <>
               {activeTab === 'design-guide' && <DesignGuideContent />}
               {activeTab === 'demo' && (
-                <div className="p-6">
+                <div>
                   <div className="text-sm text-[#6F7785]">详情页 - 体验DEMO内容待补充</div>
                 </div>
               )}
               {activeTab === 'comparison' && (
-                <div className="p-6">
+                <div>
                   <div className="text-sm text-[#6F7785]">详情页 - 优势对比内容待补充</div>
                 </div>
               )}
