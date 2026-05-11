@@ -1,5 +1,5 @@
 /**
- * aTrust 零信任控制中心 - 菜单类型定义
+ * SASE Design Hub - 菜单类型定义
  */
 
 // 订阅模式类型
@@ -42,4 +42,11 @@ export interface TopMenu {
 // 菜单历史状态类型
 export interface MenuHistory {
   [topKey: string]: string; // 记录每个一级菜单下最后选中的叶子节点 key
+}
+
+// 一级导航项类型
+export interface TopNavItem {
+  key: string;
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
 }

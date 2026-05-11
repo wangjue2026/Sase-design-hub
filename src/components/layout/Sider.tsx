@@ -1,173 +1,118 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { MenuItem } from '@/config/menu';
+import { UI_COMPONENT_MENU_ITEMS } from '@/config/menu/menu-config';
 
 interface SiderProps {
-  title: string;
-  menuItems: MenuItem[];
-  selectedKey: string;
-  openKeys: string[];
-  onSelect: (key: string) => void;
-  onOpenChange: (keys: string[]) => void;
+  activeKey: string;
+  onMenuSelect: (key: string) => void;
+  title?: string;
 }
 
-// 分类标题组件 - 灰色展示
-function CategoryTitle({ label }: { label: string }) {
-  return (
-    <div className="category-title">
-      <span className="text-[11px] text-[#6F7785] font-normal uppercase tracking-wide">
-        {label}
-      </span>
-    </div>
-  );
-}
-
-// 导航项组件
-function NavItem({
-  item,
-  selectedKey,
-  onSelect,
-}: {
-  item: MenuItem;
-  selectedKey: string;
-  onSelect: (key: string) => void;
-}) {
-  const isSelected = selectedKey === item.key;
-  const isDisabled = item.disabled;
-
-  return (
-    <div
-      className={cn(
-        "nav-item",
-        "flex items-center h-9 px-3 transition-colors relative",
-        isDisabled
-          ? "cursor-not-allowed"
-          : "cursor-pointer",
-        // 选中态：蓝色渐变底色 + 3px 垂直蓝色激活条
-        isSelected && !isDisabled && [
-          "bg-gradient-to-r from-[rgba(28,110,255,0.2)] to-transparent",
-          "before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-[#1C6EFF]",
-        ],
-        // 非选中态且非禁用：hover 效果
-        !isSelected && !isDisabled && "hover:bg-[rgba(255,255,255,0.05)]"
-      )}
-      onClick={() => !isDisabled && onSelect(item.key)}
-    >
-      <span
-        className={cn(
-          "text-[13px] transition-colors",
-          isDisabled
-            ? "text-[#6F7785] font-normal"
-            : isSelected
-              ? "text-white font-semibold"
-              : "text-[#EDF1F7] font-normal"
-        )}
-      >
-        {item.label}
-      </span>
-    </div>
-  );
-}
-
-export function Sider({
-  menuItems,
-  selectedKey,
-  onSelect,
-}: SiderProps) {
+export default function Sider({ activeKey, onMenuSelect, title = 'UI组件 目录' }: SiderProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [hoverExpanded, setHoverExpanded] = useState(false);
-  
-  // 实际展开状态
-  const effectiveCollapsed = collapsed && !hoverExpanded;
-  
-  // 按分类分组菜单项
-  const groupedMenuItems = useMemo(() => {
-    const groups: { category: string; items: MenuItem[] }[] = [];
-    const categoryMap = new Map<string, MenuItem[]>();
-    
-    menuItems.forEach(item => {
-      const category = item.category || '';
-      if (!categoryMap.has(category)) {
-        categoryMap.set(category, []);
+
+  const isExpanded = !collapsed || hoverExpanded;
+  const width = isExpanded ? 240 : 54;
+
+  const handleSelect = useCallback(
+    (key: string) => {
+      onMenuSelect(key);
+    },
+    [onMenuSelect]
+  );
+
+  // ESC 键收起侧边栏
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && collapsed) {
+        setHoverExpanded(false);
       }
-      categoryMap.get(category)!.push(item);
-    });
-    
-    categoryMap.forEach((items, category) => {
-      groups.push({ category, items });
-    });
-    
-    return groups;
-  }, [menuItems]);
-  
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [collapsed]);
+
   return (
     <aside
-      className={cn(
-        "aTrust-sider h-full bg-[#272E38] flex flex-col transition-all duration-300",
-        "border-r border-[#1E2530]"
-      )}
-      style={{ width: effectiveCollapsed ? 54 : 240 }}
+      className="h-full bg-[#1E2433] flex flex-col shrink-0 transition-all duration-200 overflow-hidden relative"
+      style={{ width }}
       onMouseEnter={() => collapsed && setHoverExpanded(true)}
-      onMouseLeave={() => setHoverExpanded(false)}
+      onMouseLeave={() => collapsed && setHoverExpanded(false)}
     >
-      {/* SVG 渐变定义 */}
-      <svg width="0" height="0" style={{ position: 'absolute' }}>
-        <defs>
-          <linearGradient id="aTrust-menu-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#1C6EFF" />
-            <stop offset="100%" stopColor="#6DD405" />
-          </linearGradient>
-        </defs>
-      </svg>
-      
-      {/* 顶部标题栏 - 48px 高度 */}
-      <div className="sider-header h-12 flex items-center justify-between px-4 border-b border-[#1E2530]">
-        {!effectiveCollapsed && (
-          <span className="text-[14px] font-medium text-white">
-            SASE零信任体验规范
-          </span>
+      {/* 标题 */}
+      <div className="h-12 flex items-center px-4 border-b border-white/10 shrink-0">
+        {isExpanded && (
+          <span className="text-[13px] font-medium text-white/80 truncate">{title}</span>
         )}
+      </div>
+
+      {/* 菜单列表 */}
+      <nav className="flex-1 overflow-y-auto py-2">
+        {UI_COMPONENT_MENU_ITEMS.map((item) => {
+          const isActive = activeKey === item.key;
+
+          return (
+            <div
+              key={item.key}
+              onClick={() => !item.disabled && handleSelect(item.key)}
+              className={cn(
+                'relative flex items-center mx-2 my-0.5 px-3 py-2 rounded-[2px] cursor-pointer transition-all duration-150',
+                isActive
+                  ? 'bg-gradient-to-r from-[#4F46E5] to-[#6366F1] text-white'
+                  : item.disabled
+                    ? 'text-white/25 cursor-not-allowed'
+                    : 'text-white/65 hover:text-white hover:bg-white/8',
+                !isExpanded && 'justify-center px-0'
+              )}
+              title={!isExpanded ? item.label : undefined}
+            >
+              {/* 左侧激活条 */}
+              {isActive && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-white rounded-r-full" />
+              )}
+              {/* 图标占位 */}
+              <span
+                className={cn(
+                  'w-4 h-4 flex items-center justify-center shrink-0',
+                  isExpanded ? 'mr-2.5' : ''
+                )}
+              >
+                <span
+                  className={cn(
+                    'w-1.5 h-1.5 rounded-full',
+                    isActive ? 'bg-white' : 'bg-white/40'
+                  )}
+                />
+              </span>
+              {/* 文字 */}
+              {isExpanded && (
+                <span className="text-[13px] truncate">{item.label}</span>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* 折叠按钮 */}
+      <div className="h-10 flex items-center justify-center border-t border-white/10 shrink-0">
         <button
-          className={cn(
-            "p-1.5 hover:bg-[rgba(255,255,255,0.05)] rounded transition-colors",
-            effectiveCollapsed && "mx-auto"
-          )}
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={() => {
+            setCollapsed(!collapsed);
+            setHoverExpanded(false);
+          }}
+          className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 transition-colors"
         >
           {collapsed ? (
-            <ChevronRight className="w-4 h-4 text-[#A1A7B3]" />
+            <ChevronRight className="w-3.5 h-3.5 text-white/50" />
           ) : (
-            <ChevronLeft className="w-4 h-4 text-[#A1A7B3]" />
+            <ChevronLeft className="w-3.5 h-3.5 text-white/50" />
           )}
         </button>
       </div>
-      
-      {/* 菜单区域 */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar-thin scrollbar-thumb-[#3A424D] scrollbar-track-transparent">
-        {groupedMenuItems.map((group) => (
-          <div key={group.category || '__no_category__'}>
-            {/* 分类标题 - 灰色展示（无分类时不显示标题） */}
-            {!effectiveCollapsed && group.category && (
-              <div className="px-4 py-2 mt-2 first:mt-0">
-                <CategoryTitle label={group.category} />
-              </div>
-            )}
-            
-            {/* 该分类下的导航项 */}
-            {group.items.map((item) => (
-              <NavItem
-                key={item.key}
-                item={item}
-                selectedKey={selectedKey}
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
-        ))}
-      </nav>
     </aside>
   );
 }
