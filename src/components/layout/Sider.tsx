@@ -38,15 +38,15 @@ export default function Sider({ activeKey, onMenuSelect, title = 'UI组件 目�
 
   return (
     <aside
-      className="h-full bg-[#1E2433] flex flex-col shrink-0 transition-all duration-200 overflow-hidden relative"
+      className="h-full bg-white flex flex-col shrink-0 transition-all duration-200 overflow-hidden relative border-r border-[#E8ECF1]"
       style={{ width }}
       onMouseEnter={() => collapsed && setHoverExpanded(true)}
       onMouseLeave={() => collapsed && setHoverExpanded(false)}
     >
       {/* 标题 */}
-      <div className="h-12 flex items-center px-4 border-b border-white/10 shrink-0">
+      <div className="h-12 flex items-center px-4 border-b border-[#E8ECF1] shrink-0">
         {isExpanded && (
-          <span className="text-[13px] font-medium text-white/80 truncate">{title}</span>
+          <span className="text-[13px] font-medium text-[#2F3540] truncate">{title}</span>
         )}
       </div>
 
@@ -62,18 +62,14 @@ export default function Sider({ activeKey, onMenuSelect, title = 'UI组件 目�
               className={cn(
                 'relative flex items-center mx-2 my-0.5 px-3 py-2 rounded-[2px] cursor-pointer transition-all duration-150',
                 isActive
-                  ? 'bg-gradient-to-r from-[#4F46E5] to-[#6366F1] text-white'
+                  ? 'bg-[#F0EDFF] text-[#4F46E5]'
                   : item.disabled
-                    ? 'text-white/25 cursor-not-allowed'
-                    : 'text-white/65 hover:text-white hover:bg-white/8',
+                    ? 'text-[#C0C4CC] cursor-not-allowed'
+                    : 'text-[#6F7785] hover:text-[#2F3540] hover:bg-[#F7F9FC]',
                 !isExpanded && 'justify-center px-0'
               )}
               title={!isExpanded ? item.label : undefined}
             >
-              {/* 左侧激活条 */}
-              {isActive && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-white rounded-r-full" />
-              )}
               {/* 图标占位 */}
               <span
                 className={cn(
@@ -84,7 +80,7 @@ export default function Sider({ activeKey, onMenuSelect, title = 'UI组件 目�
                 <span
                   className={cn(
                     'w-1.5 h-1.5 rounded-full',
-                    isActive ? 'bg-white' : 'bg-white/40'
+                    isActive ? 'bg-[#4F46E5]' : 'bg-[#C0C4CC]'
                   )}
                 />
               </span>
@@ -98,18 +94,18 @@ export default function Sider({ activeKey, onMenuSelect, title = 'UI组件 目�
       </nav>
 
       {/* 折叠按钮 */}
-      <div className="h-10 flex items-center justify-center border-t border-white/10 shrink-0">
+      <div className="h-10 flex items-center justify-center border-t border-[#E8ECF1] shrink-0">
         <button
           onClick={() => {
             setCollapsed(!collapsed);
             setHoverExpanded(false);
           }}
-          className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 transition-colors"
+          className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F7F9FC] transition-colors"
         >
           {collapsed ? (
-            <ChevronRight className="w-3.5 h-3.5 text-white/50" />
+            <ChevronRight className="w-3.5 h-3.5 text-[#6F7785]" />
           ) : (
-            <ChevronLeft className="w-3.5 h-3.5 text-white/50" />
+            <ChevronLeft className="w-3.5 h-3.5 text-[#6F7785]" />
           )}
         </button>
       </div>
