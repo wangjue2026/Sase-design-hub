@@ -628,13 +628,16 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             <div className="relative w-[480px]" ref={fieldDropdownRef}>
               <div
                 ref={searchBoxRef}
-                onClick={() => {
+                onClick={(e) => {
                   const width = searchBoxRef.current?.offsetWidth || 960;
               setFilterPanelWidth(Math.max(960, width));
               setShowAdvancedFilter(true);
               setShowValueSelect(false);
               setShowKeywordDropdown(true);
-              setTimeout(() => keywordInputRef.current?.focus(), 0);
+              // 只在输入框未聚焦时才聚焦，避免点击输入框内部时光标跳到末尾
+              if (document.activeElement !== keywordInputRef.current) {
+                setTimeout(() => keywordInputRef.current?.focus(), 0);
+              }
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
