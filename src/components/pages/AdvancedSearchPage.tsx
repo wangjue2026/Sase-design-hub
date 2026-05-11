@@ -378,6 +378,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [isFilterExpanded, setIsFilterExpanded] = useState(false);
   const [filterPanelWidth, setFilterPanelWidth] = useState(960);
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
+  const prevActiveConditionIdRef = useRef<string | null>(null);
+  const conditionInputRef = useRef<HTMLInputElement>(null);
   const [keywordInput, setKeywordInput] = useState('');
   const [showKeywordDropdown, setShowKeywordDropdown] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -426,6 +428,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [activeConditionId]);
+
+  // Track previous activeConditionId for focus management
+  useEffect(() => {
+    prevActiveConditionIdRef.current = activeConditionId;
+  });
 
   const handleOperatorSelect = useCallback((conditionId: string, operator: typeof OPERATORS[0]) => {
     setFilterConditions(prev =>
@@ -698,8 +705,12 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                             }
                           }}
                           placeholder="请输入"
+                          ref={(el) => {
+                            if (el && activeConditionId === condition.id && prevActiveConditionIdRef.current !== condition.id) {
+                              el.focus();
+                            }
+                          }}
                           className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
-                          autoFocus
                         />
                       )
                     )}
