@@ -897,10 +897,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                               const newId = generateId();
                               setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
                               setShowAdvancedFilter(false);
+                              // 自动激活条件，使输入框获得焦点
+                              setActiveConditionId(newId);
                               // 如果是选择类筛选项，自动弹出选择下拉框
                               if (field.type === 'select' && field.options && field.options.length > 0) {
                                 setTimeout(() => {
-                                  setActiveConditionId(newId);
                                   setSelectedValue('');
                                   setShowValueSelect(true);
                                 }, 0);
@@ -973,10 +974,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                                   const newId = generateId();
                                   setFilterConditions(prev => [...prev, { ...newCondition, id: newId }]);
                                   setShowAdvancedFilter(false);
+                                  // 自动激活条件，使输入框获得焦点
+                                  setActiveConditionId(newId);
                                   // 如果是选择类筛选项，自动弹出选择下拉框
                                   if (field.type === 'select' && field.options && field.options.length > 0) {
                                     setTimeout(() => {
-                                      setActiveConditionId(newId);
                                       setSelectedValue('');
                                       setShowValueSelect(true);
                                     }, 0);
