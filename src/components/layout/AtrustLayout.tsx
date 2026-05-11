@@ -102,18 +102,8 @@ export default function AtrustLayout() {
         )}
 
         {/* 内容区域 */}
-        <main className="flex-1 overflow-auto">
-          {/* 面包屑 - 仅UI组件下显示 */}
-          {showSider && (
-            <div className="px-6 py-3 flex items-center gap-2 text-[12px] text-[#9CA3AF]">
-              <span>UI组件</span>
-              <span>/</span>
-              <span className="text-[#374151]">
-                {UI_COMPONENT_TITLE_MAP[activeComponentKey] || ''}
-              </span>
-            </div>
-          )}
-          <div className={showSider ? 'px-6 pb-6' : ''}>
+        <main className="flex-1 overflow-hidden">
+          <div className={showSider ? 'h-full p-4' : 'h-full'}>
             {mainContent}
           </div>
         </main>

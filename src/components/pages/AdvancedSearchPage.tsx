@@ -1389,24 +1389,22 @@ export function AdvancedSearchPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* PageHeader 贴住顶部，与左侧导航栏和右侧无间距 */}
-      <PageHeader
-        title="高级搜索"
-        tabs={pageTabs}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
-      
-      {/* 内容区 - 与页头分开，有灰色间距 */}
-      <div className="flex-1 overflow-auto p-4">
-        <div className="bg-white rounded-[2px] p-4">
+      {/* 整个页面为一个大白色卡片 */}
+      <div className="bg-white rounded-[2px] flex flex-col h-full">
+        <PageHeader
+          title="高级搜索"
+          tabs={pageTabs}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
+        {/* 内容区 */}
+        <div className="flex-1 overflow-auto p-4">
           {isLoading ? (
             <ContentLoading />
           ) : (
             <>
               {activeTab === 'design-guide' && <DesignGuideContent />}
               {activeTab === 'demo' && <DemoContent />}
-
             </>
           )}
         </div>
