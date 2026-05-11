@@ -435,12 +435,13 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               ...c,
               operator: operator.value,
               step: 'value' as const,
-              value: operator.value === 'is null' || operator.value === 'is not null' ? '' : '',
+              value: '',
             }
           : c
       )
     );
-    setActiveConditionId(null);
+    // Keep the condition active so user can continue typing in the input
+    setShowAdvancedFilter(false);
   }, []);
 
   const handleValueChange = useCallback((conditionId: string, value: string) => {
