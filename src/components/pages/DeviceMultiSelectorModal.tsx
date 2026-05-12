@@ -1080,33 +1080,31 @@ export function DeviceMultiSelectorModal({
 
             {/* 已选列表 - 表格结构 */}
             <div className="flex-1 min-h-0 flex flex-col">
-              {effectiveSelectedDeviceIds.size === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12">
-                  {/* 空状态插图 - 灰色文件夹+勾选框 */}
-                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
-                    <rect x="12" y="16" width="40" height="36" rx="2" fill="#EDF1F7" />
-                    <path d="M12 22V18C12 16.8954 12.8954 16 14 16H26L30 22H12Z" fill="#D3D7DE" />
-                    <rect x="22" y="28" width="20" height="20" rx="2" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
-                    <path d="M28 38L31 41L37 35" stroke="#B0B5BD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无已选设备</div>
-                  <div className="text-[12px] leading-[20px] text-[#B0B5BD] mt-1">请在左侧勾选设备或分组</div>
-                </div>
-              ) : (
-                <>
-                  {/* 表头 */}
-                  <div className="shrink-0 flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] px-3">
-                    <span className="flex-1 min-w-0 text-[12px] leading-[20px] text-[#454C59] font-medium">设备名称</span>
-                    <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
-                      所属分组
-                      <span className="absolute right-full top-1/2 -translate-y-1/2 h-[16px] w-px bg-[#E1E5EB]" style={{ marginRight: '12px' }} />
-                    </span>
-                    <span className="w-[32px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
-                      操作
-                      <span className="absolute right-full top-1/2 -translate-y-1/2 h-[16px] w-px bg-[#E1E5EB]" style={{ marginRight: '12px' }} />
-                    </span>
+              {/* 表头 - 始终显示 */}
+              <div className="shrink-0 flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] px-3">
+                <span className="flex-1 min-w-0 text-[12px] leading-[20px] text-[#454C59] font-medium">设备名称</span>
+                <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
+                  所属分组
+                  <span className="absolute right-full top-1/2 -translate-y-1/2 h-[16px] w-px bg-[#E1E5EB]" style={{ marginRight: '12px' }} />
+                </span>
+                <span className="w-[32px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
+                  操作
+                  <span className="absolute right-full top-1/2 -translate-y-1/2 h-[16px] w-px bg-[#E1E5EB]" style={{ marginRight: '12px' }} />
+                </span>
+              </div>
+              {/* 内容区 */}
+                {filteredSelectedItems.groups.length === 0 && filteredSelectedItems.devices.length === 0 ? (
+                  <div className="flex-1 flex flex-col items-center justify-center py-12">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
+                      <rect x="12" y="16" width="40" height="36" rx="2" fill="#EDF1F7" />
+                      <path d="M12 22V18C12 16.8954 12.8954 16 14 16H26L30 22H12Z" fill="#D3D7DE" />
+                      <rect x="22" y="28" width="20" height="20" rx="2" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
+                      <path d="M28 38L31 41L37 35" stroke="#B0B5BD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无已选设备</div>
+                    <div className="text-[12px] leading-[20px] text-[#B0B5BD] mt-1">请在左侧勾选设备或分组</div>
                   </div>
-                  {/* 表格内容 */}
+                ) : (
                   <ScrollArea className="flex-1 min-h-0 overflow-hidden">
                     {/* 已选分组条目 */}
                     {filteredSelectedItems.groups.map(group => (
@@ -1164,8 +1162,7 @@ export function DeviceMultiSelectorModal({
                       );
                     })}
                   </ScrollArea>
-                </>
-              )}
+                )}
             </div>
           </div>
         </div>
