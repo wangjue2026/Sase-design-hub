@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Component, Wrench, Compass } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 interface HomePageProps {
@@ -8,121 +8,187 @@ interface HomePageProps {
 }
 
 export default function HomePage({ onNavigate }: HomePageProps) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
   const features = [
     {
-      icon: Component,
       title: 'UI组件',
       description: '高级搜索、选择器、表格等通用组件的设计与使用指南',
       navKey: 'ui-component',
       enabled: true,
+      color: '#1C6EFF',
+      gradient: 'from-[#1C6EFF]/10 to-[#4F46E5]/10',
+      illustration: 'ui-component',
     },
     {
-      icon: Compass,
       title: '体验指南',
       description: '统一的设计原则与体验标准，确保产品一致性',
       navKey: 'experience-guide',
       enabled: false,
+      color: '#7C3AED',
+      gradient: 'from-[#7C3AED]/10 to-[#EC4899]/10',
+      illustration: 'experience-guide',
     },
     {
-      icon: BookOpen,
       title: '业务规范',
       description: '覆盖授权、告警等核心业务场景的交互规范',
       navKey: 'business-rule',
       enabled: false,
+      color: '#059669',
+      gradient: 'from-[#059669]/10 to-[#0EA5E9]/10',
+      illustration: 'business-rule',
     },
     {
-      icon: Wrench,
       title: '工具与资源',
       description: '设计工具、模板与资源下载，提升交付效率',
       navKey: 'tools-resource',
       enabled: false,
+      color: '#D97706',
+      gradient: 'from-[#D97706]/10 to-[#EF4444]/10',
+      illustration: 'tools-resource',
     },
   ];
 
   return (
     <div className="min-h-full relative overflow-hidden">
-      {/* Gradient Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#EEF2FF] via-[#F0F4FF] to-[#F8FAFF]" />
+      {/* Rich Gradient Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#E0E7FF] via-[#EEF2FF] via-40% to-[#F0FDFA]" />
+      <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/40 via-transparent to-[#DBEAFE]/30" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(124,58,237,0.05)_0%,transparent_50%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,rgba(5,150,105,0.04)_0%,transparent_50%)]" />
 
-      {/* Decorative Blobs */}
-      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/5 blur-[100px]" />
-      <div className="absolute top-[10%] right-[-8%] w-[400px] h-[400px] rounded-full bg-[#7C3AED]/5 blur-[80px]" />
-      <div className="absolute bottom-[5%] left-[20%] w-[350px] h-[350px] rounded-full bg-[#1C6EFF]/4 blur-[90px]" />
+      {/* Large Decorative Blobs */}
+      <div className="absolute top-[-15%] left-[-10%] w-[600px] h-[600px] rounded-full bg-[#1C6EFF]/[0.07] blur-[120px]" />
+      <div className="absolute top-[5%] right-[-12%] w-[500px] h-[500px] rounded-full bg-[#7C3AED]/[0.06] blur-[100px]" />
+      <div className="absolute bottom-[-5%] left-[25%] w-[450px] h-[450px] rounded-full bg-[#059669]/[0.05] blur-[110px]" />
+      <div className="absolute top-[40%] right-[10%] w-[300px] h-[300px] rounded-full bg-[#F59E0B]/[0.04] blur-[90px]" />
 
       {/* Subtle Dot Grid */}
       <div
-        className="absolute inset-0 opacity-[0.08]"
+        className="absolute inset-0 opacity-[0.06]"
         style={{
-          backgroundImage: 'radial-gradient(circle, #1C6EFF 0.8px, transparent 0.8px)',
-          backgroundSize: '32px 32px',
+          backgroundImage: 'radial-gradient(circle, #1C6EFF 0.6px, transparent 0.6px)',
+          backgroundSize: '28px 28px',
         }}
       />
 
       {/* Decorative Geometric Elements */}
-      {/* Top-left: concentric circles */}
-      <svg className="absolute top-[8%] left-[4%] w-32 h-32 opacity-[0.06]" viewBox="0 0 120 120" fill="none">
-        <circle cx="60" cy="60" r="55" stroke="#1C6EFF" strokeWidth="1" />
-        <circle cx="60" cy="60" r="40" stroke="#1C6EFF" strokeWidth="1" />
-        <circle cx="60" cy="60" r="25" stroke="#1C6EFF" strokeWidth="1" />
-        <circle cx="60" cy="60" r="10" stroke="#1C6EFF" strokeWidth="1" />
+      {/* Top-left: large concentric circles with crosshairs */}
+      <svg className="absolute top-[5%] left-[2%] w-48 h-48 opacity-[0.07]" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="95" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="72" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="49" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="26" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="8" fill="#1C6EFF" fillOpacity="0.3" />
+        <line x1="100" y1="0" x2="100" y2="200" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="0" y1="100" x2="200" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="20" y1="20" x2="180" y2="180" stroke="#1C6EFF" strokeWidth="0.3" />
+        <line x1="180" y1="20" x2="20" y2="180" stroke="#1C6EFF" strokeWidth="0.3" />
       </svg>
 
-      {/* Top-right: hexagon cluster */}
-      <svg className="absolute top-[5%] right-[6%] w-28 h-28 opacity-[0.07]" viewBox="0 0 100 100" fill="none">
-        <polygon points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5" stroke="#1C6EFF" strokeWidth="1" />
-        <polygon points="50,20 75,33 75,62 50,75 25,62 25,33" stroke="#1C6EFF" strokeWidth="1" />
-        <polygon points="50,35 60,40 60,55 50,60 40,55 40,40" stroke="#1C6EFF" strokeWidth="1" />
+      {/* Top-right: hexagonal cluster with connections */}
+      <svg className="absolute top-[3%] right-[3%] w-44 h-44 opacity-[0.06]" viewBox="0 0 180 180" fill="none">
+        <polygon points="90,10 155,47 155,122 90,160 25,122 25,47" stroke="#7C3AED" strokeWidth="0.8" />
+        <polygon points="90,35 130,55 130,105 90,125 50,105 50,55" stroke="#7C3AED" strokeWidth="0.8" />
+        <polygon points="90,55 110,66 110,94 90,105 70,94 70,66" stroke="#7C3AED" strokeWidth="0.8" />
+        <circle cx="90" cy="10" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="155" cy="47" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="155" cy="122" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="90" cy="160" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="25" cy="122" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="25" cy="47" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <line x1="90" y1="10" x2="155" y2="47" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+        <line x1="155" y1="47" x2="155" y2="122" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+        <line x1="155" y1="122" x2="90" y2="160" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+        <line x1="90" y1="160" x2="25" y2="122" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+        <line x1="25" y1="122" x2="25" y2="47" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+        <line x1="25" y1="47" x2="90" y2="10" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
       </svg>
 
-      {/* Center-right: abstract wave lines */}
-      <svg className="absolute top-[40%] right-[2%] w-20 h-48 opacity-[0.06]" viewBox="0 0 60 160" fill="none">
-        <path d="M10,0 Q40,40 10,80 Q-20,120 10,160" stroke="#1C6EFF" strokeWidth="1" />
-        <path d="M25,0 Q55,40 25,80 Q-5,120 25,160" stroke="#1C6EFF" strokeWidth="1" />
-        <path d="M40,0 Q70,40 40,80 Q10,120 40,160" stroke="#1C6EFF" strokeWidth="1" />
+      {/* Center-right: flowing wave pattern */}
+      <svg className="absolute top-[35%] right-[1%] w-24 h-56 opacity-[0.06]" viewBox="0 0 80 200" fill="none">
+        <path d="M15,0 Q55,33 15,67 Q-25,100 15,133 Q55,167 15,200" stroke="#1C6EFF" strokeWidth="1" />
+        <path d="M30,0 Q70,33 30,67 Q-10,100 30,133 Q70,167 30,200" stroke="#1C6EFF" strokeWidth="0.8" />
+        <path d="M45,0 Q85,33 45,67 Q5,100 45,133 Q85,167 45,200" stroke="#1C6EFF" strokeWidth="0.6" />
+        <path d="M60,0 Q100,33 60,67 Q20,100 60,133 Q100,167 60,200" stroke="#1C6EFF" strokeWidth="0.4" />
       </svg>
 
-      {/* Bottom-left: triangular mesh */}
-      <svg className="absolute bottom-[12%] left-[3%] w-36 h-28 opacity-[0.05]" viewBox="0 0 140 100" fill="none">
-        <polygon points="0,100 50,20 100,100" stroke="#1C6EFF" strokeWidth="1" />
-        <polygon points="40,100 90,20 140,100" stroke="#1C6EFF" strokeWidth="1" />
-        <line x1="50" y1="20" x2="90" y2="20" stroke="#1C6EFF" strokeWidth="1" />
-        <line x1="50" y1="20" x2="70" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
-        <line x1="90" y1="20" x2="70" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
+      {/* Bottom-left: triangular mesh with data nodes */}
+      <svg className="absolute bottom-[10%] left-[2%] w-44 h-36 opacity-[0.05]" viewBox="0 0 180 140" fill="none">
+        <polygon points="10,130 60,20 110,130" stroke="#059669" strokeWidth="0.8" />
+        <polygon points="50,130 100,20 150,130" stroke="#059669" strokeWidth="0.8" />
+        <line x1="60" y1="20" x2="100" y2="20" stroke="#059669" strokeWidth="0.6" />
+        <line x1="60" y1="20" x2="80" y2="130" stroke="#059669" strokeWidth="0.4" strokeDasharray="3 3" />
+        <line x1="100" y1="20" x2="80" y2="130" stroke="#059669" strokeWidth="0.4" strokeDasharray="3 3" />
+        <circle cx="60" cy="20" r="3" fill="#059669" fillOpacity="0.3" />
+        <circle cx="100" cy="20" r="3" fill="#059669" fillOpacity="0.3" />
+        <circle cx="80" cy="130" r="3" fill="#059669" fillOpacity="0.3" />
+        <circle cx="10" cy="130" r="2" fill="#059669" fillOpacity="0.2" />
+        <circle cx="150" cy="130" r="2" fill="#059669" fillOpacity="0.2" />
       </svg>
 
-      {/* Bottom-right: cross pattern */}
-      <svg className="absolute bottom-[15%] right-[5%] w-24 h-24 opacity-[0.06]" viewBox="0 0 80 80" fill="none">
-        <line x1="0" y1="40" x2="80" y2="40" stroke="#1C6EFF" strokeWidth="1" />
-        <line x1="40" y1="0" x2="40" y2="80" stroke="#1C6EFF" strokeWidth="1" />
-        <rect x="15" y="15" width="50" height="50" stroke="#1C6EFF" strokeWidth="1" rx="2" />
-        <rect x="25" y="25" width="30" height="30" stroke="#1C6EFF" strokeWidth="1" rx="2" />
+      {/* Bottom-right: circuit-board pattern */}
+      <svg className="absolute bottom-[8%] right-[3%] w-40 h-32 opacity-[0.05]" viewBox="0 0 160 120" fill="none">
+        <line x1="0" y1="60" x2="160" y2="60" stroke="#D97706" strokeWidth="0.8" />
+        <line x1="80" y1="0" x2="80" y2="120" stroke="#D97706" strokeWidth="0.8" />
+        <rect x="20" y="20" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+        <rect x="100" y="20" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+        <rect x="20" y="70" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+        <rect x="100" y="70" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+        <circle cx="80" cy="60" r="5" fill="#D97706" fillOpacity="0.2" />
+        <circle cx="80" cy="60" r="2" fill="#D97706" fillOpacity="0.4" />
       </svg>
 
-      {/* Mid-left: dashed arc */}
-      <svg className="absolute top-[55%] left-[1%] w-16 h-40 opacity-[0.06]" viewBox="0 0 50 120" fill="none">
-        <path d="M45,0 Q-5,60 45,120" stroke="#1C6EFF" strokeWidth="1.5" strokeDasharray="6 4" />
+      {/* Mid-left: vertical dashed arcs */}
+      <svg className="absolute top-[50%] left-[0%] w-20 h-48 opacity-[0.06]" viewBox="0 0 60 160" fill="none">
+        <path d="M50,0 Q-5,40 50,80 Q105,120 50,160" stroke="#1C6EFF" strokeWidth="1.2" strokeDasharray="6 4" />
+        <path d="M35,10 Q-15,50 35,90 Q85,130 35,160" stroke="#1C6EFF" strokeWidth="0.8" strokeDasharray="4 4" />
+      </svg>
+
+      {/* Top-center: scattered particles / constellation */}
+      <svg className="absolute top-[12%] left-[30%] w-60 h-40 opacity-[0.05]" viewBox="0 0 240 160" fill="none">
+        <circle cx="30" cy="30" r="2" fill="#1C6EFF" />
+        <circle cx="90" cy="50" r="2.5" fill="#1C6EFF" />
+        <circle cx="150" cy="20" r="1.5" fill="#1C6EFF" />
+        <circle cx="200" cy="60" r="2" fill="#1C6EFF" />
+        <circle cx="60" cy="100" r="2" fill="#1C6EFF" />
+        <circle cx="130" cy="110" r="1.5" fill="#1C6EFF" />
+        <circle cx="210" cy="120" r="2" fill="#1C6EFF" />
+        <line x1="30" y1="30" x2="90" y2="50" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="90" y1="50" x2="150" y2="20" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="150" y1="20" x2="200" y2="60" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="90" y1="50" x2="60" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="60" y1="100" x2="130" y2="110" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="130" y1="110" x2="210" y2="120" stroke="#1C6EFF" strokeWidth="0.5" />
       </svg>
 
       {/* Floating small circles */}
-      <div className="absolute top-[22%] left-[15%] w-3 h-3 rounded-full border border-[#1C6EFF]/10" />
-      <div className="absolute top-[18%] right-[20%] w-2 h-2 rounded-full bg-[#1C6EFF]/8" />
-      <div className="absolute top-[60%] left-[8%] w-2.5 h-2.5 rounded-full border border-[#1C6EFF]/8" />
-      <div className="absolute top-[75%] right-[15%] w-3 h-3 rounded-full border border-[#1C6EFF]/10" />
-      <div className="absolute top-[45%] left-[50%] w-2 h-2 rounded-full bg-[#1C6EFF]/6" />
-      <div className="absolute top-[85%] left-[40%] w-1.5 h-1.5 rounded-full bg-[#1C6EFF]/8" />
+      <div className="absolute top-[22%] left-[15%] w-3 h-3 rounded-full border border-[#1C6EFF]/12" />
+      <div className="absolute top-[18%] right-[20%] w-2 h-2 rounded-full bg-[#7C3AED]/10" />
+      <div className="absolute top-[60%] left-[8%] w-2.5 h-2.5 rounded-full border border-[#059669]/10" />
+      <div className="absolute top-[75%] right-[15%] w-3 h-3 rounded-full border border-[#D97706]/10" />
+      <div className="absolute top-[45%] left-[50%] w-2 h-2 rounded-full bg-[#1C6EFF]/8" />
+      <div className="absolute top-[85%] left-[40%] w-1.5 h-1.5 rounded-full bg-[#7C3AED]/8" />
+      <div className="absolute top-[30%] right-[8%] w-2 h-2 rounded-full border border-[#1C6EFF]/10" />
+      <div className="absolute top-[68%] right-[30%] w-1.5 h-1.5 rounded-full bg-[#059669]/8" />
 
       {/* Content */}
-      <div className="relative z-10">
+      <div className={cn(
+        'relative z-10 transition-all duration-700',
+        mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+      )}>
         {/* Hero Section */}
-        <div className="max-w-4xl mx-auto pt-20 pb-16 px-6 text-center">
+        <div className="max-w-4xl mx-auto pt-20 pb-14 px-6 text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 border border-[#1C6EFF]/15 backdrop-blur-sm mb-6">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/70 border border-[#1C6EFF]/15 backdrop-blur-sm mb-6 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF] animate-pulse" />
             <span className="text-[12px] text-[#1C6EFF] font-medium">全新设计规范 v2.0 已发布</span>
           </div>
 
           {/* Title */}
-          <h1 className="text-[36px] font-semibold text-[#1F2937] mb-4 leading-tight tracking-tight">
+          <h1 className="text-[40px] font-semibold text-[#1F2937] mb-5 leading-tight tracking-tight">
             SASE 设计与体验平台
           </h1>
 
@@ -137,69 +203,116 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* Feature Cards */}
         <div className="max-w-5xl mx-auto px-6 pb-16">
           <div className="grid grid-cols-2 gap-5">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
+            {features.map((feature, index) => (
+              <div
+                key={feature.navKey}
+                onClick={() => feature.enabled && onNavigate?.(feature.navKey)}
+                className={cn(
+                  'group bg-white/75 backdrop-blur-md rounded-xl p-6 border transition-all duration-300 relative overflow-hidden',
+                  feature.enabled
+                    ? 'border-white/60 hover:border-[#1C6EFF]/25 hover:shadow-[0_8px_30px_rgba(28,110,255,0.12)] hover:bg-white/85 cursor-pointer'
+                    : 'border-white/40 cursor-default'
+                )}
+                style={{
+                  transitionDelay: mounted ? `${index * 80}ms` : '0ms',
+                  opacity: mounted ? 1 : 0,
+                  transform: mounted ? 'translateY(0)' : 'translateY(16px)',
+                }}
+              >
+                {/* Card gradient accent top bar */}
                 <div
-                  key={feature.navKey}
-                  onClick={() => feature.enabled && onNavigate?.(feature.navKey)}
                   className={cn(
-                    'bg-white/80 backdrop-blur-sm rounded-lg p-6 border transition-all',
-                    feature.enabled
-                      ? 'border-white/60 hover:border-[#1C6EFF]/30 hover:shadow-[0_4px_20px_rgba(28,110,255,0.1)] hover:bg-white/90 cursor-pointer'
-                      : 'border-white/40 cursor-default'
+                    'absolute top-0 left-0 right-0 h-[3px] rounded-t-xl',
+                    feature.enabled ? 'opacity-100' : 'opacity-30'
                   )}
-                >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={cn(
-                        'w-10 h-10 rounded-lg flex items-center justify-center shrink-0',
-                        feature.enabled
-                          ? 'bg-[#1C6EFF]/10'
-                          : 'bg-[#E5E7EB]/50'
-                      )}
-                    >
-                      <Icon
-                        className={cn(
-                          'w-5 h-5',
-                          feature.enabled ? 'text-[#1C6EFF]' : 'text-[#9CA3AF]'
-                        )}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3
-                        className={cn(
-                          'text-[15px] font-semibold mb-1',
-                          feature.enabled ? 'text-[#1F2937]' : 'text-[#6B7280]'
-                        )}
-                      >
-                        {feature.title}
-                      </h3>
-                      <p
-                        className={cn(
-                          'text-[13px] leading-relaxed',
-                          feature.enabled ? 'text-[#6B7280]' : 'text-[#9CA3AF]'
-                        )}
-                      >
-                        {feature.description}
-                      </p>
-                    </div>
-                    {feature.enabled ? (
-                      <svg
-                        className="w-4 h-4 text-[#B0B5BD] hover:text-[#1C6EFF] transition-colors mt-1 shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  style={{
+                    background: `linear-gradient(90deg, ${feature.color}, ${feature.color}66)`,
+                  }}
+                />
+
+                {/* Card illustration */}
+                <div className="flex items-start gap-5">
+                  <div
+                    className={cn(
+                      'w-14 h-14 rounded-xl flex items-center justify-center shrink-0 relative overflow-hidden',
+                      feature.enabled
+                        ? ''
+                        : 'bg-[#F3F4F6]'
+                    )}
+                    style={feature.enabled ? {
+                      background: `linear-gradient(135deg, ${feature.color}15, ${feature.color}08)`,
+                    } : undefined}
+                  >
+                    {feature.illustration === 'ui-component' && (
+                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect x="2" y="2" width="24" height="24" rx="4" stroke={feature.color} strokeWidth="1.5" />
+                        <rect x="6" y="6" width="7" height="7" rx="1.5" fill={feature.color} fillOpacity="0.25" stroke={feature.color} strokeWidth="0.8" />
+                        <rect x="15" y="6" width="7" height="3" rx="1" fill={feature.color} fillOpacity="0.2" />
+                        <rect x="15" y="11" width="7" height="2" rx="0.5" fill={feature.color} fillOpacity="0.12" />
+                        <rect x="6" y="16" width="16" height="2.5" rx="0.5" fill={feature.color} fillOpacity="0.12" />
+                        <rect x="6" y="20" width="10" height="2" rx="0.5" fill={feature.color} fillOpacity="0.08" />
                       </svg>
-                    ) : (
-                      <span className="text-[12px] text-[#B0B5BD] mt-1 shrink-0">敬请期待</span>
+                    )}
+                    {feature.illustration === 'experience-guide' && (
+                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <path d="M14 3L24 8V18L14 25L4 18V8L14 3Z" stroke="#9CA3AF" strokeWidth="1.5" fill="#9CA3AF" fillOpacity="0.08" />
+                        <path d="M14 3L24 8L14 13L4 8L14 3Z" fill="#9CA3AF" fillOpacity="0.15" />
+                        <line x1="14" y1="13" x2="14" y2="25" stroke="#9CA3AF" strokeWidth="0.8" />
+                        <circle cx="14" cy="8" r="2" fill="#9CA3AF" fillOpacity="0.3" />
+                      </svg>
+                    )}
+                    {feature.illustration === 'business-rule' && (
+                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <path d="M5 4H20L23 7V24H5V4Z" stroke="#9CA3AF" strokeWidth="1.5" fill="#9CA3AF" fillOpacity="0.06" />
+                        <path d="M20 4V7H23" stroke="#9CA3AF" strokeWidth="1.2" />
+                        <line x1="8" y1="11" x2="20" y2="11" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.4" />
+                        <line x1="8" y1="15" x2="17" y2="15" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.3" />
+                        <line x1="8" y1="19" x2="14" y2="19" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.2" />
+                        <circle cx="10" cy="11" r="1" fill="#9CA3AF" fillOpacity="0.3" />
+                      </svg>
+                    )}
+                    {feature.illustration === 'tools-resource' && (
+                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect x="3" y="8" width="22" height="14" rx="3" stroke="#9CA3AF" strokeWidth="1.5" fill="#9CA3AF" fillOpacity="0.06" />
+                        <path d="M3 12H25" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.4" />
+                        <circle cx="7" cy="10" r="1" fill="#9CA3AF" fillOpacity="0.4" />
+                        <circle cx="10" cy="10" r="1" fill="#9CA3AF" fillOpacity="0.3" />
+                        <rect x="6" y="15" width="6" height="4" rx="1" fill="#9CA3AF" fillOpacity="0.15" />
+                        <rect x="14" y="15" width="8" height="2" rx="0.5" fill="#9CA3AF" fillOpacity="0.1" />
+                      </svg>
                     )}
                   </div>
+                  <div className="flex-1 min-w-0">
+                    <h3
+                      className={cn(
+                        'text-[15px] font-semibold mb-1.5',
+                        feature.enabled ? 'text-[#1F2937]' : 'text-[#6B7280]'
+                      )}
+                    >
+                      {feature.title}
+                    </h3>
+                    <p
+                      className={cn(
+                        'text-[13px] leading-relaxed',
+                        feature.enabled ? 'text-[#6B7280]' : 'text-[#9CA3AF]'
+                      )}
+                    >
+                      {feature.description}
+                    </p>
+                  </div>
+                  {feature.enabled ? (
+                    <div className="flex items-center gap-1 text-[#1C6EFF] opacity-0 group-hover:opacity-100 transition-opacity mt-1 shrink-0">
+                      <span className="text-[12px] font-medium">进入</span>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  ) : (
+                    <span className="text-[12px] text-[#B0B5BD] mt-1 shrink-0">敬请期待</span>
+                  )}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
       </div>
