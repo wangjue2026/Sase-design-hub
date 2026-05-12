@@ -1250,7 +1250,7 @@ export function DeviceMultiSelectorDemo() {
       </div>
 
       {/* DEMO 外框 */}
-      <div className="border border-[#E1E5EB] rounded-[2px] p-4 bg-white">
+      <div className="border-2 border-[#D3D7DE] rounded-[4px] p-6 bg-[#F7F9FC]">
         {/* 选择器：标签 + 外框 水平排列 */}
         <div className="flex items-center gap-4 w-[400px]">
           <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
