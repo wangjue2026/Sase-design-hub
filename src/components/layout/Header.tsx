@@ -24,6 +24,7 @@ interface HeaderProps {
 
 export default function Header({ activeNav, onNavChange }: HeaderProps) {
   const [searchValue, setSearchValue] = useState('');
+  const isHome = activeNav === 'home';
 
   const handleNavClick = useCallback(
     (key: string) => {
@@ -40,13 +41,25 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
   );
 
   return (
-    <header className="h-14 bg-white border-b border-[#E1E5EB] flex items-center px-5 shrink-0 z-50">
+    <header
+      className={cn(
+        'h-14 flex items-center px-5 shrink-0 z-50 transition-all duration-300',
+        isHome
+          ? 'bg-gradient-to-br from-[#EEF2FF]/95 via-[#F0F4FF]/95 to-[#F8FAFF]/95 border-b border-[#1C6EFF]/8 backdrop-blur-sm'
+          : 'bg-white border-b border-[#E1E5EB]'
+      )}
+    >
       {/* Brand */}
       <div className="flex items-center gap-2.5 mr-10">
         <div className="w-8 h-8 bg-[#4F46E5] rounded-lg flex items-center justify-center">
           <Shield className="w-4.5 h-4.5 text-white" />
         </div>
-        <span className="text-[15px] font-semibold text-[#1F2937] whitespace-nowrap">
+        <span
+          className={cn(
+            'text-[15px] font-semibold whitespace-nowrap transition-colors duration-300',
+            isHome ? 'text-[#1C6EFF]' : 'text-[#1F2937]'
+          )}
+        >
           SASE Design Hub
         </span>
       </div>
@@ -67,10 +80,16 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
                 className={cn(
                   'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors',
                   isDisabled
-                    ? 'text-[#B0B5BD] cursor-not-allowed'
+                    ? isHome
+                      ? 'text-[#B0B5BD]/60 cursor-not-allowed'
+                      : 'text-[#B0B5BD] cursor-not-allowed'
                     : isActive
-                      ? 'text-[#4F46E5] bg-[#EEF2FF]'
-                      : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
+                      ? isHome
+                        ? 'text-[#1C6EFF] bg-white/60 shadow-sm'
+                        : 'text-[#4F46E5] bg-[#EEF2FF]'
+                      : isHome
+                        ? 'text-[#4B5563] hover:text-[#1F2937] hover:bg-white/40'
+                        : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
                 )}
               >
                 {Icon && <Icon className="w-4 h-4" />}
@@ -98,10 +117,18 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
           placeholder="搜索规范、组件或资源..."
-          className="w-64 h-8 pl-8 pr-3 bg-[#F3F4F6] rounded-lg text-[12px] text-[#374151] placeholder:text-[#9CA3AF] border border-transparent focus:border-[#4F46E5] focus:outline-none transition-colors"
+          className={cn(
+            'w-64 h-8 pl-8 pr-3 rounded-lg text-[12px] text-[#374151] placeholder:text-[#9CA3AF] border border-transparent focus:outline-none transition-colors',
+            isHome
+              ? 'bg-white/50 focus:bg-white/80 focus:border-[#1C6EFF]/30'
+              : 'bg-[#F3F4F6] focus:border-[#4F46E5]'
+          )}
         />
         <svg
-          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9CA3AF]"
+          className={cn(
+            'absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5',
+            isHome ? 'text-[#1C6EFF]/50' : 'text-[#9CA3AF]'
+          )}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -116,7 +143,10 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
       </div>
 
       {/* User Avatar */}
-      <div className="w-8 h-8 rounded-full bg-[#22C55E] flex items-center justify-center text-white text-[12px] font-semibold cursor-pointer">
+      <div className={cn(
+        'w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-semibold cursor-pointer transition-colors',
+        isHome ? 'bg-[#1C6EFF] text-white' : 'bg-[#22C55E] text-white'
+      )}>
         U
       </div>
     </header>
