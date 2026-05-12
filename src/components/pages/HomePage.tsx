@@ -67,7 +67,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
       {/* Subtle Dot Grid */}
       <div
-        className="absolute inset-0 opacity-[0.06]"
+        className="absolute inset-0 opacity-[0.18]"
         style={{
           backgroundImage: 'radial-gradient(circle, #1C6EFF 0.6px, transparent 0.6px)',
           backgroundSize: '28px 28px',
@@ -76,7 +76,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
       {/* Decorative Geometric Elements */}
       {/* Top-left: large concentric circles with crosshairs */}
-      <svg className="absolute top-[5%] left-[2%] w-48 h-48 opacity-[0.07]" viewBox="0 0 200 200" fill="none">
+      <svg className="absolute top-[5%] left-[2%] w-48 h-48 opacity-[0.18]" viewBox="0 0 200 200" fill="none">
         <circle cx="100" cy="100" r="95" stroke="#1C6EFF" strokeWidth="0.8" />
         <circle cx="100" cy="100" r="72" stroke="#1C6EFF" strokeWidth="0.8" />
         <circle cx="100" cy="100" r="49" stroke="#1C6EFF" strokeWidth="0.8" />
@@ -89,7 +89,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </svg>
 
       {/* Top-right: hexagonal cluster with connections */}
-      <svg className="absolute top-[3%] right-[3%] w-44 h-44 opacity-[0.06]" viewBox="0 0 180 180" fill="none">
+      <svg className="absolute top-[3%] right-[3%] w-44 h-44 opacity-[0.18]" viewBox="0 0 180 180" fill="none">
         <polygon points="90,10 155,47 155,122 90,160 25,122 25,47" stroke="#7C3AED" strokeWidth="0.8" />
         <polygon points="90,35 130,55 130,105 90,125 50,105 50,55" stroke="#7C3AED" strokeWidth="0.8" />
         <polygon points="90,55 110,66 110,94 90,105 70,94 70,66" stroke="#7C3AED" strokeWidth="0.8" />
@@ -108,7 +108,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </svg>
 
       {/* Center-right: flowing wave pattern */}
-      <svg className="absolute top-[35%] right-[1%] w-24 h-56 opacity-[0.06]" viewBox="0 0 80 200" fill="none">
+      <svg className="absolute top-[35%] right-[1%] w-24 h-56 opacity-[0.18]" viewBox="0 0 80 200" fill="none">
         <path d="M15,0 Q55,33 15,67 Q-25,100 15,133 Q55,167 15,200" stroke="#1C6EFF" strokeWidth="1" />
         <path d="M30,0 Q70,33 30,67 Q-10,100 30,133 Q70,167 30,200" stroke="#1C6EFF" strokeWidth="0.8" />
         <path d="M45,0 Q85,33 45,67 Q5,100 45,133 Q85,167 45,200" stroke="#1C6EFF" strokeWidth="0.6" />
@@ -116,7 +116,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </svg>
 
       {/* Bottom-left: triangular mesh with data nodes */}
-      <svg className="absolute bottom-[10%] left-[2%] w-44 h-36 opacity-[0.05]" viewBox="0 0 180 140" fill="none">
+      <svg className="absolute bottom-[10%] left-[2%] w-44 h-36 opacity-[0.16]" viewBox="0 0 180 140" fill="none">
         <polygon points="10,130 60,20 110,130" stroke="#059669" strokeWidth="0.8" />
         <polygon points="50,130 100,20 150,130" stroke="#059669" strokeWidth="0.8" />
         <line x1="60" y1="20" x2="100" y2="20" stroke="#059669" strokeWidth="0.6" />
@@ -130,7 +130,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </svg>
 
       {/* Bottom-right: circuit-board pattern */}
-      <svg className="absolute bottom-[8%] right-[3%] w-40 h-32 opacity-[0.05]" viewBox="0 0 160 120" fill="none">
+      <svg className="absolute bottom-[8%] right-[3%] w-40 h-32 opacity-[0.16]" viewBox="0 0 160 120" fill="none">
         <line x1="0" y1="60" x2="160" y2="60" stroke="#D97706" strokeWidth="0.8" />
         <line x1="80" y1="0" x2="80" y2="120" stroke="#D97706" strokeWidth="0.8" />
         <rect x="20" y="20" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
@@ -142,13 +142,13 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </svg>
 
       {/* Mid-left: vertical dashed arcs */}
-      <svg className="absolute top-[50%] left-[0%] w-20 h-48 opacity-[0.06]" viewBox="0 0 60 160" fill="none">
+      <svg className="absolute top-[50%] left-[0%] w-20 h-48 opacity-[0.18]" viewBox="0 0 60 160" fill="none">
         <path d="M50,0 Q-5,40 50,80 Q105,120 50,160" stroke="#1C6EFF" strokeWidth="1.2" strokeDasharray="6 4" />
         <path d="M35,10 Q-15,50 35,90 Q85,130 35,160" stroke="#1C6EFF" strokeWidth="0.8" strokeDasharray="4 4" />
       </svg>
 
       {/* Top-center: scattered particles / constellation */}
-      <svg className="absolute top-[12%] left-[30%] w-60 h-40 opacity-[0.05]" viewBox="0 0 240 160" fill="none">
+      <svg className="absolute top-[12%] left-[30%] w-60 h-40 opacity-[0.16]" viewBox="0 0 240 160" fill="none">
         <circle cx="30" cy="30" r="2" fill="#1C6EFF" />
         <circle cx="90" cy="50" r="2.5" fill="#1C6EFF" />
         <circle cx="150" cy="20" r="1.5" fill="#1C6EFF" />
