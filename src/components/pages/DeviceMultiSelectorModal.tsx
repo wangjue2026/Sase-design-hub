@@ -98,9 +98,6 @@ const GROUP_DEVICES: Record<string, string[]> = {
   guangdong: ['dev11'],
 };
 
-// 广东的子组
-const GUANGDONG_SUB_GROUPS = ['guangzhou', 'shenzhen', 'dongguan'];
-
 // 获取组下所有设备（包含子组）
 function getAllDevicesInGroup(groupId: string): string[] {
   const directDevices = GROUP_DEVICES[groupId] || [];
@@ -121,6 +118,32 @@ function findTreeNode(nodes: TreeNode[], id: string): TreeNode | null {
     }
   }
   return null;
+}
+
+// 获取组的所有后代分组ID（不含自身）
+function getDescendantGroupIds(groupId: string): string[] {
+  const node = findTreeNode(GROUP_TREE, groupId);
+  if (!node?.children) return [];
+  return node.children.flatMap(child => [child.id, ...getDescendantGroupIds(child.id)]);
+}
+
+// 获取组的所有祖先分组ID（不含root）
+function getAncestorGroupIds(groupId: string): string[] {
+  const ancestors: string[] = [];
+  function find(nodes: TreeNode[], target: string, path: string[]): boolean {
+    for (const node of nodes) {
+      if (node.id === target) {
+        ancestors.push(...path.filter(id => id !== 'root'));
+        return true;
+      }
+      if (node.children) {
+        if (find(node.children, target, [...path, node.id])) return true;
+      }
+    }
+    return false;
+  }
+  find(GROUP_TREE, groupId, []);
+  return ancestors;
 }
 
 // ========== 状态标签组件 ==========
@@ -159,7 +182,7 @@ function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
 function TreeNodeItem({
   node,
   depth,
-  selectedDevices,
+  effectiveSelectedDeviceIds,
   selectedGroups,
   disabledGroups,
   expandedNodes,
@@ -168,7 +191,7 @@ function TreeNodeItem({
 }: {
   node: TreeNode;
   depth: number;
-  selectedDevices: Set<string>;
+  effectiveSelectedDeviceIds: Set<string>;
   selectedGroups: Set<string>;
   disabledGroups: Set<string>;
   expandedNodes: Set<string>;
@@ -180,14 +203,12 @@ function TreeNodeItem({
   const isDisabled = disabledGroups.has(node.id);
   const isRoot = node.id === 'root';
 
-  // 计算分组选中状态
+  // 分组选中状态：直接通过selectedGroups判断
+  const isGroupChecked = isRoot ? false : selectedGroups.has(node.id);
+  // 半选：分组未被直接选中，但其下有部分设备被选中
   const groupDeviceIds = getAllDevicesInGroup(node.id);
-  const selectedInGroup = groupDeviceIds.filter(id => selectedDevices.has(id)).length;
-  const allSelected = groupDeviceIds.length > 0 && selectedInGroup === groupDeviceIds.length;
-  const someSelected = selectedInGroup > 0 && !allSelected;
-
-  const isGroupChecked = isRoot ? false : allSelected;
-  const isIndeterminate = isRoot ? false : someSelected;
+  const effectiveSelectedInGroup = groupDeviceIds.filter(id => effectiveSelectedDeviceIds.has(id)).length;
+  const isIndeterminate = isRoot ? false : !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length;
 
   // 判断当前分组是否被点击高亮（用于背景色）
   const isHighlighted = selectedGroups.has(node.id);
@@ -275,7 +296,7 @@ function TreeNodeItem({
               key={child.id}
               node={child}
               depth={depth + 1}
-              selectedDevices={selectedDevices}
+              effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
               selectedGroups={selectedGroups}
               disabledGroups={disabledGroups}
               expandedNodes={expandedNodes}
@@ -302,7 +323,7 @@ export function DeviceMultiSelectorModal({
   onOpenChange,
   onConfirm,
 }: DeviceMultiSelectorModalProps) {
-  // 已选设备
+  // 已选设备（仅个体选中的，不含通过分组选中的）
   const [selectedDevices, setSelectedDevices] = useState<Set<string>>(new Set());
   // 已选分组
   const [selectedGroups, setSelectedGroups] = useState<Set<string>>(new Set());
@@ -315,6 +336,31 @@ export function DeviceMultiSelectorModal({
   // 已选区搜索
   const [selectedSearchKeyword, setSelectedSearchKeyword] = useState('');
 
+  // 有效已选设备ID（个体选中 + 分组选中，含主备联动）
+  const effectiveSelectedDeviceIds = useMemo(() => {
+    const result = new Set<string>();
+    selectedDevices.forEach(id => {
+      result.add(id);
+      const linked = MASTER_BACKUP_MAP[id];
+      if (linked) result.add(linked);
+    });
+    selectedGroups.forEach(gid => {
+      getAllDevicesInGroup(gid).forEach(id => {
+        result.add(id);
+        const linked = MASTER_BACKUP_MAP[id];
+        if (linked) result.add(linked);
+      });
+    });
+    return result;
+  }, [selectedDevices, selectedGroups]);
+
+  // 检查设备是否因分组选中而禁用
+  const isDeviceDisabledByGroup = useCallback((device: DeviceItem) => {
+    if (selectedGroups.has(device.group)) return true;
+    const ancestors = getAncestorGroupIds(device.group);
+    return ancestors.some(a => selectedGroups.has(a));
+  }, [selectedGroups]);
+
   // 过滤设备
   const filteredDevices = useMemo(() => {
     if (!searchKeyword.trim()) return DEVICES;
@@ -324,18 +370,44 @@ export function DeviceMultiSelectorModal({
     );
   }, [searchKeyword]);
 
-  // 过滤已选设备
-  const filteredSelectedDevices = useMemo(() => {
-    const selected = DEVICES.filter(d => selectedDevices.has(d.id));
-    if (!selectedSearchKeyword.trim()) return selected;
-    const kw = selectedSearchKeyword.toLowerCase();
-    return selected.filter(
-      d => d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)
-    );
-  }, [selectedDevices, selectedSearchKeyword]);
+  // 过滤已选设备（个体选中且不在已选分组下的设备）
+  const selectedIndividualDevices = useMemo(() => {
+    return DEVICES.filter(d => selectedDevices.has(d.id) && !isDeviceDisabledByGroup(d));
+  }, [selectedDevices, isDeviceDisabledByGroup]);
 
-  // 切换设备选中
+  // 已选分组条目
+  const selectedGroupEntries = useMemo(() => {
+    return Array.from(selectedGroups)
+      .map(gid => {
+        const node = findTreeNode(GROUP_TREE, gid);
+        return { id: gid, name: node?.name || gid };
+      })
+      .filter(g => g.name !== '/');
+  }, [selectedGroups]);
+
+  // 已选区过滤（搜索）
+  const filteredSelectedItems = useMemo(() => {
+    const groups = selectedGroupEntries;
+    const devices = selectedIndividualDevices;
+    if (!selectedSearchKeyword.trim()) return { groups, devices };
+    const kw = selectedSearchKeyword.toLowerCase();
+    return {
+      groups: groups.filter(g => g.name.toLowerCase().includes(kw)),
+      devices: devices.filter(
+        d => d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)
+      ),
+    };
+  }, [selectedGroupEntries, selectedIndividualDevices, selectedSearchKeyword]);
+
+  // 切换设备选中（如果设备被分组选中覆盖则忽略）
   const toggleDevice = useCallback((deviceId: string) => {
+    const device = DEVICES.find(d => d.id === deviceId);
+    if (!device) return;
+    // 如果设备所属分组或其祖先分组已被选中，不允许个体操作
+    if (selectedGroups.has(device.group)) return;
+    const ancestors = getAncestorGroupIds(device.group);
+    if (ancestors.some(a => selectedGroups.has(a))) return;
+
     setSelectedDevices(prev => {
       const next = new Set(prev);
       if (next.has(deviceId)) {
@@ -349,48 +421,52 @@ export function DeviceMultiSelectorModal({
       }
       return next;
     });
-  }, []);
+  }, [selectedGroups]);
 
-  // 切换分组选中
+  // 切换分组选中（通用，支持任意层级）
   const toggleGroup = useCallback((groupId: string) => {
     setSelectedGroups(prevGroups => {
       const nextGroups = new Set(prevGroups);
       const isCurrentlySelected = nextGroups.has(groupId);
 
       if (isCurrentlySelected) {
+        // 取消选中分组
         nextGroups.delete(groupId);
+        // 移除该分组下所有设备（从selectedDevices中清除被分组覆盖的设备）
+        const deviceIds = getAllDevicesInGroup(groupId);
         setSelectedDevices(prevDevices => {
           const next = new Set(prevDevices);
-          const deviceIds = getAllDevicesInGroup(groupId);
           deviceIds.forEach(id => next.delete(id));
           return next;
         });
-        if (groupId === 'guangdong') {
-          setDisabledGroups(prev => {
-            const next = new Set(prev);
-            GUANGDONG_SUB_GROUPS.forEach(sg => next.delete(sg));
-            return next;
-          });
-        }
-      } else {
-        nextGroups.add(groupId);
-        setSelectedDevices(prevDevices => {
-          const next = new Set(prevDevices);
-          const deviceIds = getAllDevicesInGroup(groupId);
-          deviceIds.forEach(id => {
-            next.add(id);
-            const linked = MASTER_BACKUP_MAP[id];
-            if (linked) next.add(linked);
-          });
+        // 恢复子分组的可用状态
+        const descendantIds = getDescendantGroupIds(groupId);
+        setDisabledGroups(prev => {
+          const next = new Set(prev);
+          descendantIds.forEach(id => next.delete(id));
           return next;
         });
-        if (groupId === 'guangdong') {
-          setDisabledGroups(prev => {
-            const next = new Set(prev);
-            GUANGDONG_SUB_GROUPS.forEach(sg => next.add(sg));
-            return next;
-          });
-        }
+      } else {
+        // 选中分组
+        nextGroups.add(groupId);
+        // 从selectedDevices中移除该分组下的设备（避免重复，统一由分组管理）
+        const deviceIds = getAllDevicesInGroup(groupId);
+        setSelectedDevices(prevDevices => {
+          const next = new Set(prevDevices);
+          deviceIds.forEach(id => next.delete(id));
+          return next;
+        });
+        // 禁用子分组
+        const descendantIds = getDescendantGroupIds(groupId);
+        setDisabledGroups(prev => {
+          const next = new Set(prev);
+          descendantIds.forEach(id => next.add(id));
+          return next;
+        });
+        // 如果子分组之前也被选中，取消子分组的选中（被父分组吸收）
+        descendantIds.forEach(did => {
+          nextGroups.delete(did);
+        });
       }
 
       return nextGroups;
@@ -413,25 +489,51 @@ export function DeviceMultiSelectorModal({
   // 全选/取消全选
   const toggleSelectAll = useCallback(() => {
     const allDevIds = DEVICES.map(d => d.id);
-    const allSelected = allDevIds.every(id => selectedDevices.has(id));
+    const allSelected = allDevIds.every(id => effectiveSelectedDeviceIds.has(id));
     if (allSelected) {
       setSelectedDevices(new Set());
       setSelectedGroups(new Set());
       setDisabledGroups(new Set());
     } else {
+      // 全选：清除分组选择，改为全量个体选择
       setSelectedDevices(new Set(allDevIds));
+      setSelectedGroups(new Set());
+      setDisabledGroups(new Set());
     }
-  }, [selectedDevices]);
+  }, [effectiveSelectedDeviceIds]);
 
-  // 移除已选
-  const removeSelected = useCallback((deviceId: string) => {
-    setSelectedDevices(prev => {
-      const next = new Set(prev);
-      next.delete(deviceId);
-      const linked = MASTER_BACKUP_MAP[deviceId];
-      if (linked) next.delete(linked);
-      return next;
-    });
+  // 移除已选（设备或分组）
+  const removeSelected = useCallback((id: string, type: 'device' | 'group') => {
+    if (type === 'group') {
+      // 取消分组选中
+      setSelectedGroups(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      // 移除该分组下的设备
+      const deviceIds = getAllDevicesInGroup(id);
+      setSelectedDevices(prev => {
+        const next = new Set(prev);
+        deviceIds.forEach(did => next.delete(did));
+        return next;
+      });
+      // 恢复子分组
+      const descendantIds = getDescendantGroupIds(id);
+      setDisabledGroups(prev => {
+        const next = new Set(prev);
+        descendantIds.forEach(did => next.delete(did));
+        return next;
+      });
+    } else {
+      setSelectedDevices(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        const linked = MASTER_BACKUP_MAP[id];
+        if (linked) next.delete(linked);
+        return next;
+      });
+    }
   }, []);
 
   // 清空
@@ -443,9 +545,9 @@ export function DeviceMultiSelectorModal({
 
   // 确认
   const handleConfirm = useCallback(() => {
-    onConfirm(Array.from(selectedDevices));
+    onConfirm(Array.from(effectiveSelectedDeviceIds));
     onOpenChange(false);
-  }, [selectedDevices, onConfirm, onOpenChange]);
+  }, [effectiveSelectedDeviceIds, onConfirm, onOpenChange]);
 
   // 取消
   const handleCancel = useCallback(() => {
@@ -454,31 +556,29 @@ export function DeviceMultiSelectorModal({
 
   // 计算全选状态
   const allDevIds = DEVICES.map(d => d.id);
-  const isAllSelected = allDevIds.length > 0 && allDevIds.every(id => selectedDevices.has(id));
-  const isSomeSelected = !isAllSelected && allDevIds.some(id => selectedDevices.has(id));
+  const isAllSelected = allDevIds.length > 0 && allDevIds.every(id => effectiveSelectedDeviceIds.has(id));
+  const isSomeSelected = !isAllSelected && allDevIds.some(id => effectiveSelectedDeviceIds.has(id));
 
   // 已选列表中：将备设备紧跟在主设备后面
   const orderedSelectedDevices = useMemo(() => {
     const result: DeviceItem[] = [];
     const processedIds = new Set<string>();
-    for (const device of filteredSelectedDevices) {
+    for (const device of filteredSelectedItems.devices) {
       if (processedIds.has(device.id)) continue;
       if (device.type === '主') {
         result.push(device);
         processedIds.add(device.id);
-        // 找到对应的备设备
         const backupId = MASTER_BACKUP_MAP[device.id];
         if (backupId) {
-          const backup = filteredSelectedDevices.find(d => d.id === backupId);
+          const backup = filteredSelectedItems.devices.find(d => d.id === backupId);
           if (backup) {
             result.push(backup);
             processedIds.add(backup.id);
           }
         }
       } else if (device.type === '备') {
-        // 如果备设备的主设备不在列表中，直接添加
         const masterId = device.masterId;
-        const master = masterId ? filteredSelectedDevices.find(d => d.id === masterId) : null;
+        const master = masterId ? filteredSelectedItems.devices.find(d => d.id === masterId) : null;
         if (!master) {
           result.push(device);
           processedIds.add(device.id);
@@ -489,7 +589,7 @@ export function DeviceMultiSelectorModal({
       }
     }
     return result;
-  }, [filteredSelectedDevices]);
+  }, [filteredSelectedItems.devices]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -539,7 +639,7 @@ export function DeviceMultiSelectorModal({
                       key={node.id}
                       node={node}
                       depth={0}
-                      selectedDevices={selectedDevices}
+                      effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
                       selectedGroups={selectedGroups}
                       disabledGroups={disabledGroups}
                       expandedNodes={expandedNodes}
@@ -570,20 +670,38 @@ export function DeviceMultiSelectorModal({
                 {/* 表格内容 */}
                 <ScrollArea className="flex-1">
                   {filteredDevices.map(device => {
-                    const isChecked = selectedDevices.has(device.id);
+                    const isChecked = effectiveSelectedDeviceIds.has(device.id);
+                    const isDisabledByGroup = isDeviceDisabledByGroup(device);
                     return (
                       <div
                         key={device.id}
                         className={`flex items-center h-10 px-3 border-b border-[#E1E5EB]/30 hover:bg-[#F7F9FC] transition-colors ${
-                          isChecked ? 'bg-[#E8F4FF]/40' : ''
-                        }`}
+                          isChecked && !isDisabledByGroup ? 'bg-[#E8F4FF]/40' : ''
+                        } ${isDisabledByGroup ? 'opacity-60' : ''}`}
                       >
                         <div className="w-8 shrink-0">
-                          <Checkbox
-                            checked={isChecked}
-                            onCheckedChange={() => toggleDevice(device.id)}
-                            className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
-                          />
+                          {isDisabledByGroup ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div>
+                                  <Checkbox
+                                    checked={isChecked}
+                                    disabled
+                                    className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                                  />
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className="bg-[#2F3540] text-white text-xs rounded-[2px] px-2 py-1">
+                                该对象所属的父级已被选中，无需单独选择
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <Checkbox
+                              checked={isChecked}
+                              onCheckedChange={() => toggleDevice(device.id)}
+                              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                            />
+                          )}
                         </div>
                         <div className="flex-1 min-w-0 flex items-center gap-2">
                           <Monitor className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
@@ -604,7 +722,7 @@ export function DeviceMultiSelectorModal({
                 {/* 表格底部分页 */}
                 <div className="flex items-center justify-between px-3 h-10 border-t border-[#E1E5EB] shrink-0 text-xs text-[#6F7785]">
                   <span>
-                    已选 <span className="text-[#1C6EFF] font-medium">{selectedDevices.size}</span> 项
+                    已选 <span className="text-[#1C6EFF] font-medium">{effectiveSelectedDeviceIds.size}</span> 项
                   </span>
                   <div className="flex items-center gap-3">
                     <span>共 {filteredDevices.length} 条</span>
@@ -635,12 +753,12 @@ export function DeviceMultiSelectorModal({
             {/* 已选标题 */}
             <div className="flex items-center justify-between px-4 h-12 border-b border-[#E1E5EB] shrink-0">
               <span className="text-sm font-semibold text-[#2F3540]">
-                已选(<span className="text-[#1C6EFF]">{selectedDevices.size}</span>)
+                已选(<span className="text-[#1C6EFF]">{selectedGroupEntries.length + selectedIndividualDevices.length}</span>)
               </span>
               <button
                 className="flex items-center gap-1 text-xs text-[#6F7785] hover:text-[#CF171D] transition-colors disabled:opacity-40"
                 onClick={clearAll}
-                disabled={selectedDevices.size === 0}
+                disabled={effectiveSelectedDeviceIds.size === 0}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 清空
@@ -662,7 +780,7 @@ export function DeviceMultiSelectorModal({
             </div>
 
             {/* 已选列表表头 */}
-            {selectedDevices.size > 0 && (
+            {effectiveSelectedDeviceIds.size > 0 && (
               <div className="flex items-center px-4 h-8 bg-[#EDF1F7] text-xs text-[#6F7785] font-medium border-b border-[#E1E5EB]/50 shrink-0">
                 <div className="flex-1 min-w-0">名称</div>
                 <div className="w-[80px] shrink-0">所属分组</div>
@@ -673,11 +791,30 @@ export function DeviceMultiSelectorModal({
             {/* 已选列表 */}
             <ScrollArea className="flex-1">
               <div className="py-1">
-                {filteredSelectedDevices.length === 0 && selectedDevices.size === 0 && (
+                {effectiveSelectedDeviceIds.size === 0 && (
                   <div className="py-12 text-center text-sm text-[#B0B5BF]">
                     暂无已选设备
                   </div>
                 )}
+                {/* 已选分组条目 */}
+                {filteredSelectedItems.groups.map(group => (
+                  <div
+                    key={group.id}
+                    className="flex items-center gap-2 px-3 py-2 hover:bg-[#F7F9FC] group transition-colors"
+                  >
+                    <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                      <Folder className="w-3.5 h-3.5 text-[#FDAA1D] shrink-0" />
+                      <span className="text-sm text-[#1C6EFF] font-medium truncate">{group.name}</span>
+                    </div>
+                    <button
+                      className="w-5 h-5 flex items-center justify-center text-[#B0B5BF] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                      onClick={() => removeSelected(group.id, 'group')}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {/* 已选个体设备条目 */}
                 {orderedSelectedDevices.map(device => {
                   const isBackup = device.type === '备';
                   return (
@@ -696,7 +833,7 @@ export function DeviceMultiSelectorModal({
                       </div>
                       <button
                         className="w-5 h-5 flex items-center justify-center text-[#B0B5BF] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
-                        onClick={() => removeSelected(device.id)}
+                        onClick={() => removeSelected(device.id, 'device')}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
