@@ -621,7 +621,12 @@ export function DeviceMultiSelectorModal({
       .map(gid => {
         const node = findTreeNode(GROUP_TREE, gid);
         const name = gid === 'root' ? '全部设备' : (node?.name || gid);
-        return { id: gid, name };
+        // 获取所属分组路径（父级名称）
+        const ancestorIds = getAncestorGroupIds(gid);
+        const parentPath = ancestorIds.length > 0
+          ? '/' + ancestorIds.map(aid => aid === 'root' ? '全部设备' : (findTreeNode(GROUP_TREE, aid)?.name || aid)).reverse().join('/')
+          : (gid === 'root' ? '' : '/');
+        return { id: gid, name, parentPath };
       });
   }, [selectedGroups]);
 
@@ -1115,9 +1120,9 @@ export function DeviceMultiSelectorModal({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <div className="flex-1 min-w-0 flex items-center gap-1.5">
                           <img src="/icon-folder.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
-                          <span className="text-[12px] leading-[20px] text-[#1C6EFF] font-medium truncate">{group.name}</span>
+                          <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{group.name}</span>
                         </div>
-                        <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] text-center">-</span>
+                        <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">{group.parentPath}</span>
                         <div className="w-[32px] shrink-0 flex items-center justify-center">
                           <button
                             className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] transition-colors"
