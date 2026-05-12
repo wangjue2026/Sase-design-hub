@@ -356,7 +356,7 @@ function DesignGuideContent() {
   return (
     <div className="w-full overflow-hidden">
       <img 
-        src="/interaction-guide.svg" 
+        src="/advanced-search-guide.svg" 
         alt="高级搜索设计指南"
         className="w-full h-auto"
       />
