@@ -48,6 +48,12 @@ interface DeviceItem {
   masterId?: string;
 }
 
+// 行分组：主备设备分在一组，确保在表格中始终相邻
+interface DeviceRowGroup {
+  key: string;
+  devices: DeviceItem[];
+}
+
 // ========== 模拟数据 ==========
 
 const GROUP_TREE: TreeNode[] = [
@@ -82,7 +88,7 @@ const DEVICES: DeviceItem[] = [
   { id: 'dev6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
   { id: 'dev7', name: 'gx-device-7', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
   { id: 'dev8', name: 'unc-device-8', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
-  { id: 'dev9', name: 'gz-device-9', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'dev9', name: 'gz-device-9', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
   { id: 'dev10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
   { id: 'dev11', name: 'gd-device-11', type: null, group: 'guangdong', groupName: '广东', status: 'offline' },
   { id: 'dev12', name: 'gx-device-12', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
@@ -119,13 +125,13 @@ const DEVICES: DeviceItem[] = [
   { id: 'dev43', name: 'unc-device-43', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
   { id: 'dev44', name: 'sz-device-44', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
   { id: 'dev45', name: 'dg-device-45', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
-  { id: 'dev46', name: 'gx-device-46', type: '主', group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev46', name: 'gx-device-46', type: '备', group: 'guangxi', groupName: '广西', status: 'online', masterId: 'dev33' },
   { id: 'dev47', name: 'gd-device-47', type: null, group: 'guangdong', groupName: '广东', status: 'pending' },
   { id: 'dev48', name: 'sh-device-48', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
   { id: 'dev49', name: 'gz-device-49', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'offline' },
   { id: 'dev50', name: 'unc-device-50', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
   { id: 'dev51', name: 'sz-device-51', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'fault' },
-  { id: 'dev52', name: 'dg-device-52', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dev46' },
+  { id: 'dev52', name: 'dg-device-52', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dev65' },
   { id: 'dev53', name: 'gx-device-53', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
   { id: 'dev54', name: 'gd-device-54', type: null, group: 'guangdong', groupName: '广东', status: 'online' },
   { id: 'dev55', name: 'sh-device-55', type: '主', group: 'shanghai', groupName: '上海', status: 'online' },
@@ -553,7 +559,6 @@ export function DeviceMultiSelectorModal({
   // 已选区搜索
   const [selectedSearchKeyword, setSelectedSearchKeyword] = useState('');
   // 分页
-  const PAGE_SIZE = 10;
   const [currentPage, setCurrentPage] = useState(1);
 
   // 有效已选设备ID（个体选中 + 分组选中，含主备联动）
@@ -581,23 +586,66 @@ export function DeviceMultiSelectorModal({
     return ancestors.some(a => selectedGroups.has(a));
   }, [selectedGroups]);
 
-  // 过滤设备
+  // 过滤设备（搜索时同时包含主备关联设备）
   const filteredDevices = useMemo(() => {
     if (!searchKeyword.trim()) return DEVICES;
     const kw = searchKeyword.toLowerCase();
-    return DEVICES.filter(
-      d => d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)
-    );
+    const matched = new Set<string>();
+    DEVICES.forEach(d => {
+      if (d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)) {
+        matched.add(d.id);
+        const linked = MASTER_BACKUP_MAP[d.id];
+        if (linked) matched.add(linked);
+      }
+    });
+    return DEVICES.filter(d => matched.has(d.id));
   }, [searchKeyword]);
 
-  // 分页计算
-  const totalPages = Math.max(1, Math.ceil(filteredDevices.length / PAGE_SIZE));
-  // 搜索关键字变化时自动重置页码：将currentPage纳入filteredDevices的依赖链
+  // 将设备按主备关系分组，确保备设备紧跟在主设备后面
+  const filteredRowGroups = useMemo((): DeviceRowGroup[] => {
+    const result: DeviceRowGroup[] = [];
+    const processed = new Set<string>();
+
+    for (const device of filteredDevices) {
+      if (processed.has(device.id)) continue;
+
+      const linkedId = MASTER_BACKUP_MAP[device.id];
+      if (linkedId) {
+        const partner = filteredDevices.find(d => d.id === linkedId);
+        if (partner && !processed.has(partner.id)) {
+          // 主设备在前，备设备在后
+          if (device.type === '备') {
+            result.push({ key: partner.id, devices: [partner, device] });
+          } else {
+            result.push({ key: device.id, devices: [device, partner] });
+          }
+          processed.add(device.id);
+          processed.add(partner.id);
+        } else {
+          result.push({ key: device.id, devices: [device] });
+          processed.add(device.id);
+        }
+      } else {
+        result.push({ key: device.id, devices: [device] });
+        processed.add(device.id);
+      }
+    }
+
+    return result;
+  }, [filteredDevices]);
+
+  // 分页计算（按行组分页，保证主备设备不被分页拆开）
+  const ROW_GROUPS_PER_PAGE = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredRowGroups.length / ROW_GROUPS_PER_PAGE));
+  // 搜索关键字变化时自动重置页码
   const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pagedRowGroups = useMemo(() => {
+    const start = (safeCurrentPage - 1) * ROW_GROUPS_PER_PAGE;
+    return filteredRowGroups.slice(start, start + ROW_GROUPS_PER_PAGE);
+  }, [filteredRowGroups, safeCurrentPage]);
   const pagedDevices = useMemo(() => {
-    const start = (safeCurrentPage - 1) * PAGE_SIZE;
-    return filteredDevices.slice(start, start + PAGE_SIZE);
-  }, [filteredDevices, safeCurrentPage]);
+    return pagedRowGroups.flatMap(g => g.devices);
+  }, [pagedRowGroups]);
 
   // 生成页码列表（含省略号）
   const pageNumbers = useMemo(() => {
