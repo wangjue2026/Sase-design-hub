@@ -16,8 +16,10 @@ import {
   ChevronDown,
   X,
   Trash2,
+  FolderOpen,
   Folder,
   Plus,
+  Monitor,
 } from 'lucide-react';
 
 // ========== 类型定义 ==========
@@ -36,6 +38,7 @@ interface DeviceItem {
   group: string;
   groupName: string;
   status: 'online' | 'offline' | 'pending';
+  masterId?: string; // 备设备关联的主设备ID
 }
 
 // ========== 模拟数据 ==========
@@ -64,18 +67,18 @@ const GROUP_TREE: TreeNode[] = [
 ];
 
 const DEVICES: DeviceItem[] = [
-  { id: 'dev1', name: '设备1', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online' },
-  { id: 'dev2', name: '设备2', type: null, group: 'shanghai', groupName: '上海', status: 'offline' },
-  { id: 'dev3', name: '设备3', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
-  { id: 'dev4', name: '设备4', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
-  { id: 'dev5', name: '设备5', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
-  { id: 'dev6', name: '设备6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
-  { id: 'dev7', name: '设备7', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
-  { id: 'dev8', name: '设备8', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
-  { id: 'dev9', name: '设备9', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
-  { id: 'dev10', name: '设备10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
-  { id: 'dev11', name: '设备11', type: '备', group: 'guangdong', groupName: '广东', status: 'offline' },
-  { id: 'dev12', name: '设备12', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
+  { id: 'dev1', name: 'unc-device-1', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'dev2', name: 'sh-device-2', type: null, group: 'shanghai', groupName: '上海', status: 'offline' },
+  { id: 'dev3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'dev4', name: 'sz-device-4', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'dev5', name: 'sz-device-5', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'online', masterId: 'dev4' },
+  { id: 'dev6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
+  { id: 'dev7', name: 'gx-device-7', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev8', name: 'unc-device-8', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
+  { id: 'dev9', name: 'gz-device-9', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'dev10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev11', name: 'gd-device-11', type: null, group: 'guangdong', groupName: '广东', status: 'offline' },
+  { id: 'dev12', name: 'gx-device-12', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
 ];
 
 // 主备联动映射
@@ -92,7 +95,7 @@ const GROUP_DEVICES: Record<string, string[]> = {
   shenzhen: ['dev4', 'dev5'],
   dongguan: ['dev6'],
   guangxi: ['dev7', 'dev12'],
-  guangdong: ['dev11'], // 直接属于广东组的设备
+  guangdong: ['dev11'],
 };
 
 // 广东的子组
@@ -124,14 +127,14 @@ function findTreeNode(nodes: TreeNode[], id: string): TreeNode | null {
 
 function StatusBadge({ status }: { status: DeviceItem['status'] }) {
   const config = {
-    online: { color: 'bg-[#12A679]', text: '在线', textColor: 'text-[#12A679]' },
-    offline: { color: 'bg-[#6F7785]', text: '离线', textColor: 'text-[#6F7785]' },
-    pending: { color: 'bg-[#FDAA1D]', text: '待接入', textColor: 'text-[#FDAA1D]' },
+    online: { dotColor: 'bg-[#12A679]', text: '在线', textColor: 'text-[#12A679]' },
+    offline: { dotColor: 'bg-[#6F7785]', text: '离线', textColor: 'text-[#6F7785]' },
+    pending: { dotColor: 'bg-[#FDAA1D]', text: '待接入', textColor: 'text-[#FDAA1D]' },
   };
   const c = config[status];
   return (
-    <div className="flex items-center justify-center gap-1">
-      <span className={`w-1.5 h-1.5 rounded-full ${c.color}`} />
+    <div className="flex items-center gap-1.5">
+      <span className={`w-1.5 h-1.5 rounded-full ${c.dotColor} shrink-0`} />
       <span className={`text-xs ${c.textColor}`}>{c.text}</span>
     </div>
   );
@@ -142,8 +145,8 @@ function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
   const isMaster = type === '主';
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded-[2px] shrink-0 ${
-        isMaster ? 'bg-[#1C6EFF]/10 text-[#1C6EFF]' : 'bg-[#FDAA1D]/10 text-[#FDAA1D]'
+      className={`inline-flex items-center justify-center w-5 h-5 text-[10px] font-medium rounded-[2px] shrink-0 ${
+        isMaster ? 'bg-[#1C6EFF] text-white' : 'bg-[#FDAA1D] text-white'
       }`}
     >
       {type}
@@ -162,7 +165,6 @@ function TreeNodeItem({
   expandedNodes,
   onToggleExpand,
   onToggleGroup,
-  onGroupClick,
 }: {
   node: TreeNode;
   depth: number;
@@ -172,7 +174,6 @@ function TreeNodeItem({
   expandedNodes: Set<string>;
   onToggleExpand: (id: string) => void;
   onToggleGroup: (id: string) => void;
-  onGroupClick: (id: string) => void;
 }) {
   const hasChildren = node.children && node.children.length > 0;
   const isExpanded = expandedNodes.has(node.id);
@@ -188,20 +189,21 @@ function TreeNodeItem({
   const isGroupChecked = isRoot ? false : allSelected;
   const isIndeterminate = isRoot ? false : someSelected;
 
+  // 判断当前分组是否被点击高亮（用于背景色）
+  const isHighlighted = selectedGroups.has(node.id);
+
   return (
     <div>
       <div
-        className={`flex items-center gap-1.5 py-1.5 pr-3 cursor-pointer hover:bg-[#F7F9FC] transition-colors ${
-          isRoot ? 'pl-3 font-medium' : ''
+        className={`flex items-center gap-1.5 py-1.5 pr-2 cursor-pointer transition-colors ${
+          isHighlighted ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
         } ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}
-        style={{ paddingLeft: isRoot ? '12px' : `${depth * 20 + 12}px` }}
+        style={{ paddingLeft: `${depth * 16 + 8}px` }}
         onClick={() => {
-          if (isRoot) {
+          if (hasChildren) {
             onToggleExpand(node.id);
-            onGroupClick(node.id);
-          } else if (hasChildren) {
-            onToggleExpand(node.id);
-          } else {
+          }
+          if (!isRoot) {
             onToggleGroup(node.id);
           }
         }}
@@ -216,9 +218,9 @@ function TreeNodeItem({
             }}
           >
             {isExpanded ? (
-              <ChevronDown className="w-3.5 h-3.5 text-[#6F7785]" />
+              <ChevronDown className="w-3 h-3 text-[#6F7785]" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-[#6F7785]" />
+              <ChevronRight className="w-3 h-3 text-[#6F7785]" />
             )}
           </button>
         ) : (
@@ -246,17 +248,23 @@ function TreeNodeItem({
             <Checkbox
               checked={isGroupChecked}
               onCheckedChange={() => onToggleGroup(node.id)}
-              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE] shrink-0"
               {...(isIndeterminate ? { 'data-state': 'indeterminate' as const } : {})}
               onClick={e => e.stopPropagation()}
             />
           )
         )}
 
-        {/* 根节点用文件夹图标 */}
-        {isRoot && <Folder className="w-3.5 h-3.5 text-[#FDAA1D] shrink-0" />}
+        {/* 文件夹图标 */}
+        {hasChildren && isExpanded ? (
+          <FolderOpen className="w-3.5 h-3.5 text-[#FDAA1D] shrink-0" />
+        ) : (
+          <Folder className="w-3.5 h-3.5 text-[#FDAA1D] shrink-0" />
+        )}
 
-        <span className="text-sm text-[#2F3540] truncate">{node.name}</span>
+        <span className={`text-sm truncate ${isHighlighted ? 'text-[#1C6EFF] font-medium' : 'text-[#2F3540]'}`}>
+          {node.name}
+        </span>
       </div>
 
       {/* 子节点 */}
@@ -266,14 +274,13 @@ function TreeNodeItem({
             <TreeNodeItem
               key={child.id}
               node={child}
-              depth={isRoot ? 1 : depth + 1}
+              depth={depth + 1}
               selectedDevices={selectedDevices}
               selectedGroups={selectedGroups}
               disabledGroups={disabledGroups}
               expandedNodes={expandedNodes}
               onToggleExpand={onToggleExpand}
               onToggleGroup={onToggleGroup}
-              onGroupClick={onGroupClick}
             />
           ))}
         </div>
@@ -333,12 +340,10 @@ export function DeviceMultiSelectorModal({
       const next = new Set(prev);
       if (next.has(deviceId)) {
         next.delete(deviceId);
-        // 主备联动：取消一个也取消对应的
         const linked = MASTER_BACKUP_MAP[deviceId];
         if (linked) next.delete(linked);
       } else {
         next.add(deviceId);
-        // 主备联动：选中一个也选中对应的
         const linked = MASTER_BACKUP_MAP[deviceId];
         if (linked) next.add(linked);
       }
@@ -353,7 +358,6 @@ export function DeviceMultiSelectorModal({
       const isCurrentlySelected = nextGroups.has(groupId);
 
       if (isCurrentlySelected) {
-        // 取消选中分组
         nextGroups.delete(groupId);
         setSelectedDevices(prevDevices => {
           const next = new Set(prevDevices);
@@ -361,7 +365,6 @@ export function DeviceMultiSelectorModal({
           deviceIds.forEach(id => next.delete(id));
           return next;
         });
-        // 如果是广东，恢复子组
         if (groupId === 'guangdong') {
           setDisabledGroups(prev => {
             const next = new Set(prev);
@@ -370,20 +373,17 @@ export function DeviceMultiSelectorModal({
           });
         }
       } else {
-        // 选中分组
         nextGroups.add(groupId);
         setSelectedDevices(prevDevices => {
           const next = new Set(prevDevices);
           const deviceIds = getAllDevicesInGroup(groupId);
           deviceIds.forEach(id => {
             next.add(id);
-            // 主备联动
             const linked = MASTER_BACKUP_MAP[id];
             if (linked) next.add(linked);
           });
           return next;
         });
-        // 如果是广东，禁用子组
         if (groupId === 'guangdong') {
           setDisabledGroups(prev => {
             const next = new Set(prev);
@@ -457,10 +457,44 @@ export function DeviceMultiSelectorModal({
   const isAllSelected = allDevIds.length > 0 && allDevIds.every(id => selectedDevices.has(id));
   const isSomeSelected = !isAllSelected && allDevIds.some(id => selectedDevices.has(id));
 
+  // 已选列表中：将备设备紧跟在主设备后面
+  const orderedSelectedDevices = useMemo(() => {
+    const result: DeviceItem[] = [];
+    const processedIds = new Set<string>();
+    for (const device of filteredSelectedDevices) {
+      if (processedIds.has(device.id)) continue;
+      if (device.type === '主') {
+        result.push(device);
+        processedIds.add(device.id);
+        // 找到对应的备设备
+        const backupId = MASTER_BACKUP_MAP[device.id];
+        if (backupId) {
+          const backup = filteredSelectedDevices.find(d => d.id === backupId);
+          if (backup) {
+            result.push(backup);
+            processedIds.add(backup.id);
+          }
+        }
+      } else if (device.type === '备') {
+        // 如果备设备的主设备不在列表中，直接添加
+        const masterId = device.masterId;
+        const master = masterId ? filteredSelectedDevices.find(d => d.id === masterId) : null;
+        if (!master) {
+          result.push(device);
+          processedIds.add(device.id);
+        }
+      } else {
+        result.push(device);
+        processedIds.add(device.id);
+      }
+    }
+    return result;
+  }, [filteredSelectedDevices]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[960px] h-[680px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden"
+        className="sm:max-w-[1000px] h-[660px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden"
         showCloseButton={false}
       >
         {/* 标题栏 */}
@@ -482,15 +516,15 @@ export function DeviceMultiSelectorModal({
           {/* 左侧待选区 */}
           <div className="flex-1 flex flex-col border-r border-[#E1E5EB]">
             {/* 搜索框 */}
-            <div className="px-4 py-3 border-b border-[#E1E5EB]/50">
+            <div className="px-3 py-2.5 border-b border-[#E1E5EB]">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#6F7785] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#6F7785] absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="搜索设备名称/分组"
                   value={searchKeyword}
                   onChange={e => setSearchKeyword(e.target.value)}
-                  className="w-full h-8 pl-9 pr-3 text-sm bg-[#F7F9FC] border-none rounded-[2px] focus:ring-2 focus:ring-[#1C6EFF]/30 outline-none placeholder:text-[#6F7785]/50"
+                  className="w-full h-8 pl-8 pr-3 text-sm bg-[#F7F9FC] border-none rounded-[2px] focus:ring-2 focus:ring-[#1C6EFF]/30 outline-none placeholder:text-[#B0B5BF]"
                 />
               </div>
             </div>
@@ -498,7 +532,7 @@ export function DeviceMultiSelectorModal({
             {/* 分组树 + 设备表格 */}
             <div className="flex flex-1 min-h-0">
               {/* 分组树 */}
-              <div className="w-[200px] shrink-0 border-r border-[#E1E5EB]/50 overflow-y-auto">
+              <div className="w-[180px] shrink-0 border-r border-[#E1E5EB] overflow-y-auto">
                 <div className="py-1">
                   {GROUP_TREE.map(node => (
                     <TreeNodeItem
@@ -511,7 +545,6 @@ export function DeviceMultiSelectorModal({
                       expandedNodes={expandedNodes}
                       onToggleExpand={toggleExpand}
                       onToggleGroup={toggleGroup}
-                      onGroupClick={() => {}}
                     />
                   ))}
                 </div>
@@ -520,7 +553,7 @@ export function DeviceMultiSelectorModal({
               {/* 设备表格 */}
               <div className="flex-1 flex flex-col min-w-0">
                 {/* 表头 */}
-                <div className="flex items-center h-9 px-4 bg-[#EDF1F7] text-xs text-[#6F7785] font-medium border-b border-[#E1E5EB]/50 shrink-0">
+                <div className="flex items-center h-9 px-3 bg-[#EDF1F7] text-xs text-[#6F7785] font-medium border-b border-[#E1E5EB] shrink-0">
                   <div className="w-8 shrink-0">
                     <Checkbox
                       checked={isAllSelected}
@@ -530,8 +563,8 @@ export function DeviceMultiSelectorModal({
                     />
                   </div>
                   <div className="flex-1 min-w-0">设备名称</div>
-                  <div className="w-20 text-center shrink-0">接入状态</div>
-                  <div className="w-24 text-center shrink-0">所属分组</div>
+                  <div className="w-[100px] shrink-0">接入状态</div>
+                  <div className="w-[100px] shrink-0">所属分组</div>
                 </div>
 
                 {/* 表格内容 */}
@@ -541,8 +574,8 @@ export function DeviceMultiSelectorModal({
                     return (
                       <div
                         key={device.id}
-                        className={`flex items-center h-10 px-4 border-b border-[#E1E5EB]/30 hover:bg-[#F7F9FC] transition-colors ${
-                          isChecked ? 'bg-[#E8F4FF]/30' : ''
+                        className={`flex items-center h-10 px-3 border-b border-[#E1E5EB]/30 hover:bg-[#F7F9FC] transition-colors ${
+                          isChecked ? 'bg-[#E8F4FF]/40' : ''
                         }`}
                       >
                         <div className="w-8 shrink-0">
@@ -552,14 +585,15 @@ export function DeviceMultiSelectorModal({
                             className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                           />
                         </div>
-                        <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                        <div className="flex-1 min-w-0 flex items-center gap-2">
+                          <Monitor className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
                           <DeviceTypeBadge type={device.type} />
                           <span className="text-sm text-[#2F3540] truncate">{device.name}</span>
                         </div>
-                        <div className="w-20 shrink-0">
+                        <div className="w-[100px] shrink-0">
                           <StatusBadge status={device.status} />
                         </div>
-                        <div className="w-24 text-center shrink-0 text-xs text-[#6F7785]">
+                        <div className="w-[100px] shrink-0 text-sm text-[#6F7785] truncate">
                           {device.groupName}
                         </div>
                       </div>
@@ -567,11 +601,13 @@ export function DeviceMultiSelectorModal({
                   })}
                 </ScrollArea>
 
-                {/* 分页 */}
-                <div className="flex items-center justify-between px-4 h-10 border-t border-[#E1E5EB]/50 shrink-0 text-xs text-[#6F7785]">
-                  <span>共 {filteredDevices.length} 条</span>
-                  <div className="flex items-center gap-2">
-                    <span>10 条/页</span>
+                {/* 表格底部分页 */}
+                <div className="flex items-center justify-between px-3 h-10 border-t border-[#E1E5EB] shrink-0 text-xs text-[#6F7785]">
+                  <span>
+                    已选 <span className="text-[#1C6EFF] font-medium">{selectedDevices.size}</span> 项
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span>共 {filteredDevices.length} 条</span>
                     <div className="flex items-center gap-1">
                       <button
                         className="w-6 h-6 flex items-center justify-center rounded-[2px] hover:bg-[#F7F9FC] transition-colors disabled:opacity-40"
@@ -579,7 +615,7 @@ export function DeviceMultiSelectorModal({
                       >
                         <ChevronRight className="w-3.5 h-3.5 rotate-180" />
                       </button>
-                      <span className="px-2 py-0.5 bg-[#1C6EFF] text-white rounded-[2px]">1</span>
+                      <span className="w-6 h-6 flex items-center justify-center bg-[#1C6EFF] text-white rounded-[2px] text-xs">1</span>
                       <button
                         className="w-6 h-6 flex items-center justify-center rounded-[2px] hover:bg-[#F7F9FC] transition-colors disabled:opacity-40"
                         disabled
@@ -587,6 +623,7 @@ export function DeviceMultiSelectorModal({
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                    <span>10 条/页</span>
                   </div>
                 </div>
               </div>
@@ -596,7 +633,7 @@ export function DeviceMultiSelectorModal({
           {/* 右侧已选区 */}
           <div className="w-[260px] shrink-0 flex flex-col">
             {/* 已选标题 */}
-            <div className="flex items-center justify-between px-4 h-12 border-b border-[#E1E5EB]/50 shrink-0">
+            <div className="flex items-center justify-between px-4 h-12 border-b border-[#E1E5EB] shrink-0">
               <span className="text-sm font-semibold text-[#2F3540]">
                 已选(<span className="text-[#1C6EFF]">{selectedDevices.size}</span>)
               </span>
@@ -611,7 +648,7 @@ export function DeviceMultiSelectorModal({
             </div>
 
             {/* 已选搜索 */}
-            <div className="px-4 py-2 border-b border-[#E1E5EB]/50">
+            <div className="px-3 py-2 border-b border-[#E1E5EB]">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-[#6F7785] absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -619,61 +656,72 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索已选设备"
                   value={selectedSearchKeyword}
                   onChange={e => setSelectedSearchKeyword(e.target.value)}
-                  className="w-full h-7 pl-8 pr-3 text-xs bg-[#F7F9FC] border-none rounded-[2px] focus:ring-2 focus:ring-[#1C6EFF]/30 outline-none placeholder:text-[#6F7785]/50"
+                  className="w-full h-7 pl-8 pr-3 text-xs bg-[#F7F9FC] border-none rounded-[2px] focus:ring-2 focus:ring-[#1C6EFF]/30 outline-none placeholder:text-[#B0B5BF]"
                 />
               </div>
             </div>
 
+            {/* 已选列表表头 */}
+            {selectedDevices.size > 0 && (
+              <div className="flex items-center px-4 h-8 bg-[#EDF1F7] text-xs text-[#6F7785] font-medium border-b border-[#E1E5EB]/50 shrink-0">
+                <div className="flex-1 min-w-0">名称</div>
+                <div className="w-[80px] shrink-0">所属分组</div>
+                <div className="w-6 shrink-0" />
+              </div>
+            )}
+
             {/* 已选列表 */}
             <ScrollArea className="flex-1">
-              <div className="p-2">
+              <div className="py-1">
                 {filteredSelectedDevices.length === 0 && selectedDevices.size === 0 && (
-                  <div className="py-8 text-center text-xs text-[#6F7785]">
+                  <div className="py-12 text-center text-sm text-[#B0B5BF]">
                     暂无已选设备
                   </div>
                 )}
-                {filteredSelectedDevices.map(device => (
-                  <div
-                    key={device.id}
-                    className="flex items-center gap-2 px-2 py-2 rounded-[2px] hover:bg-[#F7F9FC] group transition-colors"
-                  >
-                    <DeviceTypeBadge type={device.type} />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm text-[#2F3540] truncate">{device.name}</div>
-                      <div className="text-xs text-[#6F7785] truncate">{device.groupName}</div>
-                    </div>
-                    <button
-                      className="w-5 h-5 flex items-center justify-center text-[#6F7785] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
-                      onClick={() => removeSelected(device.id)}
+                {orderedSelectedDevices.map(device => {
+                  const isBackup = device.type === '备';
+                  return (
+                    <div
+                      key={device.id}
+                      className={`flex items-center gap-2 px-3 py-2 hover:bg-[#F7F9FC] group transition-colors ${
+                        isBackup ? 'pl-7' : ''
+                      }`}
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                        <DeviceTypeBadge type={device.type} />
+                        <span className="text-sm text-[#2F3540] truncate">{device.name}</span>
+                      </div>
+                      <div className="w-[80px] shrink-0 text-xs text-[#6F7785] truncate">
+                        {device.groupName}
+                      </div>
+                      <button
+                        className="w-5 h-5 flex items-center justify-center text-[#B0B5BF] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                        onClick={() => removeSelected(device.id)}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </ScrollArea>
           </div>
         </div>
 
         {/* 弹窗底栏 */}
-        <div className="flex items-center justify-between px-5 h-14 border-t border-[#E1E5EB] shrink-0">
-          <span className="text-sm text-[#6F7785]">
-            已选 <span className="text-[#1C6EFF] font-medium">{selectedDevices.size}</span> 项
-          </span>
-          <div className="flex items-center gap-3">
-            <button
-              className="px-4 py-1.5 text-sm rounded-[2px] border border-[#D3D7DE]/50 text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
-              onClick={handleCancel}
-            >
-              取消
-            </button>
-            <button
-              className="px-4 py-1.5 text-sm rounded-[2px] bg-[#1C6EFF] text-white hover:opacity-90 transition-opacity"
-              onClick={handleConfirm}
-            >
-              确定
-            </button>
-          </div>
+        <div className="flex items-center justify-end px-5 h-14 border-t border-[#E1E5EB] shrink-0 gap-3">
+          <button
+            className="px-5 py-1.5 text-sm rounded-[2px] border border-[#D3D7DE] text-[#2F3540] hover:bg-[#F7F9FC] transition-colors"
+            onClick={handleCancel}
+          >
+            取消
+          </button>
+          <button
+            className="px-5 py-1.5 text-sm rounded-[2px] bg-[#1C6EFF] text-white hover:bg-[#1458CC] transition-colors"
+            onClick={handleConfirm}
+          >
+            确定
+          </button>
         </div>
       </DialogContent>
     </Dialog>
@@ -700,7 +748,7 @@ export function DeviceMultiSelectorDemo() {
       </div>
 
       <button
-        className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C6EFF] text-white text-sm rounded-[2px] hover:opacity-90 transition-opacity"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C6EFF] text-white text-sm rounded-[2px] hover:bg-[#1458CC] transition-colors"
         onClick={() => setModalOpen(true)}
       >
         <Plus className="w-4 h-4" />
@@ -720,9 +768,7 @@ export function DeviceMultiSelectorDemo() {
                   key={id}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#E8F4FF] text-[#1C6EFF] text-sm rounded-[2px]"
                 >
-                  {device.type && (
-                    <span className="text-[10px] font-medium">{device.type}</span>
-                  )}
+                  {device.type && <DeviceTypeBadge type={device.type} />}
                   {device.name}
                   <span className="text-[#6F7785]">({device.groupName})</span>
                 </span>
