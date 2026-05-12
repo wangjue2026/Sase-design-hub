@@ -27,7 +27,7 @@ function DesignGuideContent() {
 }
 
 export function TableOperationPage() {
-  const [activeTab, setActiveTab] = useState('demo');
+  const [activeTab, setActiveTab] = useState('design-guide');
   const isLoading = useTabLoading(activeTab);
 
   return (

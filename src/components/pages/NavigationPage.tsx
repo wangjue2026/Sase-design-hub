@@ -338,7 +338,7 @@ function AdvantageContent() {
 }
 
 export function NavigationPage() {
-  const [activeTab, setActiveTab] = useState('demo');
+  const [activeTab, setActiveTab] = useState('design-guide');
   const isLoading = useTabLoading(activeTab);
   
   // 页面 Tab 配置
