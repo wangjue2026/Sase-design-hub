@@ -829,7 +829,7 @@ export function DeviceMultiSelectorModal({
         showCloseButton={false}
       >
         {/* ===== 标题栏 56px ===== */}
-        <div className="flex items-center justify-between px-4 h-[48px] shrink-0 border-b border-[#E1E5EB]">
+        <div className="flex items-center justify-between px-4 h-[48px] shrink-0">
           <DialogTitle className="text-[16px] font-semibold text-[#2F3540] m-0 leading-none">
             选择设备
           </DialogTitle>
@@ -1171,7 +1171,7 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 底栏 56px ===== */}
-        <div className="flex items-center justify-between px-4 h-[56px] border-t border-[#E1E5EB] shrink-0">
+        <div className="flex items-center justify-between px-4 h-[56px] shrink-0">
           <button className="flex items-center gap-1.5 h-[32px] px-4 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
             设备列表
             <ExternalLink className="w-3 h-3" />
