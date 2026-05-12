@@ -848,7 +848,7 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 弹窗主体 - 两栏布局: 待选区 + 已选区，间隔4px，与弹框外边距16px ===== */}
-        <div className="flex flex-1 min-h-0 gap-1 pt-4 pb-3 px-4">
+        <div className="flex flex-1 min-h-0 gap-1 px-4">
           {/* ===== 左侧：待选区 ===== */}
           <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 待选标题 */}
