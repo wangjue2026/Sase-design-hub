@@ -182,19 +182,15 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         {/* Hero Section */}
         <div className="max-w-4xl mx-auto pt-20 pb-14 px-6 text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/70 border border-[#1C6EFF]/15 backdrop-blur-sm mb-6 shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF] animate-pulse" />
-            <span className="text-[12px] text-[#1C6EFF] font-medium">全新设计规范 v2.0 已发布</span>
-          </div>
-
           {/* Title */}
           <div className="mb-5">
             <h1 className="text-[40px] font-semibold text-[#1F2937] leading-tight tracking-tight">
               SASE Design Hub
             </h1>
-            <p className="text-[16px] text-[#6F7785] mt-2 tracking-[1px]">
-              用户体验设计规范平台
-            </p>
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/70 border border-[#1C6EFF]/15 backdrop-blur-sm mt-3 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF] animate-pulse" />
+              <span className="text-[12px] text-[#1C6EFF] font-medium">用户体验设计规范平台</span>
+            </div>
           </div>
 
           {/* Description */}
