@@ -602,7 +602,7 @@ export function DeviceMultiSelectorModal({
         showCloseButton={false}
       >
         {/* ===== 标题栏 56px ===== */}
-        <div className="flex items-center justify-between px-6 h-[56px] shrink-0">
+        <div className="flex items-center justify-between px-4 h-[56px] shrink-0">
           <DialogTitle className="text-[16px] font-semibold text-[#262626] m-0 leading-none">
             选择设备
           </DialogTitle>
@@ -615,159 +615,154 @@ export function DeviceMultiSelectorModal({
           </button>
         </div>
 
-        {/* ===== 搜索框 32px高度，横跨弹窗全宽 ===== */}
-        <div className="px-6 pb-4 shrink-0">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="搜索设备名称/分组"
-              value={searchKeyword}
-              onChange={e => setSearchKeyword(e.target.value)}
-              className="w-full h-[32px] pl-3 pr-9 text-[14px] bg-white border border-[#D9D9D9] rounded-[4px] focus:border-[#1890FF] focus:ring-1 focus:ring-[#1890FF]/20 outline-none placeholder:text-[#BFBFBF] transition-colors text-[#262626]"
-            />
-            <Search className="w-4 h-4 text-[#BFBFBF] absolute right-3 top-1/2 -translate-y-1/2" />
-          </div>
-        </div>
-
-        {/* ===== 弹窗主体 - 三栏布局: 180px | flex-1 | flex-1 ===== */}
-        <div className="flex flex-1 min-h-0 border-t border-[#F0F0F0]">
-          {/* ===== 左侧分组树 180px ===== */}
-          <div className="w-[180px] shrink-0 border-r border-[#F0F0F0] flex flex-col">
-            <ScrollArea className="flex-1">
-              <div className="py-1">
-                {GROUP_TREE.map(node => (
-                  <TreeNodeItem
-                    key={node.id}
-                    node={node}
-                    depth={0}
-                    effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
-                    selectedGroups={selectedGroups}
-                    disabledGroups={disabledGroups}
-                    expandedNodes={expandedNodes}
-                    onToggleExpand={toggleExpand}
-                    onToggleGroup={toggleGroup}
-                  />
-                ))}
-              </div>
-            </ScrollArea>
-            {/* 底部"设备列表"入口 */}
-            <div className="border-t border-[#F0F0F0] shrink-0">
-              <button className="flex items-center gap-2 w-full h-[40px] px-3 text-[14px] text-[#595959] hover:bg-[#F5F5F5] hover:text-[#1890FF] transition-colors">
-                <Monitor className="w-4 h-4" />
-                <span className="flex-1 text-left">设备列表</span>
-                <ExternalLink className="w-3 h-3" />
-              </button>
+        {/* ===== 弹窗主体 - 两栏布局: 待选区 + 已选区，间隔4px，与弹框外边距16px ===== */}
+        <div className="flex flex-1 min-h-0 gap-1 px-4 pb-4">
+          {/* ===== 左侧：待选区 ===== */}
+          <div className="flex-1 flex flex-col border border-[#D9D9D9] rounded-[4px] overflow-hidden">
+            {/* 待选标题 */}
+            <div className="flex items-center px-3 h-[40px] shrink-0">
+              <span className="text-[14px] font-medium text-[#262626]">待选</span>
             </div>
-          </div>
 
-          {/* ===== 中间设备表格 flex-1 ===== */}
-          <div className="flex-1 shrink-0 flex flex-col min-w-0 border-r border-[#F0F0F0]">
-            {/* 表头 - 40px #F5F5F5 */}
-            <div className="flex items-center h-[40px] px-3 bg-[#F5F5F5] text-[14px] text-[#8C8C8C] font-medium border-b border-[#F0F0F0] shrink-0">
-              <div className="w-10 shrink-0 flex items-center justify-center">
-                <Checkbox
-                  checked={isAllSelected}
-                  onCheckedChange={toggleSelectAll}
-                  className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
-                  {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
+            {/* 搜索框 - 在待选区标题下方 */}
+            <div className="px-3 pb-3 shrink-0">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="搜索设备名称/分组"
+                  value={searchKeyword}
+                  onChange={e => setSearchKeyword(e.target.value)}
+                  className="w-full h-[32px] pl-3 pr-9 text-[14px] bg-white border border-[#D9D9D9] rounded-[4px] focus:border-[#1890FF] focus:ring-1 focus:ring-[#1890FF]/20 outline-none placeholder:text-[#BFBFBF] transition-colors text-[#262626]"
                 />
+                <Search className="w-4 h-4 text-[#BFBFBF] absolute right-3 top-1/2 -translate-y-1/2" />
               </div>
-              <div className="flex-1 min-w-0">设备名称</div>
-              <div className="w-[90px] shrink-0">接入状态</div>
-              <div className="w-[80px] shrink-0">所属分组</div>
             </div>
 
-            {/* 表格内容 - 行高48px */}
-            <ScrollArea className="flex-1">
-              {filteredDevices.map(device => {
-                const isChecked = effectiveSelectedDeviceIds.has(device.id);
-                const isDisabledByGroup = isDeviceDisabledByGroup(device);
-                const isBackup = device.type === '备';
-                const isMaster = device.type === '主';
-                // 找到主设备在列表中的位置，用于备设备缩进
-                let masterIndex = -1;
-                if (isBackup && device.masterId) {
-                  masterIndex = filteredDevices.findIndex(d => d.id === device.masterId);
-                }
-
-                return (
-                  <div
-                    key={device.id}
-                    className={`flex items-center h-[48px] px-3 border-b border-[#F0F0F0] transition-colors ${
-                      isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#F0F5FF]' : 'hover:bg-[#FAFAFA]'
-                    }`}
-                  >
-                    {/* 备设备缩进+L型虚线 */}
-                    {isBackup && (
-                      <div className="w-6 shrink-0 flex flex-col items-center relative h-[48px] -mr-1">
-                        {/* 竖线：从上方延伸到中间 */}
-                        <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#BFBFBF]" />
-                        {/* 横线：从竖线到右侧 */}
-                        <div className="absolute top-1/2 left-0 w-3 h-px border-t border-dashed border-[#BFBFBF]" />
-                      </div>
-                    )}
-
-                    <div className="w-10 shrink-0 flex items-center justify-center">
-                      {isDisabledByGroup ? (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div>
-                              <Checkbox
-                                checked={isChecked}
-                                disabled
-                                className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
-                              />
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="bg-[#333333] text-white text-[12px] rounded-[4px] px-2 py-1">
-                            该对象所属的父级已被选中，无需单独选择
-                          </TooltipContent>
-                        </Tooltip>
-                      ) : (
-                        <Checkbox
-                          checked={isChecked}
-                          onCheckedChange={() => toggleDevice(device.id)}
-                          className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
-                        />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0 flex items-center gap-2">
-                      <Monitor className="w-4 h-4 text-[#8C8C8C] shrink-0" />
-                      <DeviceTypeBadge type={device.type} />
-                      <span className="text-[14px] text-[#262626] truncate">{device.name}</span>
-                    </div>
-                    <div className="w-[90px] shrink-0">
-                      <StatusBadge status={device.status} />
-                    </div>
-                    <div className="w-[80px] shrink-0 text-[14px] text-[#8C8C8C] truncate">
-                      {device.groupName}
-                    </div>
+            {/* 左树 + 右表 内容区 */}
+            <div className="flex flex-1 min-h-0 border-t border-[#F0F0F0]">
+              {/* 左侧分组树 180px */}
+              <div className="w-[180px] shrink-0 border-r border-[#F0F0F0] flex flex-col">
+                <ScrollArea className="flex-1">
+                  <div className="py-1">
+                    {GROUP_TREE.map(node => (
+                      <TreeNodeItem
+                        key={node.id}
+                        node={node}
+                        depth={0}
+                        effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
+                        selectedGroups={selectedGroups}
+                        disabledGroups={disabledGroups}
+                        expandedNodes={expandedNodes}
+                        onToggleExpand={toggleExpand}
+                        onToggleGroup={toggleGroup}
+                      />
+                    ))}
                   </div>
-                );
-              })}
-            </ScrollArea>
+                </ScrollArea>
+              </div>
 
-            {/* 表格底部分页 */}
-            <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#F0F0F0] shrink-0 bg-white">
-              <span className="text-[14px] text-[#8C8C8C]">
-                共 {filteredDevices.length} 项
-              </span>
-              <div className="flex items-center gap-1">
-                <button className="w-7 h-7 flex items-center justify-center rounded-[4px] text-[#8C8C8C] hover:bg-[#F5F5F5] disabled:opacity-40" disabled>
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button className="w-7 h-7 flex items-center justify-center rounded-[4px] bg-[#1890FF] text-white text-[12px] font-medium">1</button>
-                <button className="w-7 h-7 flex items-center justify-center rounded-[4px] text-[#595959] hover:bg-[#F5F5F5] text-[12px]" disabled={filteredDevices.length <= 10}>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+              {/* 右侧设备表格 flex-1 */}
+              <div className="flex-1 shrink-0 flex flex-col min-w-0">
+                {/* 表头 - 40px #F5F5F5 */}
+                <div className="flex items-center h-[40px] px-3 bg-[#F5F5F5] text-[14px] text-[#8C8C8C] font-medium border-b border-[#F0F0F0] shrink-0">
+                  <div className="w-10 shrink-0 flex items-center justify-center">
+                    <Checkbox
+                      checked={isAllSelected}
+                      onCheckedChange={toggleSelectAll}
+                      className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                      {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">设备名称</div>
+                  <div className="w-[90px] shrink-0">接入状态</div>
+                  <div className="w-[80px] shrink-0">所属分组</div>
+                </div>
+
+                {/* 表格内容 - 行高48px */}
+                <ScrollArea className="flex-1">
+                  {filteredDevices.map(device => {
+                    const isChecked = effectiveSelectedDeviceIds.has(device.id);
+                    const isDisabledByGroup = isDeviceDisabledByGroup(device);
+                    const isBackup = device.type === '备';
+
+                    return (
+                      <div
+                        key={device.id}
+                        className={`flex items-center h-[48px] px-3 border-b border-[#F0F0F0] transition-colors ${
+                          isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#F0F5FF]' : 'hover:bg-[#FAFAFA]'
+                        }`}
+                      >
+                        {/* 备设备缩进+L型虚线 */}
+                        {isBackup && (
+                          <div className="w-6 shrink-0 flex flex-col items-center relative h-[48px] -mr-1">
+                            <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#BFBFBF]" />
+                            <div className="absolute top-1/2 left-0 w-3 h-px border-t border-dashed border-[#BFBFBF]" />
+                          </div>
+                        )}
+
+                        <div className="w-10 shrink-0 flex items-center justify-center">
+                          {isDisabledByGroup ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div>
+                                  <Checkbox
+                                    checked={isChecked}
+                                    disabled
+                                    className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                                  />
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className="bg-[#333333] text-white text-[12px] rounded-[4px] px-2 py-1">
+                                该对象所属的父级已被选中，无需单独选择
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <Checkbox
+                              checked={isChecked}
+                              onCheckedChange={() => toggleDevice(device.id)}
+                              className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                            />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0 flex items-center gap-2">
+                          <Monitor className="w-4 h-4 text-[#8C8C8C] shrink-0" />
+                          <DeviceTypeBadge type={device.type} />
+                          <span className="text-[14px] text-[#262626] truncate">{device.name}</span>
+                        </div>
+                        <div className="w-[90px] shrink-0">
+                          <StatusBadge status={device.status} />
+                        </div>
+                        <div className="w-[80px] shrink-0 text-[14px] text-[#8C8C8C] truncate">
+                          {device.groupName}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </ScrollArea>
+
+                {/* 表格底部分页 */}
+                <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#F0F0F0] shrink-0 bg-white">
+                  <span className="text-[14px] text-[#8C8C8C]">
+                    共 {filteredDevices.length} 项
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button className="w-7 h-7 flex items-center justify-center rounded-[4px] text-[#8C8C8C] hover:bg-[#F5F5F5] disabled:opacity-40" disabled>
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button className="w-7 h-7 flex items-center justify-center rounded-[4px] bg-[#1890FF] text-white text-[12px] font-medium">1</button>
+                    <button className="w-7 h-7 flex items-center justify-center rounded-[4px] text-[#595959] hover:bg-[#F5F5F5] text-[12px]" disabled={filteredDevices.length <= 10}>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* ===== 右侧已选区 ===== */}
-          <div className="w-[280px] shrink-0 flex flex-col">
+          {/* ===== 右侧：已选区 ===== */}
+          <div className="w-[280px] shrink-0 flex flex-col border border-[#D9D9D9] rounded-[4px] overflow-hidden">
             {/* 已选标题栏 */}
-            <div className="flex items-center justify-between px-4 h-[40px] shrink-0">
+            <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
               <span className="text-[14px] font-medium text-[#262626] leading-none">
                 已选(<span className="text-[#1890FF]">{selectedCount}</span>)
               </span>
@@ -857,7 +852,7 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 底栏 64px ===== */}
-        <div className="flex items-center justify-between px-6 h-[64px] border-t border-[#F0F0F0] shrink-0">
+        <div className="flex items-center justify-between px-4 h-[64px] border-t border-[#F0F0F0] shrink-0">
           <button className="flex items-center gap-1.5 h-[32px] px-3 text-[14px] text-[#595959] border border-[#D9D9D9] rounded-[2px] hover:border-[#1890FF] hover:text-[#1890FF] transition-colors">
             <HelpCircle className="w-3.5 h-3.5" />
             设备列表
