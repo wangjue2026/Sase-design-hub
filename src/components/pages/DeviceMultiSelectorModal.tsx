@@ -1065,7 +1065,7 @@ export function DeviceMultiSelectorModal({
             </div>
 
             {/* 已选搜索 */}
-            <div className="px-3 pb-2 shrink-0">
+            <div className="px-3 pb-3 shrink-0">
               <div className="relative">
                 <input
                   type="text"
@@ -1079,7 +1079,7 @@ export function DeviceMultiSelectorModal({
             </div>
 
             {/* 已选列表 - 表格结构 */}
-            <div className="flex-1 min-h-0 flex flex-col">
+            <div className="flex-1 min-h-0 flex flex-col border-t border-[#E1E5EB]">
               {/* 表头 - 始终显示 */}
               <div className="shrink-0 flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] px-3">
                 <span className="flex-1 min-w-0 text-[12px] leading-[20px] text-[#454C59] font-medium">设备名称</span>
