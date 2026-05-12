@@ -1038,18 +1038,18 @@ export function DeviceMultiSelectorModal({
             设备列表
             <ExternalLink className="w-3 h-3" />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-[8px]">
             <button
-              className="h-[32px] px-4 text-[14px] rounded-[2px] border border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors"
-              onClick={handleCancel}
-            >
-              取消
-            </button>
-            <button
-              className="h-[32px] px-4 text-[14px] rounded-[2px] bg-[#1C6EFF] text-white hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
+              className="w-[72px] h-[32px] text-[14px] rounded-[2px] bg-[#1C6EFF] text-white hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
               onClick={handleConfirm}
             >
               确定
+            </button>
+            <button
+              className="w-[72px] h-[32px] text-[14px] rounded-[2px] border border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors"
+              onClick={handleCancel}
+            >
+              取消
             </button>
           </div>
         </div>
