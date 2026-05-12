@@ -60,7 +60,7 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex items-center gap-1">
+      <nav className="flex items-stretch h-full">
         {sortedNavItems.map((item) => {
           const Icon = NAV_ICONS[item.key];
           const isActive = activeNav === item.key;
@@ -68,7 +68,7 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
           return (
             <div
               key={item.key}
-              className="relative group"
+              className="relative group flex items-center"
             >
               <button
                 onClick={() => handleNavClick(item.key)}
@@ -89,11 +89,11 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
               >
                 {Icon && <Icon className="w-4 h-4" />}
                 {item.label}
-                {/* Active underline for home */}
-                {isActive && isHome && !isDisabled && (
-                  <div className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#1C6EFF] rounded-full" />
-                )}
               </button>
+              {/* Active underline for home - flush to header bottom */}
+              {isActive && isHome && !isDisabled && (
+                <div className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#1C6EFF] rounded-full" />
+              )}
               {/* Tooltip for disabled items */}
               {isDisabled && (
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-[#1F2937] text-white text-[11px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
