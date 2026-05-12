@@ -831,6 +831,19 @@ export function DeviceMultiSelectorModal({
 
                 {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
                 <ScrollArea className="flex-1">
+                  {filteredDevices.length === 0 && (
+                    <div className="flex flex-col items-center justify-center py-12">
+                      {/* 空状态插图 - 灰色设备 */}
+                      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
+                        <rect x="16" y="18" width="32" height="28" rx="2" fill="#EDF1F7" stroke="#D3D7DE" strokeWidth="1.5" />
+                        <rect x="24" y="46" width="16" height="3" rx="1" fill="#D3D7DE" />
+                        <rect x="20" y="49" width="24" height="2" rx="1" fill="#E1E5EB" />
+                        <circle cx="32" cy="32" r="6" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
+                        <path d="M30 32L31.5 33.5L34 30.5" stroke="#B0B5BD" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
+                    </div>
+                  )}
                   {filteredDevices.map(device => {
                     const isChecked = effectiveSelectedDeviceIds.has(device.id);
                     const isDisabledByGroup = isDeviceDisabledByGroup(device);
@@ -950,8 +963,16 @@ export function DeviceMultiSelectorModal({
             <ScrollArea className="flex-1">
               <div className="py-1">
                 {effectiveSelectedDeviceIds.size === 0 && (
-                  <div className="py-16 text-center text-[12px] leading-[20px] text-[#8F959E]">
-                    暂无已选设备
+                  <div className="flex flex-col items-center justify-center py-12">
+                    {/* 空状态插图 - 灰色文件夹+勾选框 */}
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
+                      <rect x="12" y="16" width="40" height="36" rx="2" fill="#EDF1F7" />
+                      <path d="M12 22V18C12 16.8954 12.8954 16 14 16H26L30 22H12Z" fill="#D3D7DE" />
+                      <rect x="22" y="28" width="20" height="20" rx="2" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
+                      <path d="M28 38L31 41L37 35" stroke="#B0B5BD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无已选设备</div>
+                    <div className="text-[12px] leading-[20px] text-[#B0B5BD] mt-1">请在左侧勾选设备或分组</div>
                   </div>
                 )}
                 {/* 已选分组条目 */}
