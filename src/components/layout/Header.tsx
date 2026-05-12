@@ -51,17 +51,30 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
     >
       {/* Brand */}
       <div className="flex items-center gap-2.5 mr-10">
-        <div className="w-8 h-8 bg-[#4F46E5] rounded-lg flex items-center justify-center">
-          <Shield className="w-4.5 h-4.5 text-white" />
+        <div className={cn(
+          'w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300',
+          isHome ? 'bg-[#1C6EFF]' : 'bg-[#4F46E5]'
+        )}>
+          <Shield className="w-5 h-5 text-white" />
         </div>
-        <span
-          className={cn(
-            'text-[15px] font-semibold whitespace-nowrap transition-colors duration-300',
-            isHome ? 'text-[#1C6EFF]' : 'text-[#1F2937]'
-          )}
-        >
-          SASE Design Hub
-        </span>
+        <div className="flex flex-col leading-none">
+          <span
+            className={cn(
+              'text-[15px] font-semibold whitespace-nowrap transition-colors duration-300',
+              isHome ? 'text-[#1C6EFF]' : 'text-[#1F2937]'
+            )}
+          >
+            SASE Design Hub
+          </span>
+          <span
+            className={cn(
+              'text-[10px] font-normal whitespace-nowrap mt-[3px] tracking-[0.5px] transition-colors duration-300',
+              isHome ? 'text-[#1C6EFF]/50' : 'text-[#9CA3AF]'
+            )}
+          >
+            用户体验设计规范平台
+          </span>
+        </div>
       </div>
 
       {/* Navigation */}
