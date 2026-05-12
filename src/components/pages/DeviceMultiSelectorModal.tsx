@@ -923,8 +923,8 @@ export function DeviceMultiSelectorModal({
                 </div>
 
                 {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
-                <ScrollArea className="flex-1">
-                  {filteredDevices.length === 0 && (
+                <ScrollArea className="flex-1 min-h-0">
+                  {filteredDevices.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12">
                       {/* 空状态插图 - 灰色设备 */}
                       <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
@@ -936,8 +936,7 @@ export function DeviceMultiSelectorModal({
                       </svg>
                       <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
                     </div>
-                  )}
-                  {pagedDevices.map(device => {
+                  ) : pagedDevices.map(device => {
                     const isChecked = effectiveSelectedDeviceIds.has(device.id);
                     const isDisabledByGroup = isDeviceDisabledByGroup(device);
                     const isBackup = device.type === '备';
