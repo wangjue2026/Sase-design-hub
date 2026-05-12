@@ -188,9 +188,14 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           {/* Title */}
-          <h1 className="text-[40px] font-semibold text-[#1F2937] mb-5 leading-tight tracking-tight">
-            SASE 设计与体验平台
-          </h1>
+          <div className="mb-5">
+            <h1 className="text-[40px] font-semibold text-[#1F2937] leading-tight tracking-tight">
+              SASE Design Hub
+            </h1>
+            <p className="text-[16px] text-[#6F7785] mt-2 tracking-[1px]">
+              用户体验设计规范平台
+            </p>
+          </div>
 
           {/* Description */}
           <p className="text-[15px] text-[#4B5563] leading-relaxed max-w-2xl mx-auto">
