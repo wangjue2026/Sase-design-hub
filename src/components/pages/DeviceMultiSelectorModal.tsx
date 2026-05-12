@@ -921,7 +921,7 @@ export function DeviceMultiSelectorModal({
             {/* 已选标题栏 */}
             <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">
-                已选(<span className="text-[#1C6EFF]">{selectedCount}</span>)
+                已选(<span className="text-[#2F3540]">{selectedCount}</span>)
               </span>
               <button
                 className="flex items-center gap-1 text-[#6F7785] hover:text-[#CF171D] transition-colors disabled:opacity-40"
