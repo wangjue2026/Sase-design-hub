@@ -25,6 +25,14 @@ import {
   HelpCircle,
 } from 'lucide-react';
 
+// ========== SeerDesign 色彩规范 ==========
+// 主色: #1C6EFF, 悬浮 #4FA1FF, 点击 #1458CC
+// 灰阶: 背景 #F7F9FC ~ #EDF1F7, 文字 #6F7785 ~ #2F3540
+// 边框: #D3D7DE, 激活 #1C6EFF
+// 状态: 在线 #12A679, 离线 #6F7785, 待接入 #FDAA1D, 故障 #CF171D
+// 圆角: 全局2px (表格除外)
+// 投影: 0 4px 16px rgba(30,35,43,0.14)
+
 // ========== 类型定义 ==========
 
 interface TreeNode {
@@ -153,9 +161,9 @@ function getAncestorGroupIds(groupId: string): string[] {
 
 function StatusBadge({ status }: { status: DeviceItem['status'] }) {
   const config = {
-    online: { dotColor: 'bg-[#52C41A]', text: '在线', textColor: 'text-[#52C41A]' },
-    offline: { dotColor: 'bg-[#BFBFBF]', text: '离线', textColor: 'text-[#BFBFBF]' },
-    pending: { dotColor: 'bg-[#FAAD14]', text: '待接入', textColor: 'text-[#FAAD14]' },
+    online: { dotColor: 'bg-[#12A679]', text: '在线', textColor: 'text-[#12A679]' },
+    offline: { dotColor: 'bg-[#6F7785]', text: '离线', textColor: 'text-[#6F7785]' },
+    pending: { dotColor: 'bg-[#FDAA1D]', text: '待接入', textColor: 'text-[#FDAA1D]' },
   };
   const c = config[status];
   return (
@@ -166,16 +174,16 @@ function StatusBadge({ status }: { status: DeviceItem['status'] }) {
   );
 }
 
-// 主/备标签：主=蓝字#1890FF背景#E6F7FF, 备=绿字#52C41A背景#F6FFED
+// 主/备标签：主=蓝字#1C6EFF背景#E8F4FF, 备=绿字#12A679背景#E6F9F0
 function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
   if (!type) return null;
   const isMaster = type === '主';
   return (
     <span
-      className={`inline-flex items-center justify-center px-1 h-[18px] text-[12px] leading-[18px] font-medium rounded-[4px] shrink-0 ${
+      className={`inline-flex items-center justify-center px-1 h-[18px] text-[12px] leading-[18px] font-medium rounded-[2px] shrink-0 ${
         isMaster
-          ? 'bg-[#E6F7FF] text-[#1890FF]'
-          : 'bg-[#F6FFED] text-[#52C41A]'
+          ? 'bg-[#E8F4FF] text-[#1C6EFF]'
+          : 'bg-[#E6F9F0] text-[#12A679]'
       }`}
     >
       {type}
@@ -224,8 +232,8 @@ function TreeNodeItem({
       <div
         className={`relative flex items-center gap-1 h-[36px] pr-3 cursor-pointer transition-colors ${
           isActive
-            ? 'bg-[#E6F7FF]'
-            : 'hover:bg-[#F5F5F5]'
+            ? 'bg-[#E8F4FF]'
+            : 'hover:bg-[#F7F9FC]'
         } ${isDisabled ? 'opacity-40 pointer-events-none' : ''}`}
         style={{ paddingLeft: `${depth * 20 + 12}px` }}
         onClick={() => {
@@ -239,7 +247,7 @@ function TreeNodeItem({
       >
         {/* 激活态左侧2px竖条 */}
         {isActive && (
-          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1890FF]" />
+          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1C6EFF]" />
         )}
 
         {/* 展开箭头 */}
@@ -252,9 +260,9 @@ function TreeNodeItem({
             }}
           >
             {isExpanded ? (
-              <ChevronDown className="w-3 h-3 text-[#8C8C8C]" />
+              <ChevronDown className="w-3 h-3 text-[#6F7785]" />
             ) : (
-              <ChevronRight className="w-3 h-3 text-[#8C8C8C]" />
+              <ChevronRight className="w-3 h-3 text-[#6F7785]" />
             )}
           </button>
         ) : (
@@ -270,11 +278,11 @@ function TreeNodeItem({
                   <Checkbox
                     checked={false}
                     disabled
-                    className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                    className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="right" className="bg-[#333333] text-white text-[12px] rounded-[4px] px-2 py-1">
+              <TooltipContent side="right" className="bg-[#2F3540] text-white text-[12px] rounded-[2px] px-2 py-1">
                 该对象所属的父级已被选中，无需单独选择
               </TooltipContent>
             </Tooltip>
@@ -282,7 +290,7 @@ function TreeNodeItem({
             <Checkbox
               checked={isGroupChecked}
               onCheckedChange={() => onToggleGroup(node.id)}
-              className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9] shrink-0"
+              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE] shrink-0"
               {...(isIndeterminate ? { 'data-state': 'indeterminate' as const } : {})}
               onClick={e => e.stopPropagation()}
             />
@@ -296,7 +304,7 @@ function TreeNodeItem({
           <Folder className="w-4 h-4 text-[#FFB020] shrink-0" />
         )}
 
-        <span className={`text-[14px] leading-[22px] truncate ${isActive ? 'text-[#1890FF] font-medium' : 'text-[#595959]'}`}>
+        <span className={`text-[14px] leading-[22px] truncate ${isActive ? 'text-[#1C6EFF] font-semibold' : 'text-[#2F3540]'}`}>
           {node.name}
         </span>
       </div>
@@ -598,17 +606,17 @@ export function DeviceMultiSelectorModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[960px] h-[640px] flex flex-col p-0 gap-0 rounded-[6px] overflow-hidden shadow-[0_6px_30px_rgba(0,0,0,0.15)]"
+        className="sm:max-w-[960px] h-[640px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
         showCloseButton={false}
       >
         {/* ===== 标题栏 56px ===== */}
-        <div className="flex items-center justify-between px-4 h-[56px] shrink-0">
-          <DialogTitle className="text-[16px] font-semibold text-[#262626] m-0 leading-none">
+        <div className="flex items-center justify-between px-4 h-[56px] shrink-0 border-b border-[#E1E5EB]">
+          <DialogTitle className="text-[16px] font-semibold text-[#2F3540] m-0 leading-none">
             选择设备
           </DialogTitle>
           <DialogDescription className="sr-only">选择设备弹窗</DialogDescription>
           <button
-            className="w-6 h-6 flex items-center justify-center rounded-[2px] text-[#8C8C8C] hover:bg-[#F5F5F5] hover:text-[#595959] transition-colors"
+            className="w-6 h-6 flex items-center justify-center rounded-[2px] text-[#6F7785] hover:bg-[#EDF1F7] hover:text-[#2F3540] transition-colors"
             onClick={handleCancel}
           >
             <X className="w-4 h-4" />
@@ -616,12 +624,12 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 弹窗主体 - 两栏布局: 待选区 + 已选区，间隔4px，与弹框外边距16px ===== */}
-        <div className="flex flex-1 min-h-0 gap-1 px-4 pb-4">
+        <div className="flex flex-1 min-h-0 gap-1 p-4">
           {/* ===== 左侧：待选区 ===== */}
-          <div className="flex-1 flex flex-col border border-[#D9D9D9] rounded-[4px] overflow-hidden">
+          <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 待选标题 */}
             <div className="flex items-center px-3 h-[40px] shrink-0">
-              <span className="text-[14px] font-medium text-[#262626]">待选</span>
+              <span className="text-[14px] font-semibold text-[#2F3540]">待选</span>
             </div>
 
             {/* 搜索框 - 在待选区标题下方 */}
@@ -632,16 +640,16 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索设备名称/分组"
                   value={searchKeyword}
                   onChange={e => setSearchKeyword(e.target.value)}
-                  className="w-full h-[32px] pl-3 pr-9 text-[14px] bg-white border border-[#D9D9D9] rounded-[4px] focus:border-[#1890FF] focus:ring-1 focus:ring-[#1890FF]/20 outline-none placeholder:text-[#BFBFBF] transition-colors text-[#262626]"
+                  className="w-full h-[32px] pl-3 pr-9 text-[14px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] focus:ring-1 focus:ring-[#1C6EFF]/20 outline-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
                 />
-                <Search className="w-4 h-4 text-[#BFBFBF] absolute right-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
             {/* 左树 + 右表 内容区 */}
-            <div className="flex flex-1 min-h-0 border-t border-[#F0F0F0]">
+            <div className="flex flex-1 min-h-0 border-t border-[#E1E5EB]">
               {/* 左侧分组树 180px */}
-              <div className="w-[180px] shrink-0 border-r border-[#F0F0F0] flex flex-col">
+              <div className="w-[180px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
                   <div className="py-1">
                     {GROUP_TREE.map(node => (
@@ -663,13 +671,13 @@ export function DeviceMultiSelectorModal({
 
               {/* 右侧设备表格 flex-1 */}
               <div className="flex-1 shrink-0 flex flex-col min-w-0">
-                {/* 表头 - 40px #F5F5F5 */}
-                <div className="flex items-center h-[40px] px-3 bg-[#F5F5F5] text-[14px] text-[#8C8C8C] font-medium border-b border-[#F0F0F0] shrink-0">
+                {/* 表头 - 40px #EDF1F7 */}
+                <div className="flex items-center h-[40px] px-3 bg-[#EDF1F7] text-[14px] text-[#6F7785] font-medium border-b border-[#E1E5EB] shrink-0">
                   <div className="w-10 shrink-0 flex items-center justify-center">
                     <Checkbox
                       checked={isAllSelected}
                       onCheckedChange={toggleSelectAll}
-                      className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                      className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                       {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
                     />
                   </div>
@@ -688,15 +696,15 @@ export function DeviceMultiSelectorModal({
                     return (
                       <div
                         key={device.id}
-                        className={`flex items-center h-[48px] px-3 border-b border-[#F0F0F0] transition-colors ${
-                          isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#F0F5FF]' : 'hover:bg-[#FAFAFA]'
+                        className={`flex items-center h-[48px] px-3 border-b border-[#E1E5EB] transition-colors ${
+                          isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
                         }`}
                       >
                         {/* 备设备缩进+L型虚线 */}
                         {isBackup && (
                           <div className="w-6 shrink-0 flex flex-col items-center relative h-[48px] -mr-1">
-                            <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#BFBFBF]" />
-                            <div className="absolute top-1/2 left-0 w-3 h-px border-t border-dashed border-[#BFBFBF]" />
+                            <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#8F959E]" />
+                            <div className="absolute top-1/2 left-0 w-3 h-px border-t border-dashed border-[#8F959E]" />
                           </div>
                         )}
 
@@ -708,11 +716,11 @@ export function DeviceMultiSelectorModal({
                                   <Checkbox
                                     checked={isChecked}
                                     disabled
-                                    className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                                    className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                                   />
                                 </div>
                               </TooltipTrigger>
-                              <TooltipContent side="top" className="bg-[#333333] text-white text-[12px] rounded-[4px] px-2 py-1">
+                              <TooltipContent side="top" className="bg-[#2F3540] text-white text-[12px] rounded-[2px] px-2 py-1">
                                 该对象所属的父级已被选中，无需单独选择
                               </TooltipContent>
                             </Tooltip>
@@ -720,19 +728,19 @@ export function DeviceMultiSelectorModal({
                             <Checkbox
                               checked={isChecked}
                               onCheckedChange={() => toggleDevice(device.id)}
-                              className="rounded-[2px] data-[state=unchecked]:border-[#D9D9D9]"
+                              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                             />
                           )}
                         </div>
                         <div className="flex-1 min-w-0 flex items-center gap-2">
-                          <Monitor className="w-4 h-4 text-[#8C8C8C] shrink-0" />
+                          <Monitor className="w-4 h-4 text-[#6F7785] shrink-0" />
                           <DeviceTypeBadge type={device.type} />
-                          <span className="text-[14px] text-[#262626] truncate">{device.name}</span>
+                          <span className="text-[14px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
                         <div className="w-[90px] shrink-0">
                           <StatusBadge status={device.status} />
                         </div>
-                        <div className="w-[80px] shrink-0 text-[14px] text-[#8C8C8C] truncate">
+                        <div className="w-[80px] shrink-0 text-[14px] text-[#6F7785] truncate">
                           {device.groupName}
                         </div>
                       </div>
@@ -741,16 +749,16 @@ export function DeviceMultiSelectorModal({
                 </ScrollArea>
 
                 {/* 表格底部分页 */}
-                <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#F0F0F0] shrink-0 bg-white">
-                  <span className="text-[14px] text-[#8C8C8C]">
+                <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#E1E5EB] shrink-0 bg-white">
+                  <span className="text-[14px] text-[#6F7785]">
                     共 {filteredDevices.length} 项
                   </span>
                   <div className="flex items-center gap-1">
-                    <button className="w-7 h-7 flex items-center justify-center rounded-[4px] text-[#8C8C8C] hover:bg-[#F5F5F5] disabled:opacity-40" disabled>
+                    <button className="w-7 h-7 flex items-center justify-center rounded-[2px] text-[#6F7785] hover:bg-[#EDF1F7] disabled:opacity-40" disabled>
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <button className="w-7 h-7 flex items-center justify-center rounded-[4px] bg-[#1890FF] text-white text-[12px] font-medium">1</button>
-                    <button className="w-7 h-7 flex items-center justify-center rounded-[4px] text-[#595959] hover:bg-[#F5F5F5] text-[12px]" disabled={filteredDevices.length <= 10}>
+                    <button className="w-7 h-7 flex items-center justify-center rounded-[2px] bg-[#1C6EFF] text-white text-[12px] font-medium">1</button>
+                    <button className="w-7 h-7 flex items-center justify-center rounded-[2px] text-[#2F3540] hover:bg-[#EDF1F7] text-[12px]" disabled={filteredDevices.length <= 10}>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -760,14 +768,14 @@ export function DeviceMultiSelectorModal({
           </div>
 
           {/* ===== 右侧：已选区 ===== */}
-          <div className="w-[280px] shrink-0 flex flex-col border border-[#D9D9D9] rounded-[4px] overflow-hidden">
+          <div className="w-[280px] shrink-0 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 已选标题栏 */}
             <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
-              <span className="text-[14px] font-medium text-[#262626] leading-none">
-                已选(<span className="text-[#1890FF]">{selectedCount}</span>)
+              <span className="text-[14px] font-semibold text-[#2F3540] leading-none">
+                已选(<span className="text-[#1C6EFF]">{selectedCount}</span>)
               </span>
               <button
-                className="flex items-center gap-1 text-[#8C8C8C] hover:text-[#CF171D] transition-colors disabled:opacity-40"
+                className="flex items-center gap-1 text-[#6F7785] hover:text-[#CF171D] transition-colors disabled:opacity-40"
                 onClick={clearAll}
                 disabled={effectiveSelectedDeviceIds.size === 0}
               >
@@ -783,9 +791,9 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索已选设备"
                   value={selectedSearchKeyword}
                   onChange={e => setSelectedSearchKeyword(e.target.value)}
-                  className="w-full h-[28px] pl-3 pr-8 text-[12px] bg-white border border-[#D9D9D9] rounded-[4px] focus:border-[#1890FF] outline-none placeholder:text-[#BFBFBF] transition-colors text-[#262626]"
+                  className="w-full h-[28px] pl-3 pr-8 text-[12px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
                 />
-                <Search className="w-3 h-3 text-[#BFBFBF] absolute right-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3 h-3 text-[#8F959E] absolute right-2.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
@@ -793,7 +801,7 @@ export function DeviceMultiSelectorModal({
             <ScrollArea className="flex-1">
               <div className="py-1">
                 {effectiveSelectedDeviceIds.size === 0 && (
-                  <div className="py-16 text-center text-[14px] text-[#BFBFBF]">
+                  <div className="py-16 text-center text-[14px] text-[#8F959E]">
                     暂无已选设备
                   </div>
                 )}
@@ -801,13 +809,13 @@ export function DeviceMultiSelectorModal({
                 {filteredSelectedItems.groups.map(group => (
                   <div
                     key={group.id}
-                    className="flex items-center gap-2 px-3 h-[36px] hover:bg-[#F5F5F5] group transition-colors"
+                    className="flex items-center gap-2 px-3 h-[36px] hover:bg-[#F7F9FC] group transition-colors"
                   >
                     <Folder className="w-3.5 h-3.5 text-[#FFB020] shrink-0" />
-                    <span className="flex-1 min-w-0 text-[14px] text-[#1890FF] font-medium truncate">{group.name}</span>
-                    <span className="text-[12px] text-[#8C8C8C] shrink-0">-</span>
+                    <span className="flex-1 min-w-0 text-[14px] text-[#1C6EFF] font-medium truncate">{group.name}</span>
+                    <span className="text-[12px] text-[#6F7785] shrink-0">-</span>
                     <button
-                      className="w-4 h-4 flex items-center justify-center text-[#BFBFBF] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                      className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
                       onClick={() => removeSelected(group.id, 'group')}
                     >
                       <X className="w-3 h-3" />
@@ -820,25 +828,25 @@ export function DeviceMultiSelectorModal({
                   return (
                     <div
                       key={device.id}
-                      className="flex items-center gap-2 px-3 h-[36px] hover:bg-[#F5F5F5] group transition-colors"
+                      className="flex items-center gap-2 px-3 h-[36px] hover:bg-[#F7F9FC] group transition-colors"
                     >
                       {/* 备设备缩进+L型虚线 */}
                       {isBackup && (
                         <div className="w-4 shrink-0 flex flex-col items-center relative h-[36px]">
-                          <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#BFBFBF]" />
-                          <div className="absolute top-1/2 left-0 w-2 h-px border-t border-dashed border-[#BFBFBF]" />
+                          <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#8F959E]" />
+                          <div className="absolute top-1/2 left-0 w-2 h-px border-t border-dashed border-[#8F959E]" />
                         </div>
                       )}
-                      <Monitor className="w-3.5 h-3.5 text-[#8C8C8C] shrink-0" />
+                      <Monitor className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
                       <div className="flex-1 min-w-0 flex flex-col">
                         <div className="flex items-center gap-1">
                           <DeviceTypeBadge type={device.type} />
-                          <span className="text-[14px] text-[#262626] truncate">{device.name}</span>
+                          <span className="text-[14px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
-                        <span className="text-[12px] text-[#8C8C8C] truncate">/{device.groupName}</span>
+                        <span className="text-[12px] text-[#6F7785] truncate">/{device.groupName}</span>
                       </div>
                       <button
-                        className="w-4 h-4 flex items-center justify-center text-[#BFBFBF] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                        className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
                         onClick={() => removeSelected(device.id, 'device')}
                       >
                         <X className="w-3 h-3" />
@@ -852,21 +860,21 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 底栏 64px ===== */}
-        <div className="flex items-center justify-between px-4 h-[64px] border-t border-[#F0F0F0] shrink-0">
-          <button className="flex items-center gap-1.5 h-[32px] px-3 text-[14px] text-[#595959] border border-[#D9D9D9] rounded-[2px] hover:border-[#1890FF] hover:text-[#1890FF] transition-colors">
+        <div className="flex items-center justify-between px-4 h-[64px] border-t border-[#E1E5EB] shrink-0">
+          <button className="flex items-center gap-1.5 h-[32px] px-3 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
             <HelpCircle className="w-3.5 h-3.5" />
             设备列表
             <ExternalLink className="w-3 h-3" />
           </button>
           <div className="flex items-center gap-2">
             <button
-              className="h-[32px] px-4 text-[14px] rounded-[2px] border border-[#D9D9D9] text-[#595959] hover:border-[#1890FF] hover:text-[#1890FF] transition-colors"
+              className="h-[32px] px-4 text-[14px] rounded-[2px] border border-[#D3D7DE] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors"
               onClick={handleCancel}
             >
               取消
             </button>
             <button
-              className="h-[32px] px-4 text-[14px] rounded-[2px] bg-[#1890FF] text-white hover:bg-[#0E7FD9] transition-colors"
+              className="h-[32px] px-4 text-[14px] rounded-[2px] bg-[#1C6EFF] text-white hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
               onClick={handleConfirm}
             >
               确定
@@ -891,14 +899,14 @@ export function DeviceMultiSelectorDemo() {
   return (
     <div>
       <div className="mb-4">
-        <h2 className="text-[16px] font-semibold text-[#262626] mb-2">设备多选（基础版）</h2>
-        <p className="text-[14px] text-[#8C8C8C] mb-4">
+        <h2 className="text-[16px] font-semibold text-[#2F3540] mb-2">设备多选（基础版）</h2>
+        <p className="text-[14px] text-[#6F7785] mb-4">
           点击下方按钮打开设备选择弹窗，支持按分组批量选择设备、主备设备联动选择。
         </p>
       </div>
 
       <button
-        className="inline-flex items-center gap-2 px-4 py-2 bg-[#1890FF] text-white text-[14px] rounded-[2px] hover:bg-[#0E7FD9] transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C6EFF] text-white text-[14px] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
         onClick={() => setModalOpen(true)}
       >
         <Plus className="w-4 h-4" />
@@ -908,7 +916,7 @@ export function DeviceMultiSelectorDemo() {
       {/* 已选结果展示 */}
       {selectedResult && selectedResult.length > 0 && (
         <div className="mt-4">
-          <div className="text-[14px] text-[#8C8C8C] mb-2">已选择的设备：</div>
+          <div className="text-[14px] text-[#6F7785] mb-2">已选择的设备：</div>
           <div className="flex flex-wrap gap-2">
             {selectedResult.map(id => {
               const device = DEVICES.find(d => d.id === id);
@@ -916,11 +924,11 @@ export function DeviceMultiSelectorDemo() {
               return (
                 <span
                   key={id}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#E6F7FF] text-[#1890FF] text-[14px] rounded-[4px]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#E8F4FF] text-[#1C6EFF] text-[14px] rounded-[2px]"
                 >
                   {device.type && <DeviceTypeBadge type={device.type} />}
                   {device.name}
-                  <span className="text-[#8C8C8C]">({device.groupName})</span>
+                  <span className="text-[#6F7785]">({device.groupName})</span>
                 </span>
               );
             })}
