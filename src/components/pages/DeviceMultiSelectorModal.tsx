@@ -13,7 +13,6 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import {
   Search,
   ChevronRight,
-  ChevronDown,
   ChevronLeft,
   X,
   Trash2,
@@ -188,7 +187,11 @@ function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
   );
 }
 
-// ========== 树节点组件 ==========
+// ========== 树节点组件（SeerDesign 树选择规范） ==========
+// 节点高度: 32px, 字号: 12px, 层级缩进: 16px
+// 展开/收起: 方形加减号 16×16, 连接线: graphite-l30 #E1E5EB
+// 选中态: bg blue-l50 #E8F4FF, 文字 blue #1C6EFF
+// 悬浮态: bg graphite-l50 #F7F9FC
 
 function TreeNodeItem({
   node,
@@ -228,35 +231,36 @@ function TreeNodeItem({
   // 高亮（激活态）
   const isActive = selectedGroups.has(node.id);
 
-  // 树连线参数
-  const INDENT = 20; // 每层缩进
-  const LINE_LEFT_OFFSET = 12; // 最左侧起始偏移
-  const H_LINE_WIDTH = 12; // 水平线宽度
+  // SeerDesign 树连线参数
+  const INDENT = 16; // 每层缩进
+  const BASE_OFFSET = 12; // 面板左内边距基准
+  const LINE_CENTER = 8; // 连接线在缩进区域中心位置(16/2=8)
+  const SWITCHER_W = 20; // switcher容器宽度
+
+  // paddingLeft = 面板padding + 层级缩进空间
+  const contentPadLeft = BASE_OFFSET + depth * INDENT;
 
   return (
     <div>
       <div
-        className={`relative flex items-center gap-1 h-[36px] pr-3 cursor-pointer transition-colors ${
+        className={`relative flex items-center h-[32px] pr-2 cursor-pointer transition-colors ${
           isActive
             ? 'bg-[#E8F4FF]'
             : 'hover:bg-[#F7F9FC]'
         } ${isDisabled ? 'opacity-40 pointer-events-none' : ''}`}
-        style={{ paddingLeft: `${depth * INDENT + LINE_LEFT_OFFSET + H_LINE_WIDTH + 4}px` }}
+        style={{ paddingLeft: `${contentPadLeft}px` }}
         onClick={() => {
-          if (hasChildren) {
-            onToggleExpand(node.id);
-          }
           if (!isRoot && !isDisabled) {
             onToggleGroup(node.id);
           }
         }}
       >
-        {/* 激活态左侧2px竖条 */}
+        {/* 激活态左侧2px竖条 - SeerDesign selected */}
         {isActive && (
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1C6EFF]" />
         )}
 
-        {/* 树连线 */}
+        {/* 树连线 - SeerDesign: 连接线 graphite-l30 #E1E5EB 实线 */}
         {!isRoot && (
           <>
             {/* 祖先层的垂直连线 */}
@@ -264,9 +268,9 @@ function TreeNodeItem({
               showLine && (
                 <div
                   key={i}
-                  className="absolute w-px bg-[#D3D7DE]"
+                  className="absolute w-px bg-[#E1E5EB]"
                   style={{
-                    left: `${i * INDENT + LINE_LEFT_OFFSET + 6}px`,
+                    left: `${BASE_OFFSET + i * INDENT + LINE_CENTER}px`,
                     top: 0,
                     bottom: 0,
                   }}
@@ -275,50 +279,58 @@ function TreeNodeItem({
             ))}
             {/* 当前层的垂直连线（非末项延伸到下方，末项只到中间） */}
             <div
-              className="absolute w-px bg-[#D3D7DE]"
+              className="absolute w-px bg-[#E1E5EB]"
               style={{
-                left: `${(depth - 1) * INDENT + LINE_LEFT_OFFSET + 6}px`,
+                left: `${BASE_OFFSET + (depth - 1) * INDENT + LINE_CENTER}px`,
                 top: 0,
                 bottom: isLast ? '50%' : 0,
               }}
             />
-            {/* 水平连线（从垂直线到节点） */}
+            {/* 水平连线（从垂直线到switcher区域） */}
             <div
-              className="absolute h-px bg-[#D3D7DE]"
+              className="absolute h-px bg-[#E1E5EB]"
               style={{
-                left: `${(depth - 1) * INDENT + LINE_LEFT_OFFSET + 6}px`,
+                left: `${BASE_OFFSET + (depth - 1) * INDENT + LINE_CENTER}px`,
                 top: '50%',
-                width: `${H_LINE_WIDTH}px`,
+                width: `${contentPadLeft - (BASE_OFFSET + (depth - 1) * INDENT + LINE_CENTER)}px`,
               }}
             />
           </>
         )}
 
-        {/* 展开箭头 */}
-        {hasChildren ? (
-          <button
-            className="w-4 h-4 flex items-center justify-center shrink-0"
-            onClick={e => {
-              e.stopPropagation();
-              onToggleExpand(node.id);
-            }}
-          >
-            {isExpanded ? (
-              <ChevronDown className="w-3 h-3 text-[#6F7785]" />
-            ) : (
-              <ChevronRight className="w-3 h-3 text-[#6F7785]" />
-            )}
-          </button>
-        ) : (
-          <span className="w-4 shrink-0" />
-        )}
+        {/* 展开/收起 switcher - SeerDesign: 方形加减号 16×16, 容器 20×32 */}
+        <div className="shrink-0 flex items-center justify-center" style={{ width: SWITCHER_W, height: 32 }}>
+          {hasChildren ? (
+            <button
+              className="w-4 h-4 flex items-center justify-center rounded-[2px] border border-[#D3D7DE] bg-[#F7F9FC] hover:bg-[#EDF1F7] transition-colors"
+              onClick={e => {
+                e.stopPropagation();
+                onToggleExpand(node.id);
+              }}
+            >
+              {isExpanded ? (
+                <svg width="8" height="2" viewBox="0 0 8 2" fill="none">
+                  <path d="M0 1H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                  <path d="M0 4H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M4 0V8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              )}
+            </button>
+          ) : (
+            // 叶子节点保留switcher占位
+            <span className="w-4 h-4" />
+          )}
+        </div>
 
-        {/* Checkbox（非根节点） */}
+        {/* Checkbox（非根节点） - SeerDesign: 16×16 圆角2px */}
         {!isRoot && (
           isDisabled ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <div>
+                <div className="shrink-0">
                   <Checkbox
                     checked={false}
                     disabled
@@ -341,11 +353,12 @@ function TreeNodeItem({
           )
         )}
 
-        {/* 文件夹图标 #FFB020 */}
+        {/* 文件夹图标 - SeerDesign: 16×16 节点图标 graphite-d20 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon-folder.svg" alt="" className="w-4 h-4 shrink-0" />
+        <img src="/icon-folder.svg" alt="" className="w-4 h-4 shrink-0 ml-1" />
 
-        <span className={`text-[14px] leading-[22px] truncate ${isActive ? 'text-[#1C6EFF] font-semibold' : 'text-[#2F3540]'}`}>
+        {/* 节点文字 - SeerDesign: 12px/400, 选中态 blue 12px/600 */}
+        <span className={`text-[12px] leading-[20px] truncate ml-1 ${isActive ? 'text-[#1C6EFF] font-semibold' : 'text-[#2F3540]'}`}>
           {node.name}
         </span>
       </div>
