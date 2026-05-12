@@ -188,10 +188,16 @@ function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
 }
 
 // ========== 树节点组件（SeerDesign 树选择规范） ==========
-// 节点高度: 32px, 字号: 12px, 层级缩进: 16px
-// 展开/收起: 方形加减号 16×16, 连接线: graphite-l30 #E1E5EB
+// 节点高度: 32px, 字号: 12px
+// 展开/收起: 方形加减号 16×16, 位于竖线上
+// 连接线: graphite-l30 #E1E5EB 实线
 // 选中态: bg blue-l50 #E8F4FF, 文字 blue #1C6EFF
 // 悬浮态: bg graphite-l50 #F7F9FC
+//
+// 布局说明:
+// 一级(root): [switcher +/-][checkbox][icon][name]
+// 二级+:     [祖先竖线...][竖线+/-按钮在竖线上][水平连线][checkbox][icon][name]
+// 竖线从根节点checkbox下方开始延伸
 
 function TreeNodeItem({
   node,
@@ -231,18 +237,44 @@ function TreeNodeItem({
   // 高亮（激活态）
   const isActive = selectedGroups.has(node.id);
 
-  // SeerDesign 树连线参数
-  // 缩进=20px: 使子级checkbox与父级folder图标纵向对齐
-  // 对齐推导: parent [switcher 20][checkbox 16][gap 4][folder] → child checkbox起点 = parent folder起点
-  // depth0: pad=12, switcher 12-32, checkbox 32-48, folder 52-68
-  // depth1: pad=32, switcher 32-52, checkbox 52-68 ← 与父级folder 52对齐 ✓
-  const INDENT = 20; // 每层缩进（含switcher+checkbox对齐父级icon）
-  const BASE_OFFSET = 12; // 面板左内边距基准
-  const LINE_CENTER = 10; // 连接线在缩进区域中心位置(20/2=10)
-  const SWITCHER_W = 20; // switcher容器宽度
+  // ===== SeerDesign 树连线参数 =====
+  // 根节点布局: BASE_OFFSET(12) + switcher(20) + checkbox(16) = 48
+  // 根节点checkbox中心 = 12 + 20 + 8 = 40 → 竖线起点
+  // 子节点: +/-按钮在竖线上(覆盖竖线), 水平连线到checkbox
+  const BASE_OFFSET = 12;
+  const SWITCHER_W = 20;
+  const CHECKBOX_W = 16;
+  const BUTTON_SIZE = 16; // +/- 按钮尺寸
+  const H_BRANCH = 8;     // 水平连线长度(按钮右边缘到checkbox左边缘)
 
-  // paddingLeft = 面板padding + 层级缩进空间
-  const contentPadLeft = BASE_OFFSET + depth * INDENT;
+  // 根节点checkbox中心x = 面板padding + switcher + checkbox/2
+  const ROOT_LINE_X = BASE_OFFSET + SWITCHER_W + CHECKBOX_W / 2; // = 40
+
+  // 每层缩进量 = 从父级line_x到子级line_x的距离
+  // 子级checkbox中心 = 父级line_x + BUTTON_SIZE/2 + H_BRANCH + CHECKBOX_W/2
+  // 子级line_x = 父级line_x + BUTTON_SIZE/2 + H_BRANCH + CHECKBOX_W/2
+  const INDENT = BUTTON_SIZE / 2 + H_BRANCH + CHECKBOX_W / 2; // = 8 + 8 + 8 = 24
+
+  // 当前节点的竖线x位置（用于子节点的连线）
+  // depth0: ROOT_LINE_X=40, depth1: 40+24=64, depth2: 40+48=88
+  const ownLineX = ROOT_LINE_X + depth * INDENT;
+
+  // 非根节点的paddingLeft = 父级竖线x + BUTTON_SIZE/2 + H_BRANCH
+  // = ownLineX - CHECKBOX_W/2
+  const contentPadLeft = isRoot ? BASE_OFFSET : ownLineX - CHECKBOX_W / 2;
+
+  // +/- 按钮SVG图标
+  const minusIcon = (
+    <svg width="8" height="2" viewBox="0 0 8 2" fill="none">
+      <path d="M0 1H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+  const plusIcon = (
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+      <path d="M0 4H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M4 0V8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
 
   return (
     <div>
@@ -264,7 +296,7 @@ function TreeNodeItem({
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1C6EFF]" />
         )}
 
-        {/* 树连线 - SeerDesign: 连接线 graphite-l30 #E1E5EB 实线 */}
+        {/* ===== 树连线 - SeerDesign: #E1E5EB 实线 ===== */}
         {!isRoot && (
           <>
             {/* 祖先层的垂直连线 */}
@@ -274,60 +306,93 @@ function TreeNodeItem({
                   key={i}
                   className="absolute w-px bg-[#E1E5EB]"
                   style={{
-                    left: `${BASE_OFFSET + i * INDENT + LINE_CENTER}px`,
+                    left: `${ROOT_LINE_X + i * INDENT}px`,
                     top: 0,
                     bottom: 0,
                   }}
                 />
               )
             ))}
-            {/* 当前层的垂直连线（非末项延伸到下方，末项只到中间） */}
+            {/* 当前层从父级延伸下来的竖线 */}
             <div
               className="absolute w-px bg-[#E1E5EB]"
               style={{
-                left: `${BASE_OFFSET + (depth - 1) * INDENT + LINE_CENTER}px`,
+                left: `${ROOT_LINE_X + (depth - 1) * INDENT}px`,
                 top: 0,
                 bottom: isLast ? '50%' : 0,
               }}
             />
-            {/* 水平连线（从垂直线到switcher区域） */}
+            {/* +/- 按钮放在竖线上（覆盖竖线的交汇点） */}
+            {hasChildren ? (
+              <button
+                className="absolute flex items-center justify-center rounded-[2px] border border-[#D3D7DE] bg-white hover:bg-[#F7F9FC] transition-colors z-[1]"
+                style={{
+                  width: BUTTON_SIZE,
+                  height: BUTTON_SIZE,
+                  left: `${ROOT_LINE_X + (depth - 1) * INDENT - BUTTON_SIZE / 2}px`,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                }}
+                onClick={e => {
+                  e.stopPropagation();
+                  onToggleExpand(node.id);
+                }}
+              >
+                {isExpanded ? minusIcon : plusIcon}
+              </button>
+            ) : (
+              // 叶子节点：竖线上不显示按钮，用小圆点标记连接点
+              <div
+                className="absolute w-[4px] h-[4px] rounded-full bg-[#E1E5EB] z-[1]"
+                style={{
+                  left: `${ROOT_LINE_X + (depth - 1) * INDENT - 2}px`,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                }}
+              />
+            )}
+            {/* 水平连线（从竖线/按钮右边缘到checkbox） */}
             <div
               className="absolute h-px bg-[#E1E5EB]"
               style={{
-                left: `${BASE_OFFSET + (depth - 1) * INDENT + LINE_CENTER}px`,
+                left: `${ROOT_LINE_X + (depth - 1) * INDENT + BUTTON_SIZE / 2}px`,
                 top: '50%',
-                width: `${contentPadLeft - (BASE_OFFSET + (depth - 1) * INDENT + LINE_CENTER)}px`,
+                width: `${H_BRANCH}px`,
               }}
             />
           </>
         )}
 
-        {/* 展开/收起 switcher - SeerDesign: 方形加减号 16×16, 容器 20×32 */}
-        <div className="shrink-0 flex items-center justify-center" style={{ width: SWITCHER_W, height: 32 }}>
-          {hasChildren ? (
-            <button
-              className="w-4 h-4 flex items-center justify-center rounded-[2px] border border-[#D3D7DE] bg-[#F7F9FC] hover:bg-[#EDF1F7] transition-colors"
-              onClick={e => {
-                e.stopPropagation();
-                onToggleExpand(node.id);
-              }}
-            >
-              {isExpanded ? (
-                <svg width="8" height="2" viewBox="0 0 8 2" fill="none">
-                  <path d="M0 1H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              ) : (
-                <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                  <path d="M0 4H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
-                  <path d="M4 0V8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              )}
-            </button>
-          ) : (
-            // 叶子节点保留switcher占位
-            <span className="w-4 h-4" />
-          )}
-        </div>
+        {/* 根节点: 独立switcher区域 */}
+        {isRoot && (
+          <div className="shrink-0 flex items-center justify-center" style={{ width: SWITCHER_W, height: 32 }}>
+            {hasChildren ? (
+              <button
+                className="w-4 h-4 flex items-center justify-center rounded-[2px] border border-[#D3D7DE] bg-[#F7F9FC] hover:bg-[#EDF1F7] transition-colors"
+                onClick={e => {
+                  e.stopPropagation();
+                  onToggleExpand(node.id);
+                }}
+              >
+                {isExpanded ? minusIcon : plusIcon}
+              </button>
+            ) : (
+              <span className="w-4 h-4" />
+            )}
+          </div>
+        )}
+
+        {/* 根节点展开时: 竖线从checkbox下方延伸（到子节点区域） */}
+        {isRoot && hasChildren && isExpanded && (
+          <div
+            className="absolute w-px bg-[#E1E5EB]"
+            style={{
+              left: `${ROOT_LINE_X}px`,
+              top: '50%',
+              bottom: 0,
+            }}
+          />
+        )}
 
         {/* Checkbox - SeerDesign: 16×16 圆角2px */}
         {isDisabled ? (
@@ -355,7 +420,7 @@ function TreeNodeItem({
             />
           )}
 
-        {/* 文件夹图标 - SeerDesign: 16×16 节点图标 graphite-d20 */}
+        {/* 文件夹图标 - SeerDesign: 16×16 节点图标 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-folder.svg" alt="" className="w-4 h-4 shrink-0 ml-1" />
 
@@ -374,7 +439,10 @@ function TreeNodeItem({
               node={child}
               depth={depth + 1}
               isLast={index === node.children!.length - 1}
-              parentLines={depth === 0 ? [] : [...parentLines, !isLast]}
+              parentLines={isRoot
+                ? []  // 根节点的子级: 根自身不产生parentLine(竖线由子级自己渲染)
+                : [...parentLines, !isLast]
+              }
               effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
               selectedGroups={selectedGroups}
               disabledGroups={disabledGroups}
@@ -760,14 +828,6 @@ export function DeviceMultiSelectorModal({
                           isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
                         }`}
                       >
-                        {/* 备设备缩进+L型虚线 */}
-                        {isBackup && (
-                          <div className="w-6 shrink-0 flex flex-col items-center relative h-[48px] -mr-1">
-                            <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#8F959E]" />
-                            <div className="absolute top-1/2 left-0 w-3 h-px border-t border-dashed border-[#8F959E]" />
-                          </div>
-                        )}
-
                         <div className="w-10 shrink-0 flex items-center justify-center">
                           {isDisabledByGroup ? (
                             <Tooltip>
@@ -795,6 +855,15 @@ export function DeviceMultiSelectorModal({
                         <div className="flex-1 min-w-0 flex items-center gap-2">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
+                          {/* 备设备：实线灰色L型连线，在设备图标右侧，连接上方和右侧 */}
+                          {isBackup && (
+                            <span className="relative shrink-0" style={{ width: 12, height: 48 }}>
+                              {/* 竖线：从行顶到行中，连接上方主设备 */}
+                              <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
+                              {/* 横线：从竖线向右，连接到备设备信息 */}
+                              <span className="absolute h-px bg-[#8F959E]" style={{ left: 0, top: '50%', width: 12 }} />
+                            </span>
+                          )}
                           <DeviceTypeBadge type={device.type} />
                           <span className="text-[14px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
@@ -892,15 +961,17 @@ export function DeviceMultiSelectorModal({
                       key={device.id}
                       className="flex items-center gap-2 px-3 h-[36px] hover:bg-[#F7F9FC] group transition-colors"
                     >
-                      {/* 备设备缩进+L型虚线 */}
-                      {isBackup && (
-                        <div className="w-4 shrink-0 flex flex-col items-center relative h-[36px]">
-                          <div className="absolute top-0 bottom-1/2 w-px border-l border-dashed border-[#8F959E]" />
-                          <div className="absolute top-1/2 left-0 w-2 h-px border-t border-dashed border-[#8F959E]" />
-                        </div>
-                      )}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/icon-device.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
+                      {/* 备设备：实线灰色L型连线，在设备图标右侧，连接上方和右侧 */}
+                      {isBackup && (
+                        <span className="relative shrink-0" style={{ width: 8, height: 36 }}>
+                          {/* 竖线：从行顶到行中，连接上方主设备 */}
+                          <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
+                          {/* 横线：从竖线向右，连接到备设备信息 */}
+                          <span className="absolute h-px bg-[#8F959E]" style={{ left: 0, top: '50%', width: 8 }} />
+                        </span>
+                      )}
                       <div className="flex-1 min-w-0 flex flex-col">
                         <div className="flex items-center gap-1">
                           <DeviceTypeBadge type={device.type} />
