@@ -1381,7 +1381,7 @@ function DemoContent() {
       <div className="mb-6">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">高级搜索（筛选面板）</h3>
         {/* 体验Tips */}
-        <div className="mb-3 text-[12px] leading-[20px] text-[#6F7785]">
+        <div className="mb-3 text-[12px] leading-[20px] text-[#6F7785] bg-[#F7F9FC] rounded-[2px] px-3 py-2">
           <div className="font-semibold text-[#454C59] mb-1">体验Tips:</div>
           <div>1.直接点击高级搜索框，在面板中点击筛选项后，录入筛选信息（可切换运算符）。</div>
           <div>2.直接在框内输入关键字，触发关键字搜索。</div>
