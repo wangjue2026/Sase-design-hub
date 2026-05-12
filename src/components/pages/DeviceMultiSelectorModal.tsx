@@ -1120,7 +1120,7 @@ export function DeviceMultiSelectorModal({
                         <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] text-center">-</span>
                         <div className="w-[32px] shrink-0 flex items-center justify-center">
                           <button
-                            className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all"
+                            className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] transition-colors"
                             onClick={() => removeSelected(group.id, 'group')}
                           >
                             <X className="w-3 h-3" />
@@ -1152,7 +1152,7 @@ export function DeviceMultiSelectorModal({
                           <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">/{device.groupName}</span>
                           <div className="w-[32px] shrink-0 flex items-center justify-center">
                             <button
-                              className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all"
+                              className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] transition-colors"
                               onClick={() => removeSelected(device.id, 'device')}
                             >
                               <X className="w-3 h-3" />
