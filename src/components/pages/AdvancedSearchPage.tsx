@@ -1416,6 +1416,7 @@ export function AdvancedSearchPage() {
       <div className="bg-white rounded-[2px] flex flex-col h-full">
         <PageHeader
           title="高级搜索"
+          description="将多个筛选条件集成在一个搜索框里，可以选择或输入不同的筛选类型和对应的选项进行统一搜索，满足多条件联级筛选。"
           tabs={pageTabs}
           activeTab={activeTab}
           onTabChange={setActiveTab}

@@ -10,55 +10,48 @@ export interface TabItem {
 
 export interface PageHeaderProps {
   title: string;
+  description?: string;
   tabs: TabItem[];
   activeTab: string;
   onTabChange: (value: string) => void;
 }
 
-// 通用页头组件 - 标题 + Tab 布局
-export function PageHeader({ title, tabs, activeTab, onTabChange }: PageHeaderProps) {
+// 通用页头组件 - 标题 + 描述 + 圆角Tab布局
+export function PageHeader({ title, description, tabs, activeTab, onTabChange }: PageHeaderProps) {
   return (
-    <div className="page-header bg-white">
-      {/* 标题区与 Tab 区 */}
-      <div className="flex items-center h-12 px-3">
-        {/* 页面标题 */}
-        <h1 className="text-[16px] font-semibold text-[#2F3540] shrink-0">
-          {title}
-        </h1>
-        
-        {/* 标题与 Tab 之间的分隔线 */}
-        <div className="h-4 w-px bg-[#E1E5EB] mx-3" />
-        
-        {/* Tab 选项卡 */}
-        <div className="flex items-center h-12 gap-4">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.value;
-            return (
-              <button
-                key={tab.value}
-                onClick={() => !tab.disabled && onTabChange(tab.value)}
-                className={cn(
-                  "relative h-12 flex items-center text-[14px] transition-colors",
-                  tab.disabled
-                    ? "text-[#C0C4CC] cursor-not-allowed"
-                    : isActive
-                      ? "text-[#1C6EFF] font-medium"
-                      : "text-[#2F3540] font-normal hover:text-[#1C6EFF]"
-                )}
-              >
-                {tab.label}
-                {/* 选中态底部下划线 */}
-                {isActive && !tab.disabled && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1C6EFF] rounded-full" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+    <div className="bg-white px-4 pt-4 pb-0">
+      {/* 标题 */}
+      <h1 className="text-[16px] font-semibold text-[#2F3540] leading-[24px]">
+        {title}
+      </h1>
+
+      {/* 描述文案 */}
+      <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
+        {description || '描述文案待补充'}
+      </p>
+
+      {/* 圆角Tab栏 */}
+      <div className="mt-3 flex items-center bg-[#EDF1F7] rounded-[6px] p-[3px] w-fit">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.value;
+          return (
+            <button
+              key={tab.value}
+              onClick={() => !tab.disabled && onTabChange(tab.value)}
+              className={cn(
+                "px-3 py-1 text-[12px] leading-[20px] rounded-[4px] transition-colors",
+                tab.disabled
+                  ? "text-[#C0C4CC] cursor-not-allowed"
+                  : isActive
+                    ? "bg-[#1C6EFF] text-white font-medium"
+                    : "text-[#454C59] font-normal hover:text-[#1C6EFF]"
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
-      
-      {/* 标题栏底部分割线 */}
-      <div className="h-px bg-[#E1E5EB]" />
     </div>
   );
 }
