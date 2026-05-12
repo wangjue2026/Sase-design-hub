@@ -236,15 +236,10 @@ function StatusBadge({ status }: { status: DeviceItem['status'] }) {
 
 // 主/备标签：主=蓝字#1C6EFF背景#E8F4FF, 备=绿字#12A679背景#E6F9F0
 function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
-  if (!type) return null;
-  const isMaster = type === '主';
+  if (!type || type === '主') return null;
   return (
     <span
-      className={`inline-flex items-center justify-center px-1 h-[18px] text-[12px] leading-[18px] font-medium rounded-[2px] shrink-0 ${
-        isMaster
-          ? 'bg-[#E8F4FF] text-[#1C6EFF]'
-          : 'bg-[#E6F9F0] text-[#12A679]'
-      }`}
+      className="inline-flex items-center justify-center px-1 h-[18px] text-[12px] leading-[18px] font-medium rounded-[2px] shrink-0 bg-[#E6F9F0] text-[#12A679]"
     >
       {type}
     </span>
