@@ -6,13 +6,13 @@ import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
 
 const pageTabs = [
+  { value: 'demo', label: '体验 DEMO' },
   { value: 'design-guide', label: '设计指南' },
-  { value: 'demo', label: '体验DEMO' },
   { value: 'comparison', label: '优势对比' },
 ];
 
 export function AuthorizationPage() {
-  const [activeTab, setActiveTab] = useState('design-guide');
+  const [activeTab, setActiveTab] = useState('demo');
   const isLoading = useTabLoading(activeTab);
 
   return (

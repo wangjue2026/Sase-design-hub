@@ -10,8 +10,8 @@ import { ContentLoading } from '@/components/ui/content-loading';
 
 // Tab配置
 const PAGE_TABS = [
-  { value: 'design-guide', label: '设计指南' },
   { value: 'demo', label: '体验 DEMO', disabled: true },
+  { value: 'design-guide', label: '设计指南' },
   { value: 'advantage', label: '优势对比', disabled: true },
 ];
 
@@ -424,7 +424,7 @@ function AdvantageContent() {
 }
 
 export function DeliveryPage() {
-  const [activeTab, setActiveTab] = useState('design-guide');
+  const [activeTab, setActiveTab] = useState('demo');
   const isLoading = useTabLoading(activeTab);
 
   return (
