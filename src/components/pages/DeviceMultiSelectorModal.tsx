@@ -17,10 +17,7 @@ import {
   ChevronLeft,
   X,
   Trash2,
-  FolderOpen,
-  Folder,
   Plus,
-  Monitor,
   ExternalLink,
   HelpCircle,
 } from 'lucide-react';
@@ -345,11 +342,8 @@ function TreeNodeItem({
         )}
 
         {/* 文件夹图标 #FFB020 */}
-        {hasChildren && isExpanded ? (
-          <FolderOpen className="w-4 h-4 text-[#FFB020] shrink-0" />
-        ) : (
-          <Folder className="w-4 h-4 text-[#FFB020] shrink-0" />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-folder.svg" alt="" className="w-4 h-4 shrink-0" />
 
         <span className={`text-[14px] leading-[22px] truncate ${isActive ? 'text-[#1C6EFF] font-semibold' : 'text-[#2F3540]'}`}>
           {node.name}
@@ -784,7 +778,8 @@ export function DeviceMultiSelectorModal({
                           )}
                         </div>
                         <div className="flex-1 min-w-0 flex items-center gap-2">
-                          <Monitor className="w-4 h-4 text-[#6F7785] shrink-0" />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
                           <DeviceTypeBadge type={device.type} />
                           <span className="text-[14px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
@@ -862,7 +857,8 @@ export function DeviceMultiSelectorModal({
                     key={group.id}
                     className="flex items-center gap-2 px-3 h-[36px] hover:bg-[#F7F9FC] group transition-colors"
                   >
-                    <Folder className="w-3.5 h-3.5 text-[#FFB020] shrink-0" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/icon-folder.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
                     <span className="flex-1 min-w-0 text-[14px] text-[#1C6EFF] font-medium truncate">{group.name}</span>
                     <span className="text-[12px] text-[#6F7785] shrink-0">-</span>
                     <button
@@ -888,7 +884,8 @@ export function DeviceMultiSelectorModal({
                           <div className="absolute top-1/2 left-0 w-2 h-px border-t border-dashed border-[#8F959E]" />
                         </div>
                       )}
-                      <Monitor className="w-3.5 h-3.5 text-[#6F7785] shrink-0" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/icon-device.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
                       <div className="flex-1 min-w-0 flex flex-col">
                         <div className="flex items-center gap-1">
                           <DeviceTypeBadge type={device.type} />
