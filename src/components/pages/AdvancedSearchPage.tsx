@@ -1413,7 +1413,7 @@ export function AdvancedSearchPage() {
   return (
     <div className="flex flex-col h-full">
       {/* 整个页面为一个大白色卡片 */}
-      <div className="bg-white rounded-[2px] flex flex-col h-full">
+      <div className="bg-white rounded-[2px] flex-1 overflow-auto flex flex-col h-full">
         <PageHeader
           title="高级搜索"
           description="将多个筛选条件集成在一个搜索框里，可以选择或输入不同的筛选类型和对应的选项进行统一搜索，满足多条件联级筛选。"
@@ -1422,7 +1422,7 @@ export function AdvancedSearchPage() {
           onTabChange={setActiveTab}
         />
         {/* 内容区 */}
-        <div className="flex-1 overflow-auto p-4">
+        <div className="p-4">
           {isLoading ? (
             <ContentLoading />
           ) : (

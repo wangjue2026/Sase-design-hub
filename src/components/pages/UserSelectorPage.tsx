@@ -32,14 +32,14 @@ export function UserSelectorPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="bg-white rounded-[2px] flex flex-col h-full">
+      <div className="bg-white rounded-[2px] flex-1 overflow-auto flex flex-col h-full">
         <PageHeader
           title="用户选择器"
           tabs={pageTabs}
           activeTab={activeTab}
           onTabChange={setActiveTab}
         />
-        <div className="flex-1 overflow-auto p-4">
+        <div className="p-4">
           {isLoading ? (
             <ContentLoading />
           ) : (
