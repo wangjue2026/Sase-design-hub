@@ -1,0 +1,12 @@
+{
+  "elements": [
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/device-selector.html"
+      },
+      "title": "设备多选（基础版）",
+      "size": "web"
+    }
+  ]
+}

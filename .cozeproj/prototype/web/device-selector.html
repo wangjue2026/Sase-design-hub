@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色 (SeerDesign) === */
+      --color-primary:              #1C6EFF;
+      --color-primary-container:    #E8F4FF;
+      --color-on-primary:           #ffffff;
+      /* === 背景 / 表面 === */
+      --color-background:                 #F7F9FC;
+      --color-surface-container-lowest:   #FFFFFF;
+      --color-surface:                    #FFFFFF;
+      --color-surface-container:          #F0F3F8;
+      --color-surface-container-high:     #EDF1F7;
+      --color-surface-container-highest:  #E1E5EB;
+      /* === 文字 === */
+      --color-on-surface:           #2F3540;
+      --color-on-surface-variant:   #6F7785;
+      /* === 功能色 === */
+      --color-success:  #12A679;
+      --color-error:    #CF171D;
+      --color-warning:  #FDAA1D;
+      /* === 边框 === */
+      --color-outline:          #D3D7DE;
+      --color-outline-variant:  #E1E5EB;
+      /* === 圆角 === */
+      --radius-sm:   0.125rem;
+      --radius-md:   0.125rem;
+      --radius-lg:   0.25rem;
+      --radius-xl:   0.375rem;
+      --radius-2xl:  0.5rem;
+      --radius-full: 9999px;
+      /* === 阴影 === */
+      --shadow-card:   0 2px 8px rgba(0,0,0,0.08);
+      --shadow-float:  0 10px 25px rgba(0,0,0,0.12);
+      --shadow-dialog: 0 25px 50px rgba(0,0,0,0.16);
+      /* === 字体 === */
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+  </style>
+
+  <style>
+    /* 自定义checkbox样式 */
+    .custom-checkbox {
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      border: 1px solid #D3D7DE;
+      background: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .custom-checkbox.checked {
+      background: #1C6EFF;
+      border-color: #1C6EFF;
+    }
+    .custom-checkbox.checked::after {
+      content: '';
+      width: 8px;
+      height: 5px;
+      border-left: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+    .custom-checkbox.disabled {
+      background: #EDF1F7;
+      border-color: #D3D7DE;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    .custom-checkbox.indeterminate {
+      background: #1C6EFF;
+      border-color: #1C6EFF;
+    }
+    .custom-checkbox.indeterminate::after {
+      content: '';
+      width: 8px;
+      height: 2px;
+      background: #fff;
+      border-radius: 1px;
+    }
+
+    /* 树节点hover */
+    .tree-node:hover {
+      background: #F7F9FC;
+    }
+    .tree-node.active {
+      background: #E8F4FF;
+    }
+
+    /* 表格行hover */
+    .device-row:hover {
+      background: #F7F9FC;
+    }
+
+    /* 模态遮罩 */
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    /* 滚动条 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D3D7DE;
+      border-radius: 3px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #A1A7B3;
+    }
+
+    /* tooltip */
+    .tooltip-container {
+      position: relative;
+    }
+    .tooltip-container .tooltip-text {
+      display: none;
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 8px;
+      background: #2F3540;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 2px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 100;
+    }
+    .tooltip-container:hover .tooltip-text {
+      display: block;
+    }
+  </style>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件 -->
+  <header class="bg-surface sticky top-0 z-40 h-14 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield" class="text-primary w-5 h-5"></i>
+      <span class="font-semibold text-base">SASE Design Hub</span>
+    </div>
+    <nav class="flex items-center gap-1">
+      <a href="#" class="px-3 py-1.5 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-md transition-colors">首页</a>
+      <a href="#" class="px-3 py-1.5 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-md transition-colors">体验指南</a>
+      <a href="#" class="px-3 py-1.5 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-md transition-colors">业务规范</a>
+      <a href="#" class="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 rounded-md" aria-current="page">UI组件</a>
+      <a href="#" class="px-3 py-1.5 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-md transition-colors">工具与资源</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-medium">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 3.5rem)">
+    <aside class="w-60 shrink-0 bg-surface border-r border-outline-variant/20 overflow-y-auto">
+      <div class="p-3 space-y-0.5">
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="search" class="w-4 h-4"></i>高级搜索
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>设备选择器（多选）
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="check-square" class="w-4 h-4"></i>设备选择器（单选）
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="users" class="w-4 h-4"></i>用户选择器
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="table" class="w-4 h-4"></i>表格操作
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="file-text" class="w-4 h-4"></i>详情页
+        </a>
+      </div>
+    </aside>
+    <!-- @nav:end 导航组件 -->
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-4">
+      <!-- 白色卡片 -->
+      <div class="bg-surface rounded-[2px] shadow-card flex flex-col h-full">
+        <!-- 页头 -->
+        <div class="px-4 pt-4 pb-3">
+          <h1 class="text-lg font-semibold text-on-surface mb-3">设备选择器（多选）</h1>
+          <!-- Tabs -->
+          <div class="flex gap-1">
+            <button class="px-4 py-1.5 text-sm rounded-[18px] text-on-surface-variant hover:bg-surface-container transition-colors">设计指南</button>
+            <button class="px-4 py-1.5 text-sm rounded-[18px] bg-primary text-on-primary font-medium">体验DEMO</button>
+            <button class="px-4 py-1.5 text-sm rounded-[18px] text-on-surface-variant hover:bg-surface-container transition-colors">优势对比</button>
+          </div>
+        </div>
+        <div class="h-px bg-outline-variant mx-4"></div>
+
+        <!-- DEMO内容区 -->
+        <div class="flex-1 overflow-auto p-4">
+          <div class="mb-4">
+            <h2 class="text-base font-semibold text-on-surface mb-2">设备多选（基础版）</h2>
+            <p class="text-sm text-on-surface-variant mb-4">点击下方按钮打开设备选择弹窗，支持按分组批量选择设备、主备设备联动选择。</p>
+          </div>
+
+          <!-- 选择设备按钮 -->
+          <button id="openModalBtn" class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary text-sm rounded-[2px] hover:opacity-90 transition-opacity">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            选择设备
+          </button>
+
+          <!-- 已选结果展示 -->
+          <div id="selectedResult" class="mt-4 hidden">
+            <div class="text-sm text-on-surface-variant mb-2">已选择的设备：</div>
+            <div id="resultContent" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- @main-content:end -->
+  </div>
+
+  <!-- 设备多选弹窗 -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 modal-overlay hidden flex items-center justify-center">
+    <div class="bg-surface rounded-[2px] shadow-dialog w-[960px] max-h-[680px] flex flex-col" id="modalContent">
+      <!-- 弹窗标题栏 -->
+      <div class="flex items-center justify-between px-5 h-12 border-b border-outline-variant/20 shrink-0">
+        <h3 class="text-base font-semibold text-on-surface">选择设备</h3>
+        <button id="closeModalBtn" class="w-7 h-7 flex items-center justify-center rounded-[2px] text-on-surface-variant hover:bg-surface-container transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 弹窗主体 -->
+      <div class="flex flex-1 min-h-0">
+        <!-- 左侧待选区 -->
+        <div class="flex-1 flex flex-col border-r border-outline-variant/20">
+          <!-- 搜索框 -->
+          <div class="px-4 py-3 border-b border-outline-variant/10">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="searchInput" placeholder="搜索设备名称/分组" class="w-full h-8 pl-9 pr-3 text-sm bg-surface-container border-none rounded-[2px] focus:ring-2 focus:ring-primary/30 outline-none placeholder:text-on-surface-variant/50" />
+            </div>
+          </div>
+
+          <!-- 分组树 + 设备表格 -->
+          <div class="flex flex-1 min-h-0">
+            <!-- 分组树 -->
+            <div class="w-[200px] shrink-0 border-r border-outline-variant/10 overflow-y-auto custom-scroll">
+              <div class="py-2">
+                <!-- 根节点 / -->
+                <div class="tree-node flex items-center gap-1 px-3 py-1.5 cursor-pointer active" data-group="all" onclick="selectGroup(this, 'all')">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                  <span class="text-sm text-on-surface font-medium">/</span>
+                </div>
+
+                <!-- 未分类 -->
+                <div class="tree-node flex items-center gap-1.5 pl-7 pr-3 py-1.5 cursor-pointer tooltip-container" data-group="uncategorized" onclick="toggleGroupCheckbox(this, 'uncategorized')">
+                  <div class="custom-checkbox" id="chk-uncategorized"></div>
+                  <span class="text-sm text-on-surface">未分类</span>
+                </div>
+
+                <!-- 上海组 -->
+                <div class="tree-node flex items-center gap-1.5 pl-7 pr-3 py-1.5 cursor-pointer" data-group="shanghai" onclick="toggleGroupCheckbox(this, 'shanghai')">
+                  <div class="custom-checkbox" id="chk-shanghai"></div>
+                  <span class="text-sm text-on-surface">上海</span>
+                </div>
+
+                <!-- 广东组（可展开） -->
+                <div class="tree-node flex items-center gap-1 pl-5 pr-3 py-1.5 cursor-pointer" onclick="toggleExpand('guangdong')">
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-on-surface-variant shrink-0 transition-transform" id="arrow-guangdong"></i>
+                  <div class="custom-checkbox" id="chk-guangdong" onclick="event.stopPropagation(); toggleGroupCheckbox(this.parentElement, 'guangdong')"></div>
+                  <span class="text-sm text-on-surface">广东</span>
+                </div>
+                <!-- 广东子组 -->
+                <div id="children-guangdong" class="hidden">
+                  <div class="tree-node flex items-center gap-1.5 pl-12 pr-3 py-1.5 cursor-pointer tooltip-container" data-group="guangzhou" onclick="toggleGroupCheckbox(this, 'guangzhou')">
+                    <div class="custom-checkbox" id="chk-guangzhou"></div>
+                    <span class="text-sm text-on-surface">广州办事处</span>
+                  </div>
+                  <div class="tree-node flex items-center gap-1.5 pl-12 pr-3 py-1.5 cursor-pointer tooltip-container" data-group="shenzhen" onclick="toggleGroupCheckbox(this, 'shenzhen')">
+                    <div class="custom-checkbox" id="chk-shenzhen"></div>
+                    <span class="text-sm text-on-surface">深圳办事处</span>
+                  </div>
+                  <div class="tree-node flex items-center gap-1.5 pl-12 pr-3 py-1.5 cursor-pointer tooltip-container" data-group="dongguan" onclick="toggleGroupCheckbox(this, 'dongguan')">
+                    <div class="custom-checkbox" id="chk-dongguan"></div>
+                    <span class="text-sm text-on-surface">东莞办事处</span>
+                  </div>
+                </div>
+
+                <!-- 广西组 -->
+                <div class="tree-node flex items-center gap-1.5 pl-7 pr-3 py-1.5 cursor-pointer" data-group="guangxi" onclick="toggleGroupCheckbox(this, 'guangxi')">
+                  <div class="custom-checkbox" id="chk-guangxi"></div>
+                  <span class="text-sm text-on-surface">广西</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 设备表格 -->
+            <div class="flex-1 flex flex-col min-w-0">
+              <!-- 表头 -->
+              <div class="flex items-center h-9 px-4 bg-surface-container-high text-xs text-on-surface-variant font-medium border-b border-outline-variant/10 shrink-0">
+                <div class="w-8 flex-shrink-0">
+                  <div class="custom-checkbox" id="chk-selectAll" onclick="toggleSelectAll()"></div>
+                </div>
+                <div class="flex-1 min-w-0">设备名称</div>
+                <div class="w-20 text-center flex-shrink-0">接入状态</div>
+                <div class="w-24 text-center flex-shrink-0">所属分组</div>
+              </div>
+
+              <!-- 表格内容 -->
+              <div class="flex-1 overflow-y-auto custom-scroll" id="deviceTableBody">
+                <!-- 设备1 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10" data-device="dev1" data-group="uncategorized">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox" id="chk-dev1" onclick="toggleDevice('dev1')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded-[2px] bg-primary/10 text-primary">主</span>
+                    <span class="text-sm text-on-surface truncate">设备1</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    <span class="text-xs text-success">在线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">未分类</div>
+                </div>
+
+                <!-- 设备2 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10" data-device="dev2" data-group="shanghai">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox" id="chk-dev2" onclick="toggleDevice('dev2')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="text-sm text-on-surface truncate">设备2</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></span>
+                    <span class="text-xs text-on-surface-variant">离线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">上海</div>
+                </div>
+
+                <!-- 设备3（备） -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10" data-device="dev3" data-group="guangzhou">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox" id="chk-dev3" onclick="toggleDevice('dev3')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded-[2px] bg-warning/10 text-warning">备</span>
+                    <span class="text-sm text-on-surface truncate">设备3</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    <span class="text-xs text-success">在线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">广州办事处</div>
+                </div>
+
+                <!-- 设备4（主）- 默认勾选 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10 bg-primary-container/30" data-device="dev4" data-group="shenzhen">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox checked" id="chk-dev4" onclick="toggleDevice('dev4')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded-[2px] bg-primary/10 text-primary">主</span>
+                    <span class="text-sm text-on-surface truncate">设备4</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    <span class="text-xs text-success">在线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">深圳办事处</div>
+                </div>
+
+                <!-- 设备5（备）- 默认勾选，与设备4联动 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10 bg-primary-container/30" data-device="dev5" data-group="shenzhen">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox checked" id="chk-dev5" onclick="toggleDevice('dev5')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded-[2px] bg-warning/10 text-warning">备</span>
+                    <span class="text-sm text-on-surface truncate">设备5</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    <span class="text-xs text-success">在线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">深圳办事处</div>
+                </div>
+
+                <!-- 设备6 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10" data-device="dev6" data-group="dongguan">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox" id="chk-dev6" onclick="toggleDevice('dev6')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="text-sm text-on-surface truncate">设备6</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                    <span class="text-xs text-warning">待接入</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">东莞办事处</div>
+                </div>
+
+                <!-- 设备7 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10" data-device="dev7" data-group="guangxi">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox" id="chk-dev7" onclick="toggleDevice('dev7')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="text-sm text-on-surface truncate">设备7</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    <span class="text-xs text-success">在线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">广西</div>
+                </div>
+
+                <!-- 设备8 -->
+                <div class="device-row flex items-center h-10 px-4 border-b border-outline-variant/10" data-device="dev8" data-group="uncategorized">
+                  <div class="w-8 flex-shrink-0"><div class="custom-checkbox" id="chk-dev8" onclick="toggleDevice('dev8')"></div></div>
+                  <div class="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span class="text-sm text-on-surface truncate">设备8</span>
+                  </div>
+                  <div class="w-20 text-center flex-shrink-0 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></span>
+                    <span class="text-xs text-on-surface-variant">离线</span>
+                  </div>
+                  <div class="w-24 text-center flex-shrink-0 text-xs text-on-surface-variant">未分类</div>
+                </div>
+              </div>
+
+              <!-- 分页 -->
+              <div class="flex items-center justify-between px-4 h-10 border-t border-outline-variant/10 shrink-0 text-xs text-on-surface-variant">
+                <span>共 8 条</span>
+                <div class="flex items-center gap-2">
+                  <span>10 条/页</span>
+                  <div class="flex items-center gap-1">
+                    <button class="w-6 h-6 flex items-center justify-center rounded-[2px] hover:bg-surface-container transition-colors disabled:opacity-40" disabled>
+                      <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <span class="px-2 py-0.5 bg-primary text-on-primary rounded-[2px]">1</span>
+                    <button class="w-6 h-6 flex items-center justify-center rounded-[2px] hover:bg-surface-container transition-colors disabled:opacity-40" disabled>
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧已选区 -->
+        <div class="w-[260px] shrink-0 flex flex-col">
+          <!-- 已选标题 -->
+          <div class="flex items-center justify-between px-4 h-12 border-b border-outline-variant/10 shrink-0">
+            <span class="text-sm font-semibold text-on-surface">已选(<span id="selectedCount">2</span>)</span>
+            <button id="clearAllBtn" class="flex items-center gap-1 text-xs text-on-surface-variant hover:text-error transition-colors" onclick="clearAll()">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              清空
+            </button>
+          </div>
+
+          <!-- 已选搜索 -->
+          <div class="px-4 py-2 border-b border-outline-variant/10">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="selectedSearchInput" placeholder="搜索已选设备" class="w-full h-7 pl-8 pr-3 text-xs bg-surface-container border-none rounded-[2px] focus:ring-2 focus:ring-primary/30 outline-none placeholder:text-on-surface-variant/50" />
+            </div>
+          </div>
+
+          <!-- 已选列表 -->
+          <div class="flex-1 overflow-y-auto custom-scroll p-2" id="selectedList">
+            <!-- 设备4 -->
+            <div class="flex items-center gap-2 px-2 py-2 rounded-[2px] hover:bg-surface-container group" data-selected="dev4">
+              <span class="inline-flex items-center px-1 py-0.5 text-[10px] font-medium rounded-[2px] bg-primary/10 text-primary shrink-0">主</span>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-on-surface truncate">设备4</div>
+                <div class="text-xs text-on-surface-variant truncate">深圳办事处</div>
+              </div>
+              <button class="w-5 h-5 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-all shrink-0" onclick="removeSelected('dev4')">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- 设备5 -->
+            <div class="flex items-center gap-2 px-2 py-2 rounded-[2px] hover:bg-surface-container group" data-selected="dev5">
+              <span class="inline-flex items-center px-1 py-0.5 text-[10px] font-medium rounded-[2px] bg-warning/10 text-warning shrink-0">备</span>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-on-surface truncate">设备5</div>
+                <div class="text-xs text-on-surface-variant truncate">深圳办事处</div>
+              </div>
+              <button class="w-5 h-5 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-all shrink-0" onclick="removeSelected('dev5')">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 弹窗底栏 -->
+      <div class="flex items-center justify-between px-5 h-14 border-t border-outline-variant/20 shrink-0">
+        <span class="text-sm text-on-surface-variant">已选 <span id="footerCount" class="text-primary font-medium">2</span> 项</span>
+        <div class="flex items-center gap-3">
+          <button class="px-4 py-1.5 text-sm rounded-[2px] border border-outline/30 text-on-surface hover:bg-surface-container transition-colors" onclick="closeModal()">取消</button>
+          <button class="px-4 py-1.5 text-sm rounded-[2px] bg-primary text-on-primary hover:opacity-90 transition-opacity" onclick="confirmSelection()">确定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === 数据模型 ===
+    const devices = {
+      dev1: { name: '设备1', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online' },
+      dev2: { name: '设备2', type: null, group: 'shanghai', groupName: '上海', status: 'offline' },
+      dev3: { name: '设备3', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+      dev4: { name: '设备4', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+      dev5: { name: '设备5', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+      dev6: { name: '设备6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
+      dev7: { name: '设备7', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+      dev8: { name: '设备8', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
+    };
+
+    // 主备联动映射
+    const masterBackupMap = { dev4: 'dev5', dev5: 'dev4' };
+
+    // 分组包含的设备
+    const groupDevices = {
+      uncategorized: ['dev1', 'dev8'],
+      shanghai: ['dev2'],
+      guangzhou: ['dev3'],
+      shenzhen: ['dev4', 'dev5'],
+      dongguan: ['dev6'],
+      guangxi: ['dev7'],
+    };
+
+    // 广东的子组
+    const guangdongSubGroups = ['guangzhou', 'shenzhen', 'dongguan'];
+
+    // 已选设备集合
+    let selectedDevices = new Set(['dev4', 'dev5']);
+
+    // 已选分组集合
+    let selectedGroups = new Set();
+
+    // === 弹窗控制 ===
+    function openModal() {
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('openModalBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // === 展开/折叠 ===
+    function toggleExpand(groupId) {
+      const children = document.getElementById('children-' + groupId);
+      const arrow = document.getElementById('arrow-' + groupId);
+      if (children.classList.contains('hidden')) {
+        children.classList.remove('hidden');
+        arrow.style.transform = 'rotate(90deg)';
+      } else {
+        children.classList.add('hidden');
+        arrow.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // === 分组选中高亮 ===
+    function selectGroup(el, groupId) {
+      document.querySelectorAll('.tree-node').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // === 分组Checkbox ===
+    function toggleGroupCheckbox(el, groupId) {
+      if (selectedGroups.has(groupId)) {
+        // 取消选中分组
+        selectedGroups.delete(groupId);
+        // 取消选中该分组下所有设备
+        (groupDevices[groupId] || []).forEach(did => selectedDevices.delete(did));
+        // 如果是广东的子组，取消禁用
+        if (guangdongSubGroups.includes(groupId)) {
+          // nothing special
+        }
+        // 如果是广东本身，取消子组禁用
+        if (groupId === 'guangdong') {
+          guangdongSubGroups.forEach(sg => {
+            enableGroupCheckbox(sg);
+          });
+        }
+      } else {
+        // 选中分组
+        selectedGroups.add(groupId);
+        // 选中该分组下所有设备
+        (groupDevices[groupId] || []).forEach(did => {
+          selectedDevices.add(did);
+          // 主备联动
+          if (masterBackupMap[did] && !selectedDevices.has(masterBackupMap[did])) {
+            selectedDevices.add(masterBackupMap[did]);
+          }
+        });
+
+        // 如果是广东，禁用子组
+        if (groupId === 'guangdong') {
+          guangdongSubGroups.forEach(sg => {
+            disableGroupCheckbox(sg);
+          });
+        }
+      }
+      refreshUI();
+    }
+
+    function disableGroupCheckbox(groupId) {
+      const chk = document.getElementById('chk-' + groupId);
+      if (chk) {
+        chk.classList.add('disabled');
+        chk.parentElement.style.opacity = '0.5';
+        chk.parentElement.style.pointerEvents = 'none';
+      }
+    }
+
+    function enableGroupCheckbox(groupId) {
+      const chk = document.getElementById('chk-' + groupId);
+      if (chk) {
+        chk.classList.remove('disabled');
+        chk.parentElement.style.opacity = '1';
+        chk.parentElement.style.pointerEvents = 'auto';
+      }
+    }
+
+    // === 设备Checkbox ===
+    function toggleDevice(deviceId) {
+      if (selectedDevices.has(deviceId)) {
+        selectedDevices.delete(deviceId);
+        // 主备联动：取消一个时也取消对应的
+        if (masterBackupMap[deviceId]) {
+          selectedDevices.delete(masterBackupMap[deviceId]);
+        }
+      } else {
+        selectedDevices.add(deviceId);
+        // 主备联动
+        if (masterBackupMap[deviceId] && !selectedDevices.has(masterBackupMap[deviceId])) {
+          selectedDevices.add(masterBackupMap[deviceId]);
+        }
+      }
+      refreshUI();
+    }
+
+    // === 全选 ===
+    function toggleSelectAll() {
+      const allDevIds = Object.keys(devices);
+      const allSelected = allDevIds.every(id => selectedDevices.has(id));
+      if (allSelected) {
+        selectedDevices.clear();
+      } else {
+        allDevIds.forEach(id => selectedDevices.add(id));
+      }
+      refreshUI();
+    }
+
+    // === 已选区删除 ===
+    function removeSelected(deviceId) {
+      selectedDevices.delete(deviceId);
+      if (masterBackupMap[deviceId]) {
+        selectedDevices.delete(masterBackupMap[deviceId]);
+      }
+      refreshUI();
+    }
+
+    // === 清空 ===
+    function clearAll() {
+      selectedDevices.clear();
+      selectedGroups.clear();
+      // 恢复子组
+      guangdongSubGroups.forEach(sg => enableGroupCheckbox(sg));
+      refreshUI();
+    }
+
+    // === 确认 ===
+    function confirmSelection() {
+      closeModal();
+      const resultDiv = document.getElementById('selectedResult');
+      const contentDiv = document.getElementById('resultContent');
+      if (selectedDevices.size > 0) {
+        resultDiv.classList.remove('hidden');
+        contentDiv.innerHTML = '';
+        selectedDevices.forEach(did => {
+          const dev = devices[did];
+          const tag = document.createElement('span');
+          tag.className = 'inline-flex items-center gap-1 px-2.5 py-1 bg-primary-container text-primary text-sm rounded-[2px]';
+          const typeLabel = dev.type ? `<span class="text-[10px] font-medium">${dev.type}</span>` : '';
+          tag.innerHTML = `${typeLabel} ${dev.name} <span class="text-on-surface-variant">(${dev.groupName})</span>`;
+          contentDiv.appendChild(tag);
+        });
+      } else {
+        resultDiv.classList.add('hidden');
+      }
+    }
+
+    // === 刷新UI ===
+    function refreshUI() {
+      // 更新设备checkbox
+      Object.keys(devices).forEach(did => {
+        const chk = document.getElementById('chk-' + did);
+        const row = chk?.closest('.device-row');
+        if (chk) {
+          if (selectedDevices.has(did)) {
+            chk.classList.add('checked');
+            row?.classList.add('bg-primary-container/30');
+          } else {
+            chk.classList.remove('checked');
+            row?.classList.remove('bg-primary-container/30');
+          }
+        }
+      });
+
+      // 更新分组checkbox
+      Object.keys(groupDevices).forEach(gid => {
+        const chk = document.getElementById('chk-' + gid);
+        if (chk && !chk.classList.contains('disabled')) {
+          const devs = groupDevices[gid];
+          const selectedInGroup = devs.filter(d => selectedDevices.has(d));
+          if (selectedInGroup.length === devs.length) {
+            chk.classList.add('checked');
+            chk.classList.remove('indeterminate');
+            if (!selectedGroups.has(gid)) selectedGroups.add(gid);
+          } else if (selectedInGroup.length > 0) {
+            chk.classList.remove('checked');
+            chk.classList.add('indeterminate');
+            selectedGroups.delete(gid);
+          } else {
+            chk.classList.remove('checked');
+            chk.classList.remove('indeterminate');
+            selectedGroups.delete(gid);
+          }
+        }
+      });
+
+      // 广东父组checkbox
+      const gdChk = document.getElementById('chk-guangdong');
+      if (gdChk) {
+        const allGdDevs = guangdongSubGroups.flatMap(g => groupDevices[g]);
+        const selectedGdDevs = allGdDevs.filter(d => selectedDevices.has(d));
+        if (selectedGdDevs.length === allGdDevs.length) {
+          gdChk.classList.add('checked');
+          gdChk.classList.remove('indeterminate');
+        } else if (selectedGdDevs.length > 0) {
+          gdChk.classList.remove('checked');
+          gdChk.classList.add('indeterminate');
+        } else {
+          gdChk.classList.remove('checked');
+          gdChk.classList.remove('indeterminate');
+        }
+      }
+
+      // 全选checkbox
+      const allDevIds = Object.keys(devices);
+      const allChk = document.getElementById('chk-selectAll');
+      if (allChk) {
+        const allSelected = allDevIds.every(id => selectedDevices.has(id));
+        const someSelected = allDevIds.some(id => selectedDevices.has(id));
+        if (allSelected) {
+          allChk.classList.add('checked');
+          allChk.classList.remove('indeterminate');
+        } else if (someSelected) {
+          allChk.classList.remove('checked');
+          allChk.classList.add('indeterminate');
+        } else {
+          allChk.classList.remove('checked');
+          allChk.classList.remove('indeterminate');
+        }
+      }
+
+      // 更新已选列表
+      updateSelectedList();
+
+      // 更新计数
+      document.getElementById('selectedCount').textContent = selectedDevices.size;
+      document.getElementById('footerCount').textContent = selectedDevices.size;
+    }
+
+    function updateSelectedList() {
+      const listEl = document.getElementById('selectedList');
+      listEl.innerHTML = '';
+
+      // 先显示分组
+      selectedGroups.forEach(gid => {
+        const groupNames = {
+          uncategorized: '未分类',
+          shanghai: '上海',
+          guangzhou: '广州办事处',
+          shenzhen: '深圳办事处',
+          dongguan: '东莞办事处',
+          guangxi: '广西',
+          guangdong: '广东',
+        };
+        const item = document.createElement('div');
+        item.className = 'flex items-center gap-2 px-2 py-2 rounded-[2px] hover:bg-surface-container group';
+        item.innerHTML = `
+          <i data-lucide="folder" class="w-4 h-4 text-warning shrink-0"></i>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm text-on-surface truncate">${groupNames[gid] || gid}</div>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+
+      // 再显示设备
+      selectedDevices.forEach(did => {
+        const dev = devices[did];
+        const typeBadge = dev.type
+          ? `<span class="inline-flex items-center px-1 py-0.5 text-[10px] font-medium rounded-[2px] ${dev.type === '主' ? 'bg-primary/10 text-primary' : 'bg-warning/10 text-warning'} shrink-0">${dev.type}</span>`
+          : '';
+        const item = document.createElement('div');
+        item.className = 'flex items-center gap-2 px-2 py-2 rounded-[2px] hover:bg-surface-container group';
+        item.setAttribute('data-selected', did);
+        item.innerHTML = `
+          ${typeBadge}
+          <div class="flex-1 min-w-0">
+            <div class="text-sm text-on-surface truncate">${dev.name}</div>
+            <div class="text-xs text-on-surface-variant truncate">${dev.groupName}</div>
+          </div>
+          <button class="w-5 h-5 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-all shrink-0" onclick="removeSelected('${did}')">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        listEl.appendChild(item);
+      });
+
+      lucide.createIcons();
+    }
+
+    // 初始化
+    refreshUI();
+  </script>
+
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>
