@@ -73,7 +73,7 @@ const GROUP_TREE: TreeNode[] = [
 ];
 
 const DEVICES: DeviceItem[] = [
-  { id: 'dev1', name: 'unc-device-1', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'dev1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
   { id: 'dev2', name: 'sh-device-2', type: null, group: 'shanghai', groupName: '上海', status: 'offline' },
   { id: 'dev3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
   { id: 'dev4', name: 'sz-device-4', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
@@ -81,7 +81,7 @@ const DEVICES: DeviceItem[] = [
   { id: 'dev6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
   { id: 'dev7', name: 'gx-device-7', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
   { id: 'dev8', name: 'unc-device-8', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
-  { id: 'dev9', name: 'gz-device-9', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'dev9', name: 'gz-device-9', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
   { id: 'dev10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
   { id: 'dev11', name: 'gd-device-11', type: null, group: 'guangdong', groupName: '广东', status: 'offline' },
   { id: 'dev12', name: 'gx-device-12', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
