@@ -1245,25 +1245,28 @@ export function DeviceMultiSelectorDemo() {
     <div>
       {/* 标题与描述 */}
       <div className="mb-4">
-        <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选基础版</h3>
+        <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
       </div>
 
-      {/* 选择器：标签 + 外框 水平排列 */}
-      <div className="flex items-center gap-4 w-[400px]">
-        <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
-        <div
-          className="flex items-center justify-between h-[32px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white cursor-pointer hover:border-[#1C6EFF] transition-colors group flex-1 min-w-0"
-          onClick={() => setModalOpen(true)}
-        >
-          {selectedResult && (selectedResult.deviceIds.length > 0 || selectedResult.groupIds.filter(id => id !== 'root').length > 0) ? (
-            <span className="text-[12px] leading-[20px] text-[#2F3540] truncate flex-1 min-w-0">
-              {getDisplayText()}
-            </span>
-          ) : (
-            <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
-          )}
-          <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
+      {/* DEMO 外框 */}
+      <div className="border border-[#E1E5EB] rounded-[2px] p-4 bg-white">
+        {/* 选择器：标签 + 外框 水平排列 */}
+        <div className="flex items-center gap-4 w-[400px]">
+          <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
+          <div
+            className="flex items-center justify-between h-[32px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white cursor-pointer hover:border-[#1C6EFF] transition-colors group flex-1 min-w-0"
+            onClick={() => setModalOpen(true)}
+          >
+            {selectedResult && (selectedResult.deviceIds.length > 0 || selectedResult.groupIds.filter(id => id !== 'root').length > 0) ? (
+              <span className="text-[12px] leading-[20px] text-[#2F3540] truncate flex-1 min-w-0">
+                {getDisplayText()}
+              </span>
+            ) : (
+              <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+            )}
+            <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
+          </div>
         </div>
       </div>
 
