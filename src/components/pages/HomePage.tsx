@@ -1,6 +1,7 @@
 'use client';
 
-import { BookOpen, Component, Wrench, Compass, ArrowRight } from 'lucide-react';
+import { BookOpen, Component, Wrench, Compass } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface HomePageProps {
   onNavigate?: (key: string) => void;
@@ -9,12 +10,22 @@ interface HomePageProps {
 export default function HomePage({ onNavigate }: HomePageProps) {
   const features = [
     {
+      icon: Component,
+      title: 'UI组件',
+      description: '高级搜索、选择器、表格等通用组件的设计与使用指南',
+      navKey: 'ui-component',
+      color: '#7C3AED',
+      bgColor: '#F5F3FF',
+      enabled: true,
+    },
+    {
       icon: Compass,
       title: '体验指南',
       description: '统一的设计原则与体验标准，确保产品一致性',
       navKey: 'experience-guide',
       color: '#4F46E5',
       bgColor: '#EEF2FF',
+      enabled: false,
     },
     {
       icon: BookOpen,
@@ -23,14 +34,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       navKey: 'business-rule',
       color: '#0891B2',
       bgColor: '#ECFEFF',
-    },
-    {
-      icon: Component,
-      title: 'UI组件',
-      description: '高级搜索、选择器、表格等通用组件的设计与使用指南',
-      navKey: 'ui-component',
-      color: '#7C3AED',
-      bgColor: '#F5F3FF',
+      enabled: false,
     },
     {
       icon: Wrench,
@@ -39,6 +43,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       navKey: 'tools-resource',
       color: '#DC2626',
       bgColor: '#FEF2F2',
+      enabled: false,
     },
   ];
 
@@ -62,23 +67,6 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           <br />
           这是我们团队的 Single Source of Truth，连接策略、规范与日常交付。
         </p>
-
-        {/* CTA Buttons */}
-        <div className="flex items-center justify-center gap-3">
-          <button
-            onClick={() => onNavigate?.('experience-guide')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E2433] text-white text-[13px] font-medium rounded-lg hover:bg-[#2D3548] transition-colors"
-          >
-            阅读体验指南
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => onNavigate?.('ui-component')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#374151] text-[13px] font-medium rounded-lg border border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F9FAFB] transition-colors"
-          >
-            查找业务组件
-          </button>
-        </div>
       </div>
 
       {/* Feature Cards */}
@@ -89,8 +77,13 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             return (
               <div
                 key={feature.navKey}
-                onClick={() => onNavigate?.(feature.navKey)}
-                className="bg-white rounded-lg p-6 border border-[#E5E7EB] hover:border-[#D1D5DB] hover:shadow-md transition-all cursor-pointer group"
+                onClick={() => feature.enabled && onNavigate?.(feature.navKey)}
+                className={cn(
+                  'bg-white rounded-lg p-6 border border-[#E5E7EB] transition-all',
+                  feature.enabled
+                    ? 'hover:border-[#D1D5DB] hover:shadow-md cursor-pointer'
+                    : 'cursor-default'
+                )}
               >
                 <div className="flex items-start gap-4">
                   <div
@@ -107,7 +100,18 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                       {feature.description}
                     </p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#4F46E5] transition-colors mt-1 shrink-0" />
+                  {feature.enabled ? (
+                    <svg
+                      className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#4F46E5] transition-colors mt-1 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  ) : (
+                    <span className="text-[12px] text-[#B0B5BD] mt-1 shrink-0">敬请期待</span>
+                  )}
                 </div>
               </div>
             );

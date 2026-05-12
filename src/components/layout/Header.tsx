@@ -14,6 +14,9 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   'tools-resource': Wrench,
 };
 
+// 禁用的导航项
+const DISABLED_NAV_KEYS = ['experience-guide', 'business-rule', 'tools-resource'];
+
 interface HeaderProps {
   activeNav: string;
   onNavChange: (key: string) => void;
@@ -24,10 +27,15 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
 
   const handleNavClick = useCallback(
     (key: string) => {
+      if (DISABLED_NAV_KEYS.includes(key)) return;
       onNavChange(key);
     },
     [onNavChange]
   );
+
+  // 分离导航项：首页和禁用项在左侧，UI组件在右侧
+  const leftNavItems = TOP_NAV_ITEMS.filter((item) => item.key !== 'ui-component');
+  const rightNavItem = TOP_NAV_ITEMS.find((item) => item.key === 'ui-component');
 
   return (
     <header className="h-14 bg-white border-b border-[#E1E5EB] flex items-center px-5 shrink-0 z-50">
@@ -41,31 +49,65 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
         </span>
       </div>
 
-      {/* Primary Navigation */}
+      {/* Left Navigation (首页 + 禁用项) */}
       <nav className="flex items-center gap-1">
-        {TOP_NAV_ITEMS.map((item) => {
+        {leftNavItems.map((item) => {
           const Icon = NAV_ICONS[item.key];
           const isActive = activeNav === item.key;
+          const isDisabled = DISABLED_NAV_KEYS.includes(item.key);
           return (
-            <button
+            <div
               key={item.key}
-              onClick={() => handleNavClick(item.key)}
-              className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors',
-                isActive
-                  ? 'text-[#4F46E5] bg-[#EEF2FF]'
-                  : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
-              )}
+              className="relative group"
             >
-              {Icon && <Icon className="w-4 h-4" />}
-              {item.label}
-            </button>
+              <button
+                onClick={() => handleNavClick(item.key)}
+                className={cn(
+                  'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors',
+                  isDisabled
+                    ? 'text-[#B0B5BD] cursor-not-allowed'
+                    : isActive
+                      ? 'text-[#4F46E5] bg-[#EEF2FF]'
+                      : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
+                )}
+              >
+                {Icon && <Icon className="w-4 h-4" />}
+                {item.label}
+              </button>
+              {/* Tooltip for disabled items */}
+              {isDisabled && (
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-[#1F2937] text-white text-[11px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  敬请期待
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-[#1F2937]" />
+                </div>
+              )}
+            </div>
           );
         })}
       </nav>
 
       {/* Spacer */}
       <div className="flex-1" />
+
+      {/* Right Navigation (UI组件) */}
+      {rightNavItem && (() => {
+        const Icon = NAV_ICONS[rightNavItem.key];
+        const isActive = activeNav === rightNavItem.key;
+        return (
+          <button
+            onClick={() => handleNavClick(rightNavItem.key)}
+            className={cn(
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors mr-3',
+              isActive
+                ? 'text-[#4F46E5] bg-[#EEF2FF]'
+                : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
+            )}
+          >
+            {Icon && <Icon className="w-4 h-4" />}
+            {rightNavItem.label}
+          </button>
+        );
+      })()}
 
       {/* Search */}
       <div className="relative mr-3">
