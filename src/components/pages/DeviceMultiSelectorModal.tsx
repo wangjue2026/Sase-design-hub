@@ -196,6 +196,8 @@ function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
 function TreeNodeItem({
   node,
   depth,
+  isLast,
+  parentLines,
   effectiveSelectedDeviceIds,
   selectedGroups,
   disabledGroups,
@@ -205,6 +207,8 @@ function TreeNodeItem({
 }: {
   node: TreeNode;
   depth: number;
+  isLast: boolean;
+  parentLines: boolean[];
   effectiveSelectedDeviceIds: Set<string>;
   selectedGroups: Set<string>;
   disabledGroups: Set<string>;
@@ -227,6 +231,11 @@ function TreeNodeItem({
   // 高亮（激活态）
   const isActive = selectedGroups.has(node.id);
 
+  // 树连线参数
+  const INDENT = 20; // 每层缩进
+  const LINE_LEFT_OFFSET = 12; // 最左侧起始偏移
+  const H_LINE_WIDTH = 12; // 水平线宽度
+
   return (
     <div>
       <div
@@ -235,7 +244,7 @@ function TreeNodeItem({
             ? 'bg-[#E8F4FF]'
             : 'hover:bg-[#F7F9FC]'
         } ${isDisabled ? 'opacity-40 pointer-events-none' : ''}`}
-        style={{ paddingLeft: `${depth * 20 + 12}px` }}
+        style={{ paddingLeft: `${depth * INDENT + LINE_LEFT_OFFSET + H_LINE_WIDTH + 4}px` }}
         onClick={() => {
           if (hasChildren) {
             onToggleExpand(node.id);
@@ -248,6 +257,44 @@ function TreeNodeItem({
         {/* 激活态左侧2px竖条 */}
         {isActive && (
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1C6EFF]" />
+        )}
+
+        {/* 树连线 */}
+        {!isRoot && (
+          <>
+            {/* 祖先层的垂直连线 */}
+            {parentLines.map((showLine, i) => (
+              showLine && (
+                <div
+                  key={i}
+                  className="absolute w-px bg-[#D3D7DE]"
+                  style={{
+                    left: `${i * INDENT + LINE_LEFT_OFFSET + 6}px`,
+                    top: 0,
+                    bottom: 0,
+                  }}
+                />
+              )
+            ))}
+            {/* 当前层的垂直连线（非末项延伸到下方，末项只到中间） */}
+            <div
+              className="absolute w-px bg-[#D3D7DE]"
+              style={{
+                left: `${(depth - 1) * INDENT + LINE_LEFT_OFFSET + 6}px`,
+                top: 0,
+                bottom: isLast ? '50%' : 0,
+              }}
+            />
+            {/* 水平连线（从垂直线到节点） */}
+            <div
+              className="absolute h-px bg-[#D3D7DE]"
+              style={{
+                left: `${(depth - 1) * INDENT + LINE_LEFT_OFFSET + 6}px`,
+                top: '50%',
+                width: `${H_LINE_WIDTH}px`,
+              }}
+            />
+          </>
         )}
 
         {/* 展开箭头 */}
@@ -312,11 +359,13 @@ function TreeNodeItem({
       {/* 子节点 */}
       {hasChildren && isExpanded && (
         <div>
-          {node.children!.map(child => (
+          {node.children!.map((child, index) => (
             <TreeNodeItem
               key={child.id}
               node={child}
               depth={depth + 1}
+              isLast={index === node.children!.length - 1}
+              parentLines={depth === 0 ? [] : [...parentLines, !isLast]}
               effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
               selectedGroups={selectedGroups}
               disabledGroups={disabledGroups}
@@ -652,11 +701,13 @@ export function DeviceMultiSelectorModal({
               <div className="w-[180px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
                   <div className="py-1">
-                    {GROUP_TREE.map(node => (
+                    {GROUP_TREE.map((node, index) => (
                       <TreeNodeItem
                         key={node.id}
                         node={node}
                         depth={0}
+                        isLast={index === GROUP_TREE.length - 1}
+                        parentLines={[]}
                         effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
                         selectedGroups={selectedGroups}
                         disabledGroups={disabledGroups}
