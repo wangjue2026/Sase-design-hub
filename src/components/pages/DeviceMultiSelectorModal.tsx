@@ -1230,10 +1230,10 @@ export function DeviceMultiSelectorDemo() {
       if (group) items.push(group.name);
     });
 
-    // 再添加设备名+分组
+    // 再添加设备名（不展示所属分组）
     deviceIds.forEach(did => {
       const device = DEVICES.find(d => d.id === did);
-      if (device) items.push(`${device.name}, ${device.groupName}`);
+      if (device) items.push(device.name);
     });
 
     if (items.length === 0) return '';
