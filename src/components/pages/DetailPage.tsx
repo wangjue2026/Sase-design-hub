@@ -32,7 +32,7 @@ export function DetailPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="bg-white rounded-[2px] flex-1 overflow-auto flex flex-col h-full">
+      <div className="bg-white rounded-[2px] flex-1 overflow-auto h-full">
         <PageHeader
           title="详情页"
           tabs={pageTabs}
