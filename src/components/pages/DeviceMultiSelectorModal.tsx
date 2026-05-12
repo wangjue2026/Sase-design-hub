@@ -165,7 +165,7 @@ function StatusBadge({ status }: { status: DeviceItem['status'] }) {
   return (
     <div className="flex items-center gap-1">
       <span className={`w-1.5 h-1.5 rounded-full ${c.dotColor} shrink-0`} />
-      <span className={`text-[14px] leading-[22px] ${c.textColor}`}>{c.text}</span>
+      <span className={`text-[12px] leading-[20px] ${c.textColor}`}>{c.text}</span>
     </div>
   );
 }
@@ -755,7 +755,7 @@ export function DeviceMultiSelectorModal({
           <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 待选标题 */}
             <div className="flex items-center px-3 h-[40px] shrink-0">
-              <span className="text-[14px] font-semibold text-[#2F3540]">待选</span>
+              <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
             </div>
 
             {/* 搜索框 - 在待选区标题下方 */}
@@ -766,7 +766,7 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索设备名称/分组"
                   value={searchKeyword}
                   onChange={e => setSearchKeyword(e.target.value)}
-                  className="w-full h-[32px] pl-3 pr-9 text-[14px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] focus:ring-1 focus:ring-[#1C6EFF]/20 outline-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
+                  className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
                 />
                 <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
               </div>
@@ -797,24 +797,39 @@ export function DeviceMultiSelectorModal({
                 </ScrollArea>
               </div>
 
-              {/* 右侧设备表格 flex-1 */}
+              {/* 右侧设备表格 flex-1 - SeerDesign 表格规范 */}
               <div className="flex-1 shrink-0 flex flex-col min-w-0">
-                {/* 表头 - 40px #EDF1F7 */}
-                <div className="flex items-center h-[40px] px-3 bg-[#EDF1F7] text-[14px] text-[#6F7785] font-medium border-b border-[#E1E5EB] shrink-0">
-                  <div className="w-10 shrink-0 flex items-center justify-center">
+                {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
+                <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] shrink-0">
+                  {/* 多选框列 - 居中 40px */}
+                  <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                     <Checkbox
                       checked={isAllSelected}
                       onCheckedChange={toggleSelectAll}
                       className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                       {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
                     />
+                    {/* 表头纵向分割线 16px高 #E1E5EB */}
+                    <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                   </div>
-                  <div className="flex-1 min-w-0">设备名称</div>
-                  <div className="w-[90px] shrink-0">接入状态</div>
-                  <div className="w-[80px] shrink-0">所属分组</div>
+                  {/* 设备名称列 */}
+                  <div className="flex-1 min-w-0 flex items-center px-3 relative">
+                    <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">设备名称</span>
+                    {/* 表头纵向分割线 16px高 #E1E5EB */}
+                    <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
+                  </div>
+                  {/* 接入状态列 */}
+                  <div className="w-[120px] shrink-0 flex items-center px-3 relative">
+                    <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">接入状态</span>
+                    <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
+                  </div>
+                  {/* 所属分组列 - 最后一列无纵向分割线 */}
+                  <div className="w-[100px] shrink-0 flex items-center px-3">
+                    <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">所属分组</span>
+                  </div>
                 </div>
 
-                {/* 表格内容 - 行高48px */}
+                {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
                 <ScrollArea className="flex-1">
                   {filteredDevices.map(device => {
                     const isChecked = effectiveSelectedDeviceIds.has(device.id);
@@ -824,11 +839,12 @@ export function DeviceMultiSelectorModal({
                     return (
                       <div
                         key={device.id}
-                        className={`flex items-center h-[48px] px-3 border-b border-[#E1E5EB] transition-colors ${
+                        className={`flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors ${
                           isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
                         }`}
                       >
-                        <div className="w-10 shrink-0 flex items-center justify-center">
+                        {/* 多选框列 - 居中 40px */}
+                        <div className="w-[40px] shrink-0 flex items-center justify-center">
                           {isDisabledByGroup ? (
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -852,12 +868,13 @@ export function DeviceMultiSelectorModal({
                             />
                           )}
                         </div>
-                        <div className="flex-1 min-w-0 flex items-center gap-2">
+                        {/* 设备名称列 - px-3 12px间距 */}
+                        <div className="flex-1 min-w-0 flex items-center gap-2 px-3">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
                           {/* 备设备：实线灰色L型连线，在设备图标右侧，连接上方和右侧 */}
                           {isBackup && (
-                            <span className="relative shrink-0" style={{ width: 12, height: 48 }}>
+                            <span className="relative shrink-0" style={{ width: 12, height: 40 }}>
                               {/* 竖线：从行顶到行中，连接上方主设备 */}
                               <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
                               {/* 横线：从竖线向右，连接到备设备信息 */}
@@ -865,12 +882,14 @@ export function DeviceMultiSelectorModal({
                             </span>
                           )}
                           <DeviceTypeBadge type={device.type} />
-                          <span className="text-[14px] text-[#2F3540] truncate">{device.name}</span>
+                          <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
-                        <div className="w-[90px] shrink-0">
+                        {/* 接入状态列 - px-3 12px间距 */}
+                        <div className="w-[120px] shrink-0 px-3">
                           <StatusBadge status={device.status} />
                         </div>
-                        <div className="w-[80px] shrink-0 text-[14px] text-[#6F7785] truncate">
+                        {/* 所属分组列 - px-3 12px间距 */}
+                        <div className="w-[100px] shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate">
                           {device.groupName}
                         </div>
                       </div>
@@ -878,17 +897,17 @@ export function DeviceMultiSelectorModal({
                   })}
                 </ScrollArea>
 
-                {/* 表格底部分页 */}
+                {/* 分页器 - SeerDesign精简型: 高度40px, 文字12px, 当前页蓝色圆形24px */}
                 <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#E1E5EB] shrink-0 bg-white">
-                  <span className="text-[14px] text-[#6F7785]">
+                  <span className="text-[12px] leading-[20px] text-[#6F7785]">
                     共 {filteredDevices.length} 项
                   </span>
                   <div className="flex items-center gap-1">
-                    <button className="w-7 h-7 flex items-center justify-center rounded-[2px] text-[#6F7785] hover:bg-[#EDF1F7] disabled:opacity-40" disabled>
+                    <button className="w-6 h-6 flex items-center justify-center text-[#6F7785] hover:text-[#2F3540] disabled:text-[#D3D7DE] disabled:cursor-not-allowed" disabled>
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <button className="w-7 h-7 flex items-center justify-center rounded-[2px] bg-[#1C6EFF] text-white text-[12px] font-medium">1</button>
-                    <button className="w-7 h-7 flex items-center justify-center rounded-[2px] text-[#2F3540] hover:bg-[#EDF1F7] text-[12px]" disabled={filteredDevices.length <= 10}>
+                    <button className="w-6 h-6 flex items-center justify-center rounded-full bg-[#1C6EFF] text-white text-[12px] leading-none">1</button>
+                    <button className="w-6 h-6 flex items-center justify-center text-[#2F3540] hover:text-[#1C6EFF] disabled:text-[#D3D7DE] disabled:cursor-not-allowed" disabled={filteredDevices.length <= 10}>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -901,7 +920,7 @@ export function DeviceMultiSelectorModal({
           <div className="w-[280px] shrink-0 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 已选标题栏 */}
             <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
-              <span className="text-[14px] font-semibold text-[#2F3540] leading-none">
+              <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">
                 已选(<span className="text-[#1C6EFF]">{selectedCount}</span>)
               </span>
               <button
@@ -921,7 +940,7 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索已选设备"
                   value={selectedSearchKeyword}
                   onChange={e => setSelectedSearchKeyword(e.target.value)}
-                  className="w-full h-[28px] pl-3 pr-8 text-[12px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
+                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
                 />
                 <Search className="w-3 h-3 text-[#8F959E] absolute right-2.5 top-1/2 -translate-y-1/2" />
               </div>
@@ -931,7 +950,7 @@ export function DeviceMultiSelectorModal({
             <ScrollArea className="flex-1">
               <div className="py-1">
                 {effectiveSelectedDeviceIds.size === 0 && (
-                  <div className="py-16 text-center text-[14px] text-[#8F959E]">
+                  <div className="py-16 text-center text-[12px] leading-[20px] text-[#8F959E]">
                     暂无已选设备
                   </div>
                 )}
@@ -943,7 +962,7 @@ export function DeviceMultiSelectorModal({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
 <img src="/icon-folder.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
-                    <span className="flex-1 min-w-0 text-[14px] text-[#1C6EFF] font-medium truncate">{group.name}</span>
+                    <span className="flex-1 min-w-0 text-[12px] leading-[20px] text-[#1C6EFF] font-medium truncate">{group.name}</span>
                     <span className="text-[12px] text-[#6F7785] shrink-0">-</span>
                     <button
                       className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] opacity-0 group-hover:opacity-100 transition-all shrink-0"
@@ -975,7 +994,7 @@ export function DeviceMultiSelectorModal({
                       <div className="flex-1 min-w-0 flex flex-col">
                         <div className="flex items-center gap-1">
                           <DeviceTypeBadge type={device.type} />
-                          <span className="text-[14px] text-[#2F3540] truncate">{device.name}</span>
+                          <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
                         <span className="text-[12px] text-[#6F7785] truncate">/{device.groupName}</span>
                       </div>
