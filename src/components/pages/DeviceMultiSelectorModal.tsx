@@ -133,13 +133,13 @@ function getDescendantGroupIds(groupId: string): string[] {
   return node.children.flatMap(child => [child.id, ...getDescendantGroupIds(child.id)]);
 }
 
-// 获取组的所有祖先分组ID（不含root）
+// 获取组的所有祖先分组ID（含root）
 function getAncestorGroupIds(groupId: string): string[] {
   const ancestors: string[] = [];
   function find(nodes: TreeNode[], target: string, path: string[]): boolean {
     for (const node of nodes) {
       if (node.id === target) {
-        ancestors.push(...path.filter(id => id !== 'root'));
+        ancestors.push(...path);
         return true;
       }
       if (node.children) {
