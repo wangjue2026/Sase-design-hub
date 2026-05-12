@@ -43,7 +43,7 @@ interface DeviceItem {
   type: '主' | '备' | null;
   group: string;
   groupName: string;
-  status: 'online' | 'offline' | 'pending';
+  status: 'online' | 'offline' | 'pending' | 'fault';
   masterId?: string;
 }
 
@@ -85,12 +85,76 @@ const DEVICES: DeviceItem[] = [
   { id: 'dev10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
   { id: 'dev11', name: 'gd-device-11', type: null, group: 'guangdong', groupName: '广东', status: 'offline' },
   { id: 'dev12', name: 'gx-device-12', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
+  { id: 'dev13', name: 'gz-device-13', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'dev9' },
+  { id: 'dev14', name: 'sh-device-14', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev15', name: 'unc-device-15', type: null, group: 'uncategorized', groupName: '未分类', status: 'fault' },
+  { id: 'dev16', name: 'dg-device-16', type: '主', group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dev17', name: 'sz-device-17', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'offline' },
+  { id: 'dev18', name: 'gx-device-18', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev19', name: 'gd-device-19', type: null, group: 'guangdong', groupName: '广东', status: 'online' },
+  { id: 'dev20', name: 'sh-device-20', type: '主', group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev21', name: 'gz-device-21', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'pending' },
+  { id: 'dev22', name: 'unc-device-22', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'dev23', name: 'sz-device-23', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'dev24', name: 'dg-device-24', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dev16' },
+  { id: 'dev25', name: 'gx-device-25', type: null, group: 'guangxi', groupName: '广西', status: 'offline' },
+  { id: 'dev26', name: 'gd-device-26', type: null, group: 'guangdong', groupName: '广东', status: 'online' },
+  { id: 'dev27', name: 'sh-device-27', type: null, group: 'shanghai', groupName: '上海', status: 'fault' },
+  { id: 'dev28', name: 'gz-device-28', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'dev29', name: 'unc-device-29', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
+  { id: 'dev30', name: 'sz-device-30', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'pending' },
+  { id: 'dev31', name: 'dg-device-31', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dev32', name: 'gx-device-32', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev33', name: 'gd-device-33', type: '主', group: 'guangdong', groupName: '广东', status: 'online' },
+  { id: 'dev34', name: 'sh-device-34', type: '备', group: 'shanghai', groupName: '上海', status: 'online', masterId: 'dev20' },
+  { id: 'dev35', name: 'gz-device-35', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'offline' },
+  { id: 'dev36', name: 'unc-device-36', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'dev37', name: 'sz-device-37', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'dev38', name: 'dg-device-38', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
+  { id: 'dev39', name: 'gx-device-39', type: null, group: 'guangxi', groupName: '广西', status: 'fault' },
+  { id: 'dev40', name: 'gd-device-40', type: null, group: 'guangdong', groupName: '广东', status: 'online' },
+  { id: 'dev41', name: 'sh-device-41', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev42', name: 'gz-device-42', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'dev28' },
+  { id: 'dev43', name: 'unc-device-43', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
+  { id: 'dev44', name: 'sz-device-44', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'dev45', name: 'dg-device-45', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dev46', name: 'gx-device-46', type: '主', group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev47', name: 'gd-device-47', type: null, group: 'guangdong', groupName: '广东', status: 'pending' },
+  { id: 'dev48', name: 'sh-device-48', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev49', name: 'gz-device-49', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'offline' },
+  { id: 'dev50', name: 'unc-device-50', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'dev51', name: 'sz-device-51', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'fault' },
+  { id: 'dev52', name: 'dg-device-52', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dev46' },
+  { id: 'dev53', name: 'gx-device-53', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev54', name: 'gd-device-54', type: null, group: 'guangdong', groupName: '广东', status: 'online' },
+  { id: 'dev55', name: 'sh-device-55', type: '主', group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev56', name: 'gz-device-56', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'pending' },
+  { id: 'dev57', name: 'unc-device-57', type: null, group: 'uncategorized', groupName: '未分类', status: 'offline' },
+  { id: 'dev58', name: 'sz-device-58', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'dev59', name: 'dg-device-59', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dev60', name: 'gx-device-60', type: null, group: 'guangxi', groupName: '广西', status: 'offline' },
+  { id: 'dev61', name: 'gd-device-61', type: null, group: 'guangdong', groupName: '广东', status: 'online' },
+  { id: 'dev62', name: 'sh-device-62', type: null, group: 'shanghai', groupName: '上海', status: 'pending' },
+  { id: 'dev63', name: 'gz-device-63', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'dev55' },
+  { id: 'dev64', name: 'unc-device-64', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'dev65', name: 'sz-device-65', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'dev66', name: 'dg-device-66', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'fault' },
+  { id: 'dev67', name: 'gx-device-67', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'dev68', name: 'gd-device-68', type: null, group: 'guangdong', groupName: '广东', status: 'offline' },
+  { id: 'dev69', name: 'sh-device-69', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'dev70', name: 'gz-device-70', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
 ];
 
 // 主备联动映射
 const MASTER_BACKUP_MAP: Record<string, string> = {
-  dev4: 'dev5',
-  dev5: 'dev4',
+  dev4: 'dev5', dev5: 'dev4',
+  dev9: 'dev13', dev13: 'dev9',
+  dev16: 'dev24', dev24: 'dev16',
+  dev20: 'dev34', dev34: 'dev20',
+  dev28: 'dev42', dev42: 'dev28',
+  dev33: 'dev46', dev46: 'dev33',
+  dev55: 'dev63', dev63: 'dev55',
+  dev65: 'dev52', dev52: 'dev65',
 };
 
 // 分组包含的设备ID
@@ -159,6 +223,7 @@ function StatusBadge({ status }: { status: DeviceItem['status'] }) {
     online: { dotColor: 'bg-[#12A679]', text: '在线', textColor: 'text-[#12A679]' },
     offline: { dotColor: 'bg-[#6F7785]', text: '离线', textColor: 'text-[#6F7785]' },
     pending: { dotColor: 'bg-[#FDAA1D]', text: '待接入', textColor: 'text-[#FDAA1D]' },
+    fault: { dotColor: 'bg-[#CF171D]', text: '故障', textColor: 'text-[#CF171D]' },
   };
   const c = config[status];
   return (
@@ -481,6 +546,9 @@ export function DeviceMultiSelectorModal({
   const [searchKeyword, setSearchKeyword] = useState('');
   // 已选区搜索
   const [selectedSearchKeyword, setSelectedSearchKeyword] = useState('');
+  // 分页
+  const PAGE_SIZE = 10;
+  const [currentPage, setCurrentPage] = useState(1);
 
   // 有效已选设备ID（个体选中 + 分组选中，含主备联动）
   const effectiveSelectedDeviceIds = useMemo(() => {
@@ -515,6 +583,32 @@ export function DeviceMultiSelectorModal({
       d => d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)
     );
   }, [searchKeyword]);
+
+  // 分页计算
+  const totalPages = Math.max(1, Math.ceil(filteredDevices.length / PAGE_SIZE));
+  // 搜索关键字变化时自动重置页码：将currentPage纳入filteredDevices的依赖链
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pagedDevices = useMemo(() => {
+    const start = (safeCurrentPage - 1) * PAGE_SIZE;
+    return filteredDevices.slice(start, start + PAGE_SIZE);
+  }, [filteredDevices, safeCurrentPage]);
+
+  // 生成页码列表（含省略号）
+  const pageNumbers = useMemo(() => {
+    const pages: (number | 'ellipsis')[] = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (safeCurrentPage > 4) pages.push('ellipsis');
+      const start = Math.max(2, safeCurrentPage - 1);
+      const end = Math.min(totalPages - 1, safeCurrentPage + 1);
+      for (let i = start; i <= end; i++) pages.push(i);
+      if (safeCurrentPage < totalPages - 3) pages.push('ellipsis');
+      pages.push(totalPages);
+    }
+    return pages;
+  }, [totalPages, safeCurrentPage]);
 
   // 过滤已选设备（个体选中且不在已选分组下的设备）
   const selectedIndividualDevices = useMemo(() => {
@@ -764,7 +858,7 @@ export function DeviceMultiSelectorModal({
                   type="text"
                   placeholder="搜索设备名称/分组"
                   value={searchKeyword}
-                  onChange={e => setSearchKeyword(e.target.value)}
+                  onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
                   className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
                 />
                 <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
@@ -843,7 +937,7 @@ export function DeviceMultiSelectorModal({
                       <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
                     </div>
                   )}
-                  {filteredDevices.map(device => {
+                  {pagedDevices.map(device => {
                     const isChecked = effectiveSelectedDeviceIds.has(device.id);
                     const isDisabledByGroup = isDeviceDisabledByGroup(device);
                     const isBackup = device.type === '备';
@@ -914,12 +1008,39 @@ export function DeviceMultiSelectorModal({
                   <span className="text-[12px] leading-[20px] text-[#6F7785]">
                     共 {filteredDevices.length} 项
                   </span>
-                  <div className="flex items-center gap-1">
-                    <button className="w-6 h-6 flex items-center justify-center text-[#6F7785] hover:text-[#2F3540] disabled:text-[#D3D7DE] disabled:cursor-not-allowed" disabled>
+                  <div className="flex items-center gap-0.5">
+                    {/* 上一页 */}
+                    <button
+                      className="w-6 h-6 flex items-center justify-center text-[#6F7785] hover:text-[#2F3540] disabled:text-[#D3D7DE] disabled:cursor-not-allowed rounded-[2px]"
+                      disabled={safeCurrentPage <= 1}
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <button className="w-6 h-6 flex items-center justify-center rounded-full bg-[#1C6EFF] text-white text-[12px] leading-none">1</button>
-                    <button className="w-6 h-6 flex items-center justify-center text-[#2F3540] hover:text-[#1C6EFF] disabled:text-[#D3D7DE] disabled:cursor-not-allowed" disabled={filteredDevices.length <= 10}>
+                    {/* 页码 */}
+                    {pageNumbers.map((p, idx) =>
+                      p === 'ellipsis' ? (
+                        <span key={`ellipsis-${idx}`} className="w-6 h-6 flex items-center justify-center text-[12px] leading-none text-[#6F7785]">...</span>
+                      ) : (
+                        <button
+                          key={p}
+                          className={`w-6 h-6 flex items-center justify-center rounded-full text-[12px] leading-none transition-colors ${
+                            p === safeCurrentPage
+                              ? 'bg-[#1C6EFF] text-white'
+                              : 'text-[#2F3540] hover:text-[#1C6EFF] hover:border hover:border-[#1C6EFF]'
+                          }`}
+                          onClick={() => setCurrentPage(p)}
+                        >
+                          {p}
+                        </button>
+                      )
+                    )}
+                    {/* 下一页 */}
+                    <button
+                      className="w-6 h-6 flex items-center justify-center text-[#6F7785] hover:text-[#2F3540] disabled:text-[#D3D7DE] disabled:cursor-not-allowed rounded-[2px]"
+                      disabled={safeCurrentPage >= totalPages}
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
