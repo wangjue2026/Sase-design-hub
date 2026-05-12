@@ -81,17 +81,17 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
                     : isActive
                       ? isHome
                         ? 'text-[#1C6EFF]'
-                        : 'text-[#4F46E5] bg-[#EEF2FF]'
+                        : 'text-[#1C6EFF]'
                       : isHome
                         ? 'text-[#4B5563] hover:text-[#1F2937]'
-                        : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
+                        : 'text-[#6B7280] hover:text-[#374151]'
                 )}
               >
                 {Icon && <Icon className="w-4 h-4" />}
                 {item.label}
               </button>
-              {/* Active underline for home - flush to header bottom */}
-              {isActive && isHome && !isDisabled && (
+              {/* Active underline - flush to header bottom */}
+              {isActive && !isDisabled && (
                 <div className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#1C6EFF] rounded-full" />
               )}
               {/* Tooltip for disabled items */}
