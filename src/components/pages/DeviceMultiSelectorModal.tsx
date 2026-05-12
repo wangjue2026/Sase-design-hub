@@ -18,7 +18,6 @@ import {
   Trash2,
   Plus,
   ExternalLink,
-  HelpCircle,
 } from 'lucide-react';
 
 // ========== SeerDesign 色彩规范 ==========
@@ -1035,8 +1034,7 @@ export function DeviceMultiSelectorModal({
 
         {/* ===== 底栏 64px ===== */}
         <div className="flex items-center justify-between px-4 h-[64px] border-t border-[#E1E5EB] shrink-0">
-          <button className="flex items-center gap-1.5 h-[32px] px-3 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
-            <HelpCircle className="w-3.5 h-3.5" />
+          <button className="flex items-center gap-1.5 h-[32px] px-4 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
             设备列表
             <ExternalLink className="w-3 h-3" />
           </button>
