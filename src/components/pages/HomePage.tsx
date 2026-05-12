@@ -216,7 +216,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   'group bg-white/75 backdrop-blur-md rounded-xl p-6 border transition-all duration-300 relative overflow-hidden',
                   feature.enabled
                     ? 'border-white/60 hover:border-[#1C6EFF]/25 hover:shadow-[0_8px_30px_rgba(28,110,255,0.12)] hover:bg-white/85 cursor-pointer'
-                    : 'border-white/40 cursor-default'
+                    : 'border-white/60 cursor-default'
                 )}
                 style={{
                   transitionDelay: mounted ? `${index * 80}ms` : '0ms',
@@ -226,82 +226,136 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               >
                 {/* Card gradient accent top bar */}
                 <div
-                  className={cn(
-                    'absolute top-0 left-0 right-0 h-[3px] rounded-t-xl',
-                    feature.enabled ? 'opacity-100' : 'opacity-30'
-                  )}
+                  className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl"
                   style={{
                     background: `linear-gradient(90deg, ${feature.color}, ${feature.color}66)`,
                   }}
                 />
 
-                {/* Card illustration */}
+                {/* Card illustration — larger, more detailed */}
                 <div className="flex items-start gap-5">
                   <div
-                    className={cn(
-                      'w-14 h-14 rounded-xl flex items-center justify-center shrink-0 relative overflow-hidden',
-                      feature.enabled
-                        ? ''
-                        : 'bg-[#F3F4F6]'
-                    )}
-                    style={feature.enabled ? {
-                      background: `linear-gradient(135deg, ${feature.color}15, ${feature.color}08)`,
-                    } : undefined}
+                    className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 relative overflow-hidden"
+                    style={{
+                      background: `linear-gradient(135deg, ${feature.color}12, ${feature.color}06)`,
+                    }}
                   >
                     {feature.illustration === 'ui-component' && (
-                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                        <rect x="2" y="2" width="24" height="24" rx="4" stroke={feature.color} strokeWidth="1.5" />
-                        <rect x="6" y="6" width="7" height="7" rx="1.5" fill={feature.color} fillOpacity="0.25" stroke={feature.color} strokeWidth="0.8" />
-                        <rect x="15" y="6" width="7" height="3" rx="1" fill={feature.color} fillOpacity="0.2" />
-                        <rect x="15" y="11" width="7" height="2" rx="0.5" fill={feature.color} fillOpacity="0.12" />
-                        <rect x="6" y="16" width="16" height="2.5" rx="0.5" fill={feature.color} fillOpacity="0.12" />
-                        <rect x="6" y="20" width="10" height="2" rx="0.5" fill={feature.color} fillOpacity="0.08" />
+                      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        {/* Dashboard window */}
+                        <rect x="2" y="4" width="32" height="28" rx="4" stroke={feature.color} strokeWidth="1.2" fill={feature.color} fillOpacity="0.04" />
+                        {/* Title bar dots */}
+                        <circle cx="6" cy="7.5" r="1" fill={feature.color} fillOpacity="0.5" />
+                        <circle cx="9" cy="7.5" r="1" fill={feature.color} fillOpacity="0.35" />
+                        <circle cx="12" cy="7.5" r="1" fill={feature.color} fillOpacity="0.2" />
+                        {/* Sidebar */}
+                        <rect x="4" y="10" width="8" height="20" rx="2" fill={feature.color} fillOpacity="0.08" />
+                        <rect x="6" y="13" width="4" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.25" />
+                        <rect x="6" y="16" width="4" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.18" />
+                        <rect x="6" y="19" width="3" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.12" />
+                        {/* Main content cards */}
+                        <rect x="14" y="10" width="8" height="7" rx="1.5" fill={feature.color} fillOpacity="0.12" stroke={feature.color} strokeWidth="0.6" />
+                        <rect x="24" y="10" width="8" height="7" rx="1.5" fill={feature.color} fillOpacity="0.08" stroke={feature.color} strokeWidth="0.6" />
+                        {/* Chart bars */}
+                        <rect x="16" y="14" width="2" height="2" rx="0.3" fill={feature.color} fillOpacity="0.3" />
+                        <rect x="19" y="12.5" width="2" height="3.5" rx="0.3" fill={feature.color} fillOpacity="0.4" />
+                        <rect x="26" y="13" width="2" height="3" rx="0.3" fill={feature.color} fillOpacity="0.25" />
+                        <rect x="29" y="14.5" width="2" height="1.5" rx="0.3" fill={feature.color} fillOpacity="0.15" />
+                        {/* Table rows */}
+                        <rect x="14" y="19" width="18" height="1.2" rx="0.3" fill={feature.color} fillOpacity="0.1" />
+                        <rect x="14" y="22" width="18" height="1.2" rx="0.3" fill={feature.color} fillOpacity="0.07" />
+                        <rect x="14" y="25" width="12" height="1.2" rx="0.3" fill={feature.color} fillOpacity="0.05" />
+                        {/* Status dots */}
+                        <circle cx="15.5" cy="19.6" r="0.6" fill="#12A679" fillOpacity="0.6" />
+                        <circle cx="15.5" cy="22.6" r="0.6" fill={feature.color} fillOpacity="0.5" />
                       </svg>
                     )}
                     {feature.illustration === 'experience-guide' && (
-                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                        <path d="M14 3L24 8V18L14 25L4 18V8L14 3Z" stroke="#9CA3AF" strokeWidth="1.5" fill="#9CA3AF" fillOpacity="0.08" />
-                        <path d="M14 3L24 8L14 13L4 8L14 3Z" fill="#9CA3AF" fillOpacity="0.15" />
-                        <line x1="14" y1="13" x2="14" y2="25" stroke="#9CA3AF" strokeWidth="0.8" />
-                        <circle cx="14" cy="8" r="2" fill="#9CA3AF" fillOpacity="0.3" />
+                      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        {/* 3D isometric cube */}
+                        {/* Top face */}
+                        <path d="M18 6L30 12L18 18L6 12L18 6Z" fill={feature.color} fillOpacity="0.15" stroke={feature.color} strokeWidth="0.8" />
+                        {/* Left face */}
+                        <path d="M6 12L18 18V30L6 24V12Z" fill={feature.color} fillOpacity="0.08" stroke={feature.color} strokeWidth="0.8" />
+                        {/* Right face */}
+                        <path d="M30 12L18 18V30L30 24V12Z" fill={feature.color} fillOpacity="0.05" stroke={feature.color} strokeWidth="0.8" />
+                        {/* Connection lines from center */}
+                        <line x1="18" y1="12" x2="18" y2="6" stroke={feature.color} strokeWidth="0.8" strokeDasharray="2 1.5" />
+                        <line x1="12" y1="15" x2="6" y2="12" stroke={feature.color} strokeWidth="0.8" strokeDasharray="2 1.5" />
+                        <line x1="24" y1="15" x2="30" y2="12" stroke={feature.color} strokeWidth="0.8" strokeDasharray="2 1.5" />
+                        {/* Orbital nodes */}
+                        <circle cx="18" cy="5" r="2.5" fill={feature.color} fillOpacity="0.2" stroke={feature.color} strokeWidth="0.6" />
+                        <circle cx="5" cy="11" r="2" fill={feature.color} fillOpacity="0.15" stroke={feature.color} strokeWidth="0.6" />
+                        <circle cx="31" cy="11" r="2" fill={feature.color} fillOpacity="0.15" stroke={feature.color} strokeWidth="0.6" />
+                        {/* Center node */}
+                        <circle cx="18" cy="12" r="2.5" fill={feature.color} fillOpacity="0.35" stroke={feature.color} strokeWidth="0.8" />
+                        <circle cx="18" cy="12" r="1" fill={feature.color} fillOpacity="0.6" />
+                        {/* Sub-labels on nodes */}
+                        <rect x="14" y="2.5" width="8" height="2" rx="1" fill={feature.color} fillOpacity="0.2" />
+                        <rect x="1" y="9" width="7" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.15" />
+                        <rect x="28" y="9" width="7" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.15" />
                       </svg>
                     )}
                     {feature.illustration === 'business-rule' && (
-                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                        <path d="M5 4H20L23 7V24H5V4Z" stroke="#9CA3AF" strokeWidth="1.5" fill="#9CA3AF" fillOpacity="0.06" />
-                        <path d="M20 4V7H23" stroke="#9CA3AF" strokeWidth="1.2" />
-                        <line x1="8" y1="11" x2="20" y2="11" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.4" />
-                        <line x1="8" y1="15" x2="17" y2="15" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.3" />
-                        <line x1="8" y1="19" x2="14" y2="19" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.2" />
-                        <circle cx="10" cy="11" r="1" fill="#9CA3AF" fillOpacity="0.3" />
+                      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        {/* Stacked documents */}
+                        {/* Back document */}
+                        <path d="M8 4H22L26 8V32H8V4Z" fill={feature.color} fillOpacity="0.04" stroke={feature.color} strokeWidth="0.8" />
+                        <path d="M22 4V8H26" stroke={feature.color} strokeWidth="0.8" fill={feature.color} fillOpacity="0.06" />
+                        {/* Front document */}
+                        <path d="M5 7H19L23 11V35H5V7Z" fill="white" fillOpacity="0.7" stroke={feature.color} strokeWidth="1" />
+                        <path d="M19 7V11H23" stroke={feature.color} strokeWidth="0.8" fill={feature.color} fillOpacity="0.08" />
+                        {/* Content lines on front doc */}
+                        <rect x="8" y="14" width="6" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.25" />
+                        <rect x="8" y="17.5" width="12" height="1" rx="0.5" fill={feature.color} fillOpacity="0.15" />
+                        <rect x="8" y="20" width="10" height="1" rx="0.5" fill={feature.color} fillOpacity="0.12" />
+                        <rect x="8" y="22.5" width="8" height="1" rx="0.5" fill={feature.color} fillOpacity="0.08" />
+                        {/* Checkbox items */}
+                        <rect x="8" y="26" width="2.5" height="2.5" rx="0.5" fill={feature.color} fillOpacity="0.15" stroke={feature.color} strokeWidth="0.5" />
+                        <rect x="12" y="26.8" width="7" height="1" rx="0.3" fill={feature.color} fillOpacity="0.2" />
+                        <rect x="8" y="30" width="2.5" height="2.5" rx="0.5" fill={feature.color} fillOpacity="0.15" stroke={feature.color} strokeWidth="0.5" />
+                        <rect x="12" y="30.8" width="5" height="1" rx="0.3" fill={feature.color} fillOpacity="0.15" />
+                        {/* Checkmark in first checkbox */}
+                        <path d="M8.8 27.3L9.5 28L10.8 26.5" stroke={feature.color} strokeWidth="0.7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     )}
                     {feature.illustration === 'tools-resource' && (
-                      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                        <rect x="3" y="8" width="22" height="14" rx="3" stroke="#9CA3AF" strokeWidth="1.5" fill="#9CA3AF" fillOpacity="0.06" />
-                        <path d="M3 12H25" stroke="#9CA3AF" strokeWidth="1" strokeOpacity="0.4" />
-                        <circle cx="7" cy="10" r="1" fill="#9CA3AF" fillOpacity="0.4" />
-                        <circle cx="10" cy="10" r="1" fill="#9CA3AF" fillOpacity="0.3" />
-                        <rect x="6" y="15" width="6" height="4" rx="1" fill="#9CA3AF" fillOpacity="0.15" />
-                        <rect x="14" y="15" width="8" height="2" rx="0.5" fill="#9CA3AF" fillOpacity="0.1" />
+                      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        {/* Browser window */}
+                        <rect x="2" y="6" width="32" height="24" rx="4" stroke={feature.color} strokeWidth="1" fill={feature.color} fillOpacity="0.04" />
+                        {/* Title bar */}
+                        <rect x="2" y="6" width="32" height="6" rx="4" fill={feature.color} fillOpacity="0.08" />
+                        <rect x="2" y="10" width="32" height="2" fill={feature.color} fillOpacity="0.08" />
+                        {/* Window buttons */}
+                        <circle cx="6.5" cy="9" r="1.2" fill="#EF4444" fillOpacity="0.5" />
+                        <circle cx="10" cy="9" r="1.2" fill="#F59E0B" fillOpacity="0.5" />
+                        <circle cx="13.5" cy="9" r="1.2" fill="#12A679" fillOpacity="0.5" />
+                        {/* URL bar */}
+                        <rect x="16" y="7.8" width="15" height="2.4" rx="1.2" fill="white" fillOpacity="0.6" stroke={feature.color} strokeWidth="0.4" strokeOpacity="0.3" />
+                        <circle cx="17.5" cy="9" r="0.6" fill={feature.color} fillOpacity="0.3" />
+                        {/* Content grid */}
+                        <rect x="5" y="15" width="10" height="6" rx="1.5" fill={feature.color} fillOpacity="0.1" stroke={feature.color} strokeWidth="0.5" />
+                        <rect x="17" y="15" width="10" height="6" rx="1.5" fill={feature.color} fillOpacity="0.08" stroke={feature.color} strokeWidth="0.5" />
+                        {/* Mini illustrations in cards */}
+                        <rect x="7" y="17" width="2" height="2.5" rx="0.3" fill={feature.color} fillOpacity="0.25" />
+                        <rect x="10" y="17.5" width="3" height="1" rx="0.3" fill={feature.color} fillOpacity="0.18" />
+                        <rect x="10" y="19" width="2" height="1" rx="0.3" fill={feature.color} fillOpacity="0.12" />
+                        <circle cx="22" cy="17" r="2" fill={feature.color} fillOpacity="0.15" stroke={feature.color} strokeWidth="0.4" />
+                        <rect x="25" y="17" width="1" height="2.5" rx="0.3" fill={feature.color} fillOpacity="0.2" />
+                        {/* Bottom action bar */}
+                        <rect x="5" y="23" width="26" height="4" rx="1" fill={feature.color} fillOpacity="0.06" />
+                        <rect x="7" y="24.2" width="6" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.15" />
+                        <rect x="15" y="24.2" width="4" height="1.5" rx="0.5" fill={feature.color} fillOpacity="0.1" />
+                        {/* Download icon */}
+                        <path d="M27 24.5V27M25.5 25.5L27 27L28.5 25.5" stroke={feature.color} strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
                       </svg>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3
-                      className={cn(
-                        'text-[15px] font-semibold mb-1.5',
-                        feature.enabled ? 'text-[#1F2937]' : 'text-[#6B7280]'
-                      )}
-                    >
+                    <h3 className="text-[15px] font-semibold mb-1.5 text-[#1F2937]">
                       {feature.title}
                     </h3>
-                    <p
-                      className={cn(
-                        'text-[13px] leading-relaxed',
-                        feature.enabled ? 'text-[#6B7280]' : 'text-[#9CA3AF]'
-                      )}
-                    >
+                    <p className="text-[13px] leading-relaxed text-[#6B7280]">
                       {feature.description}
                     </p>
                   </div>
