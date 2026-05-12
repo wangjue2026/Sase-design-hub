@@ -18,6 +18,7 @@ import {
   Trash2,
   Plus,
   ExternalLink,
+  List,
 } from 'lucide-react';
 
 // ========== SeerDesign 色彩规范 ==========
@@ -523,10 +524,15 @@ function TreeNodeItem({
 
 // ========== 设备多选弹窗组件 ==========
 
+interface SelectionResult {
+  deviceIds: string[];
+  groupIds: string[];
+}
+
 interface DeviceMultiSelectorModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (selectedIds: string[]) => void;
+  onConfirm: (result: SelectionResult) => void;
 }
 
 export function DeviceMultiSelectorModal({
@@ -778,7 +784,7 @@ export function DeviceMultiSelectorModal({
 
   // 确认
   const handleConfirm = useCallback(() => {
-    onConfirm(Array.from(effectiveSelectedDeviceIds));
+    onConfirm({ deviceIds: Array.from(effectiveSelectedDeviceIds), groupIds: Array.from(selectedGroups) });
     onOpenChange(false);
   }, [effectiveSelectedDeviceIds, onConfirm, onOpenChange]);
 
@@ -1202,51 +1208,60 @@ export function DeviceMultiSelectorModal({
 
 export function DeviceMultiSelectorDemo() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedResult, setSelectedResult] = useState<string[] | null>(null);
+  const [selectedResult, setSelectedResult] = useState<{
+    deviceIds: string[];
+    groupIds: string[];
+  } | null>(null);
 
-  const handleConfirm = useCallback((selectedIds: string[]) => {
-    setSelectedResult(selectedIds);
+  const handleConfirm = useCallback((result: { deviceIds: string[]; groupIds: string[] }) => {
+    setSelectedResult(result);
   }, []);
 
+  // 构建显示文本
+  const getDisplayText = useCallback(() => {
+    if (!selectedResult) return '';
+    const { deviceIds, groupIds } = selectedResult;
+    const items: string[] = [];
+
+    // 先添加分组名
+    groupIds.forEach(gid => {
+      if (gid === 'root') return;
+      const group = findTreeNode(GROUP_TREE, gid);
+      if (group) items.push(group.name);
+    });
+
+    // 再添加设备名+分组
+    deviceIds.forEach(did => {
+      const device = DEVICES.find(d => d.id === did);
+      if (device) items.push(`${device.name}, ${device.groupName}`);
+    });
+
+    if (items.length === 0) return '';
+    if (items.length <= 3) return items.join(', ');
+    return `${items.slice(0, 3).join(', ')}...等${items.length}项`;
+  }, [selectedResult]);
+
   return (
-    <div>
-      <div className="mb-4">
-        <h2 className="text-[16px] font-semibold text-[#2F3540] mb-2">设备多选（基础版）</h2>
-        <p className="text-[14px] text-[#6F7785] mb-4">
-          点击下方按钮打开设备选择弹窗，支持按分组批量选择设备、主备设备联动选择。
-        </p>
-      </div>
-
-      <button
-        className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C6EFF] text-white text-[14px] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
-        onClick={() => setModalOpen(true)}
-      >
-        <Plus className="w-4 h-4" />
-        选择设备
-      </button>
-
-      {/* 已选结果展示 */}
-      {selectedResult && selectedResult.length > 0 && (
-        <div className="mt-4">
-          <div className="text-[14px] text-[#6F7785] mb-2">已选择的设备：</div>
-          <div className="flex flex-wrap gap-2">
-            {selectedResult.map(id => {
-              const device = DEVICES.find(d => d.id === id);
-              if (!device) return null;
-              return (
-                <span
-                  key={id}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#E8F4FF] text-[#1C6EFF] text-[14px] rounded-[2px]"
-                >
-                  {device.type && <DeviceTypeBadge type={device.type} />}
-                  {device.name}
-                  <span className="text-[#6F7785]">({device.groupName})</span>
-                </span>
-              );
-            })}
-          </div>
+    <div className="w-[400px]">
+      {/* 选择器外框 */}
+      <div className="flex flex-col gap-1">
+        <label className="text-[12px] leading-[20px] text-[#2F3540] font-medium">
+          设备 (Devices)
+        </label>
+        <div
+          className="flex items-center justify-between h-[32px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white cursor-pointer hover:border-[#1C6EFF] transition-colors group"
+          onClick={() => setModalOpen(true)}
+        >
+          {selectedResult && (selectedResult.deviceIds.length > 0 || selectedResult.groupIds.filter(id => id !== 'root').length > 0) ? (
+            <span className="text-[12px] leading-[20px] text-[#2F3540] truncate flex-1 min-w-0">
+              {getDisplayText()}
+            </span>
+          ) : (
+            <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+          )}
+          <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
         </div>
-      )}
+      </div>
 
       <DeviceMultiSelectorModal
         open={modalOpen}
