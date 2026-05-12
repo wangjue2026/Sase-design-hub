@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import Header from './Header';
 import Sider from './Sider';
-import { TOP_NAV_ITEMS } from '@/config/menu/menu-config';
 
 // 页面组件直接导入
 import HomePage from '@/components/pages/HomePage';
@@ -27,25 +26,18 @@ const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
   'comp-detail-page': DetailPage,
 };
 
-// UI组件 key → 页面标题映射
-const UI_COMPONENT_TITLE_MAP: Record<string, string> = {
-  'comp-advanced-search': '高级搜索',
-  'comp-device-selector-multi': '设备选择器（多选）',
-  'comp-device-selector-single': '设备选择器（单选）',
-  'comp-user-selector': '用户选择器',
-  'comp-table-operations': '表格操作',
-  'comp-detail-page': '详情页',
-};
-
 export default function AtrustLayout() {
   const [activeNav, setActiveNav] = useState('home');
   const [activeComponentKey, setActiveComponentKey] = useState('comp-advanced-search');
 
-  // 记忆上次选中的组件
+  // 记忆上次选中的组件，切换回UI组件时恢复
   const [lastComponentKey, setLastComponentKey] = useState('comp-advanced-search');
 
   // 是否显示侧边栏（仅UI组件下显示）
   const showSider = activeNav === 'ui-component';
+
+  // 实际渲染的组件key：在UI组件页使用lastComponentKey记忆
+  const effectiveComponentKey = activeNav === 'ui-component' ? lastComponentKey : activeComponentKey;
 
   // 处理一级导航切换
   const handleNavChange = useCallback((key: string) => {
@@ -58,13 +50,6 @@ export default function AtrustLayout() {
     setLastComponentKey(key);
   }, []);
 
-  // 切换到UI组件时，恢复上次选中的组件
-  useEffect(() => {
-    if (activeNav === 'ui-component') {
-      setActiveComponentKey(lastComponentKey);
-    }
-  }, [activeNav, lastComponentKey]);
-
   // 渲染主内容区
   const mainContent = useMemo(() => {
     switch (activeNav) {
@@ -75,7 +60,7 @@ export default function AtrustLayout() {
       case 'business-rule':
         return <BusinessRulePage />;
       case 'ui-component': {
-        const PageComponent = UI_COMPONENT_PAGE_MAP[activeComponentKey];
+        const PageComponent = UI_COMPONENT_PAGE_MAP[effectiveComponentKey];
         return PageComponent ? <PageComponent /> : <HomePage onNavigate={handleNavChange} />;
       }
       case 'tools-resource':
@@ -83,7 +68,7 @@ export default function AtrustLayout() {
       default:
         return <HomePage onNavigate={handleNavChange} />;
     }
-  }, [activeNav, activeComponentKey, handleNavChange]);
+  }, [activeNav, effectiveComponentKey, handleNavChange]);
 
   return (
     <div className="h-screen flex flex-col bg-[#F3F4F6]">
@@ -95,7 +80,7 @@ export default function AtrustLayout() {
         {/* 侧边栏 - 仅UI组件下显示 */}
         {showSider && (
           <Sider
-            activeKey={activeComponentKey}
+            activeKey={effectiveComponentKey}
             onMenuSelect={handleComponentSelect}
             title="UI组件 目录"
           />

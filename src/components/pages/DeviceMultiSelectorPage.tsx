@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { PageHeader } from '../layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
+import { DeviceMultiSelectorDemo } from './DeviceMultiSelectorModal';
 
 const pageTabs = [
   { value: 'design-guide', label: '设计指南' },
-  { value: 'demo', label: '体验DEMO', disabled: true },
+  { value: 'demo', label: '体验DEMO' },
   { value: 'comparison', label: '优势对比', disabled: true },
 ];
 
@@ -45,11 +46,7 @@ export function DeviceMultiSelectorPage() {
           ) : (
             <>
               {activeTab === 'design-guide' && <DesignGuideContent />}
-              {activeTab === 'demo' && (
-                <div>
-                  <div className="text-sm text-[#6F7785]">设备选择器（多选）- 体验DEMO内容待补充</div>
-                </div>
-              )}
+              {activeTab === 'demo' && <DeviceMultiSelectorDemo />}
               {activeTab === 'comparison' && (
                 <div>
                   <div className="text-sm text-[#6F7785]">设备选择器（多选）- 优势对比内容待补充</div>
