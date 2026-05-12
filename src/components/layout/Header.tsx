@@ -33,9 +33,11 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
     [onNavChange]
   );
 
-  // 分离导航项：首页和禁用项在左侧，UI组件在右侧
-  const leftNavItems = TOP_NAV_ITEMS.filter((item) => item.key !== 'ui-component');
-  const rightNavItem = TOP_NAV_ITEMS.find((item) => item.key === 'ui-component');
+  // 导航项排序：首页 → UI组件 → 其他禁用项
+  const navOrder = ['home', 'ui-component', 'experience-guide', 'business-rule', 'tools-resource'];
+  const sortedNavItems = [...TOP_NAV_ITEMS].sort(
+    (a, b) => navOrder.indexOf(a.key) - navOrder.indexOf(b.key)
+  );
 
   return (
     <header className="h-14 bg-white border-b border-[#E1E5EB] flex items-center px-5 shrink-0 z-50">
@@ -49,9 +51,9 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
         </span>
       </div>
 
-      {/* Left Navigation (首页 + 禁用项) */}
+      {/* Navigation */}
       <nav className="flex items-center gap-1">
-        {leftNavItems.map((item) => {
+        {sortedNavItems.map((item) => {
           const Icon = NAV_ICONS[item.key];
           const isActive = activeNav === item.key;
           const isDisabled = DISABLED_NAV_KEYS.includes(item.key);
@@ -88,26 +90,6 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
 
       {/* Spacer */}
       <div className="flex-1" />
-
-      {/* Right Navigation (UI组件) */}
-      {rightNavItem && (() => {
-        const Icon = NAV_ICONS[rightNavItem.key];
-        const isActive = activeNav === rightNavItem.key;
-        return (
-          <button
-            onClick={() => handleNavClick(rightNavItem.key)}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors mr-3',
-              isActive
-                ? 'text-[#4F46E5] bg-[#EEF2FF]'
-                : 'text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]'
-            )}
-          >
-            {Icon && <Icon className="w-4 h-4" />}
-            {rightNavItem.label}
-          </button>
-        );
-      })()}
 
       {/* Search */}
       <div className="relative mr-3">
