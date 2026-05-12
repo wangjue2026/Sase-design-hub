@@ -731,11 +731,11 @@ export function DeviceMultiSelectorModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[960px] h-[640px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
+        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
         showCloseButton={false}
       >
         {/* ===== 标题栏 56px ===== */}
-        <div className="flex items-center justify-between px-4 h-[56px] shrink-0 border-b border-[#E1E5EB]">
+        <div className="flex items-center justify-between px-4 h-[48px] shrink-0 border-b border-[#E1E5EB]">
           <DialogTitle className="text-[16px] font-semibold text-[#2F3540] m-0 leading-none">
             选择设备
           </DialogTitle>
@@ -774,7 +774,7 @@ export function DeviceMultiSelectorModal({
             {/* 左树 + 右表 内容区 */}
             <div className="flex flex-1 min-h-0 border-t border-[#E1E5EB]">
               {/* 左侧分组树 180px */}
-              <div className="w-[180px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
+              <div className="w-[260px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
                   <div className="py-1">
                     {GROUP_TREE.map((node, index) => (
@@ -818,12 +818,12 @@ export function DeviceMultiSelectorModal({
                     <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                   </div>
                   {/* 接入状态列 */}
-                  <div className="w-[120px] shrink-0 flex items-center px-3 relative">
+                  <div className="w-[140px] shrink-0 flex items-center px-3 relative">
                     <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">接入状态</span>
                     <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                   </div>
                   {/* 所属分组列 - 最后一列无纵向分割线 */}
-                  <div className="w-[100px] shrink-0 flex items-center px-3">
+                  <div className="w-[120px] shrink-0 flex items-center px-3">
                     <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">所属分组</span>
                   </div>
                 </div>
@@ -897,11 +897,11 @@ export function DeviceMultiSelectorModal({
                           <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
                         </div>
                         {/* 接入状态列 - px-3 12px间距 */}
-                        <div className="w-[120px] shrink-0 px-3">
+                        <div className="w-[140px] shrink-0 px-3">
                           <StatusBadge status={device.status} />
                         </div>
                         {/* 所属分组列 - px-3 12px间距 */}
-                        <div className="w-[100px] shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate">
+                        <div className="w-[120px] shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate">
                           {device.groupName}
                         </div>
                       </div>
@@ -929,7 +929,7 @@ export function DeviceMultiSelectorModal({
           </div>
 
           {/* ===== 右侧：已选区 ===== */}
-          <div className="w-[280px] shrink-0 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
+          <div className="w-[340px] shrink-0 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 已选标题栏 */}
             <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">
@@ -1032,8 +1032,8 @@ export function DeviceMultiSelectorModal({
           </div>
         </div>
 
-        {/* ===== 底栏 64px ===== */}
-        <div className="flex items-center justify-between px-4 h-[64px] border-t border-[#E1E5EB] shrink-0">
+        {/* ===== 底栏 56px ===== */}
+        <div className="flex items-center justify-between px-4 h-[56px] border-t border-[#E1E5EB] shrink-0">
           <button className="flex items-center gap-1.5 h-[32px] px-4 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
             设备列表
             <ExternalLink className="w-3 h-3" />
