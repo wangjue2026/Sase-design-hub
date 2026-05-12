@@ -36,6 +36,7 @@ export function DeviceMultiSelectorPage() {
       <div className="bg-white rounded-[2px] flex-1 overflow-auto h-full">
         <PageHeader
           title="设备选择器（多选）"
+          description="以穿梭框的形式，将平台常用的设备选择功能定义成标准的组件规范，从而确保全平台选择设备的体验一致且高效"
           tabs={pageTabs}
           activeTab={activeTab}
           onTabChange={setActiveTab}
