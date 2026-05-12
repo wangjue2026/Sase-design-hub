@@ -221,20 +221,24 @@ function TreeNodeItem({
   const isDisabled = disabledGroups.has(node.id);
   const isRoot = node.id === 'root';
 
-  // 分组选中状态
-  const isGroupChecked = isRoot ? false : selectedGroups.has(node.id);
+  // 分组选中状态（根节点也支持勾选）
+  const isGroupChecked = selectedGroups.has(node.id);
   // 半选
   const groupDeviceIds = getAllDevicesInGroup(node.id);
   const effectiveSelectedInGroup = groupDeviceIds.filter(id => effectiveSelectedDeviceIds.has(id)).length;
-  const isIndeterminate = isRoot ? false : !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length;
+  const isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length;
 
   // 高亮（激活态）
   const isActive = selectedGroups.has(node.id);
 
   // SeerDesign 树连线参数
-  const INDENT = 16; // 每层缩进
+  // 缩进=20px: 使子级checkbox与父级folder图标纵向对齐
+  // 对齐推导: parent [switcher 20][checkbox 16][gap 4][folder] → child checkbox起点 = parent folder起点
+  // depth0: pad=12, switcher 12-32, checkbox 32-48, folder 52-68
+  // depth1: pad=32, switcher 32-52, checkbox 52-68 ← 与父级folder 52对齐 ✓
+  const INDENT = 20; // 每层缩进（含switcher+checkbox对齐父级icon）
   const BASE_OFFSET = 12; // 面板左内边距基准
-  const LINE_CENTER = 8; // 连接线在缩进区域中心位置(16/2=8)
+  const LINE_CENTER = 10; // 连接线在缩进区域中心位置(20/2=10)
   const SWITCHER_W = 20; // switcher容器宽度
 
   // paddingLeft = 面板padding + 层级缩进空间
@@ -250,7 +254,7 @@ function TreeNodeItem({
         } ${isDisabled ? 'opacity-40 pointer-events-none' : ''}`}
         style={{ paddingLeft: `${contentPadLeft}px` }}
         onClick={() => {
-          if (!isRoot && !isDisabled) {
+          if (!isDisabled) {
             onToggleGroup(node.id);
           }
         }}
@@ -325,9 +329,8 @@ function TreeNodeItem({
           )}
         </div>
 
-        {/* Checkbox（非根节点） - SeerDesign: 16×16 圆角2px */}
-        {!isRoot && (
-          isDisabled ? (
+        {/* Checkbox - SeerDesign: 16×16 圆角2px */}
+        {isDisabled ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="shrink-0">
@@ -350,8 +353,7 @@ function TreeNodeItem({
               {...(isIndeterminate ? { 'data-state': 'indeterminate' as const } : {})}
               onClick={e => e.stopPropagation()}
             />
-          )
-        )}
+          )}
 
         {/* 文件夹图标 - SeerDesign: 16×16 节点图标 graphite-d20 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -457,9 +459,9 @@ export function DeviceMultiSelectorModal({
     return Array.from(selectedGroups)
       .map(gid => {
         const node = findTreeNode(GROUP_TREE, gid);
-        return { id: gid, name: node?.name || gid };
-      })
-      .filter(g => g.name !== '/');
+        const name = gid === 'root' ? '全部设备' : (node?.name || gid);
+        return { id: gid, name };
+      });
   }, [selectedGroups]);
 
   // 已选区过滤（搜索）
