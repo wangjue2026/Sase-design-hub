@@ -223,20 +223,20 @@ function getAncestorGroupIds(groupId: string): string[] {
   return ancestors;
 }
 
-// 根据匹配的分组ID过滤树（只保留匹配节点及其祖先路径）
+// 根据匹配的分组ID过滤树（只保留匹配节点及其祖先路径，不展示无关的兄弟节点）
 function filterTreeByGroupIds(nodes: TreeNode[], matchedIds: Set<string>): TreeNode[] {
   const result: TreeNode[] = [];
   for (const node of nodes) {
-    if (matchedIds.has(node.id)) {
-      // 该节点匹配，保留它及其所有子节点
-      result.push(node);
-    } else if (node.children) {
-      // 检查子节点是否有匹配的
+    if (!matchedIds.has(node.id)) {
+      // 该节点不匹配，跳过
+      continue;
+    }
+    // 该节点匹配（是匹配分组或其祖先），过滤其子节点
+    if (node.children) {
       const filteredChildren = filterTreeByGroupIds(node.children, matchedIds);
-      if (filteredChildren.length > 0) {
-        // 子节点有匹配的，保留当前节点（作为路径节点），但只展示匹配的子节点
-        result.push({ ...node, children: filteredChildren });
-      }
+      result.push({ ...node, children: filteredChildren });
+    } else {
+      result.push(node);
     }
   }
   return result;
