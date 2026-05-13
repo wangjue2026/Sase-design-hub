@@ -1602,7 +1602,7 @@ export function DeviceMultiSelectorModal({
                 <div className="flex-1 min-h-0 overflow-x-auto">
                   <div style={{ minWidth: variant === 'advanced' ? 800 : undefined }}>
                     {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
-                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB]">
+                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10">
                       {/* 多选框列 - 居中 40px */}
                       <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                         <Checkbox
@@ -1621,12 +1621,14 @@ export function DeviceMultiSelectorModal({
                           style={{ width: col.width }}
                         >
                           <span className="text-[12px] leading-[20px] text-[#454C59] font-normal truncate">{col.label}</span>
-                          <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
+                          {colIdx < currentColumns.length - 1 && (
+                            <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
+                          )}
                         </div>
                       ))}
                       {/* 高级版：更多按钮 - 表头右侧 */}
                       {variant === 'advanced' && (
-                        <div className="relative shrink-0 flex items-center" ref={columnEditorRef}>
+                        <div className="relative ml-auto shrink-0" ref={columnEditorRef}>
                           <button
                             className={cn(
                               'flex items-center justify-center w-[28px] h-[28px] rounded-[2px] transition-colors mr-1',
@@ -1672,7 +1674,10 @@ export function DeviceMultiSelectorModal({
                                         className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                                         onCheckedChange={() => toggleColumnVisibility(col.key)}
                                       />
-                                      <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">
+                                      <span className={cn(
+                                        'text-[12px] leading-[20px] truncate',
+                                        isVisible ? 'text-[#2F3540]' : 'text-[#8F959E]'
+                                      )}>
                                         {col.label}
                                       </span>
                                     </div>
@@ -1739,7 +1744,7 @@ export function DeviceMultiSelectorModal({
                           {currentColumns.map((col) => {
                             if (col.key === 'name') {
                               return (
-                                <div key={col.key} className="shrink-0 flex items-center gap-2 px-3 relative" style={{ width: col.width }}>
+                                <div key={col.key} className="shrink-0 flex items-center gap-2 px-3" style={{ width: col.width }}>
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
                                   {isBackup && (
@@ -1750,32 +1755,28 @@ export function DeviceMultiSelectorModal({
                                   )}
                                   <DeviceTypeBadge type={device.type} />
                                   <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
-                                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                                 </div>
                               );
                             }
                             if (col.key === 'status') {
                               return (
-                                <div key={col.key} className="shrink-0 px-3 relative" style={{ width: col.width }}>
+                                <div key={col.key} className="shrink-0 px-3" style={{ width: col.width }}>
                                   <StatusBadge status={device.status} />
-                                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                                 </div>
                               );
                             }
                             if (col.key === 'groupName') {
                               return (
-                                <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate relative" style={{ width: col.width }}>
+                                <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate" style={{ width: col.width }}>
                                   {device.groupName}
-                                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                                 </div>
                               );
                             }
-                              // 其他高级版字段
-                              return (
-                                <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#2F3540] truncate relative" style={{ width: col.width }}>
-                                  {(device as unknown as Record<string, unknown>)[col.key] as string || '-'}
-                                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
-                                </div>
+                            // 其他高级版字段
+                            return (
+                              <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#2F3540] truncate" style={{ width: col.width }}>
+                                {(device as unknown as Record<string, unknown>)[col.key] as string || '-'}
+                              </div>
                             );
                           })}
                         </div>
