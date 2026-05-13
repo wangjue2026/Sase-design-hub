@@ -696,12 +696,48 @@ interface AdvancedFilterCondition {
   options?: string[];
 }
 
-// 高级筛选字段配置
-const ADVANCED_FILTER_FIELDS = [
-  { key: 'name', fieldKey: 'device.name', label: '设备名称', type: 'input' as const },
-  { key: 'status', fieldKey: 'device.status', label: '接入状态', type: 'select' as const, options: ['在线', '离线'] },
-  { key: 'groupName', fieldKey: 'device.group', label: '所属分组', type: 'input' as const },
+// 高级筛选字段配置 - 分组
+interface FilterFieldGroup {
+  groupLabel: string;
+  fields: { key: string; fieldKey: string; label: string; type: 'input' | 'select'; options?: string[] }[];
+}
+
+const ADVANCED_FILTER_GROUPS: FilterFieldGroup[] = [
+  {
+    groupLabel: '基础标识信息',
+    fields: [
+      { key: 'name', fieldKey: 'device.name', label: '设备名称', type: 'input' },
+      { key: 'model', fieldKey: 'device.model', label: '设备型号', type: 'select', options: ['AF-2000', 'AF-1000', 'SG-500', 'SG-300'] },
+      { key: 'version', fieldKey: 'device.version', label: '版本号', type: 'select', options: ['8.0.92.523', '7.5.80.412', '6.3.55.301', '9.1.10.100'] },
+      { key: 'sn', fieldKey: 'device.sn', label: 'SN码', type: 'input' },
+      { key: 'assetCode', fieldKey: 'device.assetCode', label: '固资编码', type: 'input' },
+      { key: 'tags', fieldKey: 'device.tags', label: '标签', type: 'select', options: ['核心设备', '边缘设备', '测试设备', '生产设备'] },
+    ],
+  },
+  {
+    groupLabel: '管理与联系信息',
+    fields: [
+      { key: 'groupName', fieldKey: 'device.group', label: '所属分组', type: 'select', options: ['/未分类组', '/上海组', '/广东', '/广东/广州办事处', '/广东/深圳办事处', '/广东/东莞办事处', '/广西'] },
+      { key: 'admin', fieldKey: 'device.admin', label: '管理员', type: 'input' },
+      { key: 'email', fieldKey: 'device.email', label: '邮件地址', type: 'input' },
+      { key: 'phone', fieldKey: 'device.phone', label: '联系电话', type: 'input' },
+      { key: 'location', fieldKey: 'device.location', label: '地理位置', type: 'select', options: ['上海', '广州', '深圳', '东莞', '南宁', '北京', '杭州'] },
+      { key: 'remark', fieldKey: 'device.remark', label: '备注', type: 'input' },
+    ],
+  },
+  {
+    groupLabel: '网络连接信息',
+    fields: [
+      { key: 'status', fieldKey: 'device.status', label: '接入状态', type: 'select', options: ['在线', '离线'] },
+      { key: 'dhcp', fieldKey: 'device.dhcp', label: 'DHCP地址', type: 'select', options: ['192.168.1.0/24', '10.0.0.0/8', '172.16.0.0/16'] },
+      { key: 'wanIp', fieldKey: 'device.wanIp', label: 'WAN口IP', type: 'select', options: ['192.168.1.x', '10.0.x.x', '172.16.x.x'] },
+      { key: 'gatewayId', fieldKey: 'device.gatewayId', label: '网关ID', type: 'input' },
+    ],
+  },
 ];
+
+// 展平的字段列表（兼容现有逻辑）
+const ADVANCED_FILTER_FIELDS = ADVANCED_FILTER_GROUPS.flatMap(g => g.fields);
 
 export function DeviceMultiSelectorModal({
   open,
@@ -797,8 +833,10 @@ export function DeviceMultiSelectorModal({
       if (doneConditions.length === 0) return DEVICES;
       const matched = new Set<string>();
       DEVICES.forEach(d => {
+        // 合并基础字段和高级字段，确保所有筛选字段都能被匹配
+        const fullDevice = { ...d, ...getAdvancedFields(d.id) };
         const isMatch = doneConditions.every(cond => {
-          const fieldValue = (d as unknown as Record<string, unknown>)[cond.fieldKey];
+          const fieldValue = (fullDevice as unknown as Record<string, unknown>)[cond.fieldKey];
           if (fieldValue === undefined || fieldValue === null) return false;
           const strValue = String(fieldValue).toLowerCase();
           const searchValue = cond.value.toLowerCase();
@@ -1538,26 +1576,30 @@ export function DeviceMultiSelectorModal({
                         className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[360px]"
                       >
                         <div className="p-4">
-                          <div className="text-[13px] text-[#6F7785] mb-3">筛选条件</div>
-                          <div className="space-y-2">
-                            {ADVANCED_FILTER_FIELDS.map((field) => (
-                              <button
-                                key={field.key}
-                                onClick={() => addAdvancedCondition(field)}
-                                className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                              >
-                                {field.type === 'input' ? (
-                                  <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
-                                ) : (
-                                  <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
-                                )}
-                                <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
-                                  <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
-                                  <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
+                          {ADVANCED_FILTER_GROUPS.map((group) => (
+                            <div key={group.groupLabel} className="mb-4 last:mb-0">
+                              <div className="text-[12px] text-[#6F7785] mb-2 font-semibold">{group.groupLabel}</div>
+                              <div className="space-y-2">
+                                {group.fields.map((field) => (
+                                  <button
+                                    key={field.key}
+                                    onClick={() => addAdvancedCondition(field)}
+                                    className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                                  >
+                                    {field.type === 'input' ? (
+                                      <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                                    ) : (
+                                      <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                                    )}
+                                    <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
+                                      <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
+                                      <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                                    </div>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     )}
