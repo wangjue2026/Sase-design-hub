@@ -422,8 +422,10 @@ function TreeNodeItem({
   selectedGroups,
   disabledGroups,
   expandedNodes,
+  activeGroupId,
   onToggleExpand,
   onToggleGroup,
+  onActiveGroup,
 }: {
   node: TreeNode;
   depth: number;
@@ -433,8 +435,10 @@ function TreeNodeItem({
   selectedGroups: Set<string>;
   disabledGroups: Set<string>;
   expandedNodes: Set<string>;
+  activeGroupId: string | null;
   onToggleExpand: (id: string) => void;
   onToggleGroup: (id: string) => void;
+  onActiveGroup: (id: string) => void;
 }) {
   const hasChildren = node.children && node.children.length > 0;
   const isExpanded = expandedNodes.has(node.id);
@@ -448,8 +452,8 @@ function TreeNodeItem({
   const effectiveSelectedInGroup = groupDeviceIds.filter(id => effectiveSelectedDeviceIds.has(id)).length;
   const isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length;
 
-  // 高亮（激活态）
-  const isActive = selectedGroups.has(node.id);
+  // 高亮（激活态）— 点击树节点筛选表格用，与复选框选中无关
+  const isActive = activeGroupId === node.id;
 
   // ===== SeerDesign 树连线参数 =====
   // 根节点布局: BASE_OFFSET(12) + switcher(20) + checkbox(16) = 48
@@ -501,7 +505,7 @@ function TreeNodeItem({
         style={{ paddingLeft: `${contentPadLeft}px` }}
         onClick={() => {
           if (!isDisabled) {
-            onToggleGroup(node.id);
+            onActiveGroup(node.id);
           }
         }}
       >
@@ -661,8 +665,10 @@ function TreeNodeItem({
               selectedGroups={selectedGroups}
               disabledGroups={disabledGroups}
               expandedNodes={expandedNodes}
+              activeGroupId={activeGroupId}
               onToggleExpand={onToggleExpand}
               onToggleGroup={onToggleGroup}
+              onActiveGroup={onActiveGroup}
             />
           ))}
         </div>
@@ -750,6 +756,8 @@ export function DeviceMultiSelectorModal({
   const [selectedDevices, setSelectedDevices] = useState<Set<string>>(new Set());
   // 已选分组
   const [selectedGroups, setSelectedGroups] = useState<Set<string>>(new Set());
+  // 当前高亮的分组（点击树节点筛选表格用）
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   // 禁用的分组（父级被选中时子组禁用）
   const [disabledGroups, setDisabledGroups] = useState<Set<string>>(new Set());
   // 展开的树节点
@@ -833,13 +841,24 @@ export function DeviceMultiSelectorModal({
   }, [selectedGroups]);
 
   // 过滤设备（搜索时同时包含主备关联设备）
+  // activeGroupId 筛选：点击树节点时，只展示该组及其子组下的设备
   const filteredDevices = useMemo(() => {
+    let result = DEVICES;
+
+    // 按activeGroupId筛选（树节点点击）
+    if (activeGroupId) {
+      const groupAndDescendants = new Set<string>();
+      groupAndDescendants.add(activeGroupId);
+      getDescendantGroupIds(activeGroupId).forEach(id => groupAndDescendants.add(id));
+      result = result.filter(d => groupAndDescendants.has(d.group));
+    }
+
     if (variant === 'advanced') {
       // 高级搜索：按筛选条件过滤
       const doneConditions = advancedConditions.filter(c => c.step === 'done' && c.value);
-      if (doneConditions.length === 0) return DEVICES;
+      if (doneConditions.length === 0) return result;
       const matched = new Set<string>();
-      DEVICES.forEach(d => {
+      result.forEach(d => {
         // 合并基础字段和高级字段，确保所有筛选字段都能被匹配
         const fullDevice = { ...d, ...getAdvancedFields(d.id) };
         const isMatch = doneConditions.every(cond => {
@@ -859,21 +878,21 @@ export function DeviceMultiSelectorModal({
           if (linked) matched.add(linked);
         }
       });
-      return DEVICES.filter(d => matched.has(d.id));
+      return result.filter(d => matched.has(d.id));
     }
     // 基础搜索
-    if (!searchKeyword.trim()) return DEVICES;
+    if (!searchKeyword.trim()) return result;
     const kw = searchKeyword.toLowerCase();
     const matched = new Set<string>();
-    DEVICES.forEach(d => {
+    result.forEach(d => {
       if (d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)) {
         matched.add(d.id);
         const linked = MASTER_BACKUP_MAP[d.id];
         if (linked) matched.add(linked);
       }
     });
-    return DEVICES.filter(d => matched.has(d.id));
-  }, [variant, searchKeyword, advancedConditions]);
+    return result.filter(d => matched.has(d.id));
+  }, [variant, searchKeyword, advancedConditions, activeGroupId]);
 
   // 搜索时：计算匹配设备所属的分组ID集合（含祖先分组）
   const searchMatchedGroupIds = useMemo(() => {
@@ -1682,8 +1701,10 @@ export function DeviceMultiSelectorModal({
                         selectedGroups={selectedGroups}
                         disabledGroups={disabledGroups}
                         expandedNodes={effectiveExpandedNodes}
+                        activeGroupId={activeGroupId}
                         onToggleExpand={toggleExpand}
                         onToggleGroup={toggleGroup}
+                        onActiveGroup={(id) => setActiveGroupId(prev => prev === id ? null : id)}
                       />
                     ))}
                   </div>
