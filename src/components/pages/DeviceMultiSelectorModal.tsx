@@ -15,11 +15,13 @@ import {
   Search,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   X,
   Trash2,
   Plus,
   ExternalLink,
   List,
+  Star,
 } from 'lucide-react';
 
 // ========== SeerDesign 色彩规范 ==========
@@ -1240,234 +1242,292 @@ export function DeviceMultiSelectorModal({
                   <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
                 </div>
               ) : (
-                /* 高级版：高级搜索框 */
-                <div ref={advancedSearchRef} className="relative">
-                  <div className="flex items-center h-[32px] border border-[#D3D7DE] rounded-[2px] bg-white hover:border-[#1C6EFF] transition-colors px-2 gap-1">
-                    {/* 筛选条件标签 */}
-                    {advancedConditions.map(condition => (
-                      <div key={condition.id} className="flex items-center h-[22px] rounded-[2px] bg-[#F7F9FC] border border-[#E1E5EB] shrink-0 text-[12px]">
-                        <span className="text-[#6F7785] px-1.5 whitespace-nowrap">{condition.fieldLabel}</span>
-                        {/* 运算符 - 可点击 */}
-                        <button
-                          className="text-[#1C6EFF] px-0.5 hover:bg-[#EDF1F7] rounded-[2px]"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (activeConditionId === condition.id && showOperatorDropdown) {
-                              setShowOperatorDropdown(false);
-                            } else {
-                              setActiveConditionId(condition.id);
-                              setShowOperatorDropdown(true);
-                              setShowValueSelect(false);
-                            }
-                          }}
-                        >
-                          {condition.operator}
-                        </button>
-                        {/* 值 */}
-                        {condition.step === 'done' ? (
-                          <span
-                            className="text-[#2F3540] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px] max-w-[120px] truncate"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveConditionId(condition.id);
-                              if (condition.type === 'select' && condition.options) {
-                                setSelectedValue('');
-                                setShowValueSelect(true);
-                                setShowOperatorDropdown(false);
-                              } else {
-                                updateAdvancedCondition(condition.id, { step: 'value' });
-                                setShowOperatorDropdown(false);
-                                setShowValueSelect(false);
-                                setTimeout(() => keywordInputRef.current?.focus(), 0);
-                              }
-                            }}
+                /* 高级版：高级搜索框 - 与高级搜索页面一致 */
+                <div ref={advancedSearchRef} className="relative flex items-center">
+                  {/* 搜索输入区域 - 左侧圆角 */}
+                  <div
+                    className={cn(
+                      "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px] flex-1",
+                      showAdvancedPanel ? "border-[#1C6EFF]" : "hover:border-[#1C6EFF]"
+                    )}
+                    onClick={() => {
+                      setShowAdvancedPanel(true);
+                      setShowOperatorDropdown(false);
+                      setShowValueSelect(false);
+                      setTimeout(() => keywordInputRef.current?.focus(), 0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        // 触发搜索
+                      }
+                    }}
+                    tabIndex={0}
+                  >
+                    <div className="flex flex-wrap items-center gap-1 px-2 min-h-[32px] w-full">
+                      {/* 筛选条件标签 */}
+                      {advancedConditions.map(condition => {
+                        const tagContent = (
+                          <div
+                            key={condition.id}
+                            className={cn(
+                              "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
+                              activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+                            )}
                           >
-                            {condition.value}
-                          </span>
-                        ) : (
-                          /* 输入中的值 */
-                          condition.type === 'input' ? (
-                            <input
-                              ref={keywordInputRef}
-                              type="text"
-                              className="w-[80px] h-[18px] text-[12px] leading-[18px] text-[#2F3540] outline-none bg-transparent border-b border-[#1C6EFF] mx-1"
-                              value={condition.value}
-                              onChange={(e) => handleAdvancedValueChange(condition.id, e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  handleAdvancedValueConfirm(condition.id);
-                                }
-                              }}
-                              onBlur={() => {
-                                if (condition.value.trim()) {
-                                  handleAdvancedValueConfirm(condition.id);
-                                }
-                              }}
+                            <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
+                            {/* 运算符 - 可点击 */}
+                            {condition.operator && (
+                              <span
+                                className="text-[#2F3540] px-1 cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (activeConditionId === condition.id && showOperatorDropdown) {
+                                    setShowOperatorDropdown(false);
+                                  } else {
+                                    setActiveConditionId(condition.id);
+                                    setShowOperatorDropdown(true);
+                                    setShowAdvancedPanel(false);
+                                    setShowValueSelect(false);
+                                  }
+                                }}
+                              >
+                                {condition.operator}
+                              </span>
+                            )}
+                            {/* 值 */}
+                            {condition.step === 'done' ? (
+                              <span
+                                className="text-[#2F3540] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px] max-w-[120px] truncate"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveConditionId(condition.id);
+                                  if (condition.type === 'select' && condition.options) {
+                                    setSelectedValue('');
+                                    setShowValueSelect(true);
+                                    setShowOperatorDropdown(false);
+                                    setShowAdvancedPanel(false);
+                                  } else {
+                                    updateAdvancedCondition(condition.id, { step: 'value' });
+                                    setShowOperatorDropdown(false);
+                                    setShowValueSelect(false);
+                                    setShowAdvancedPanel(false);
+                                    setTimeout(() => keywordInputRef.current?.focus(), 0);
+                                  }
+                                }}
+                              >
+                                {condition.value}
+                              </span>
+                            ) : (
+                              /* 输入中的值 */
+                              condition.type === 'input' ? (
+                                <input
+                                  ref={keywordInputRef}
+                                  type="text"
+                                  className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                                  value={condition.value}
+                                  onChange={(e) => handleAdvancedValueChange(condition.id, e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      handleAdvancedValueConfirm(condition.id);
+                                    }
+                                  }}
+                                  onBlur={() => {
+                                    if (condition.value.trim()) {
+                                      handleAdvancedValueConfirm(condition.id);
+                                    }
+                                  }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveConditionId(condition.id);
+                                    setShowOperatorDropdown(false);
+                                  }}
+                                  placeholder="请输入"
+                                  autoFocus
+                                />
+                              ) : (
+                                <span
+                                  className={cn(
+                                    "cursor-pointer text-[12px] px-1",
+                                    condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                                  )}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveConditionId(condition.id);
+                                    setSelectedValue('');
+                                    setShowValueSelect(true);
+                                    setShowOperatorDropdown(false);
+                                    setShowAdvancedPanel(false);
+                                  }}
+                                >
+                                  {condition.value || '请选择'}
+                                </span>
+                              )
+                            )}
+                            {/* 删除按钮 */}
+                            <button
+                              className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5 shrink-0"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveConditionId(condition.id);
-                                setShowOperatorDropdown(false);
-                              }}
-                              autoFocus
-                            />
-                          ) : (
-                            <span
-                              className="text-[#B0B5BD] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px]"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveConditionId(condition.id);
-                                setSelectedValue('');
-                                setShowValueSelect(true);
-                                setShowOperatorDropdown(false);
+                                removeAdvancedCondition(condition.id);
                               }}
                             >
-                              {condition.value || '请选择'}
-                            </span>
-                          )
-                        )}
-                        {/* 删除按钮 */}
+                              <X className="w-2.5 h-2.5 text-[#6F7785]" />
+                            </button>
+                          </div>
+                        );
+                        return tagContent;
+                      })}
+                      {/* 关键字输入 */}
+                      <input
+                        ref={keywordInputRef}
+                        type="text"
+                        placeholder={advancedConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : ""}
+                        className="h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]"
+                        onClick={() => {
+                          setShowAdvancedPanel(false);
+                          setShowOperatorDropdown(false);
+                          setShowValueSelect(false);
+                        }}
+                        onFocus={() => {
+                          setShowAdvancedPanel(false);
+                          setShowOperatorDropdown(false);
+                        }}
+                      />
+                      {/* 清空按钮 */}
+                      {advancedConditions.length > 0 && (
                         <button
-                          className="flex items-center justify-center w-[18px] h-[18px] hover:bg-[#EDF1F7] rounded-[2px] mr-0.5 shrink-0"
                           onClick={(e) => {
                             e.stopPropagation();
-                            removeAdvancedCondition(condition.id);
+                            clearAdvancedConditions();
                           }}
+                          className="flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] shrink-0"
+                          title="清空所有筛选条件"
                         >
                           <X className="w-3 h-3 text-[#6F7785]" />
                         </button>
-                      </div>
-                    ))}
-                    {/* 关键字输入 */}
-                    <input
-                      type="text"
-                      placeholder={advancedConditions.length === 0 ? "点击筛选图标选择条件" : ""}
-                      className="h-8 px-1 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[80px] placeholder:text-[#A1A7B3]"
-                      onClick={() => {
-                        setShowAdvancedPanel(false);
-                        setShowOperatorDropdown(false);
-                        setShowValueSelect(false);
-                      }}
-                      onFocus={() => {
-                        setShowAdvancedPanel(false);
-                        setShowOperatorDropdown(false);
-                      }}
-                    />
-                    {/* 清空按钮 */}
-                    {advancedConditions.length > 0 && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          clearAdvancedConditions();
-                        }}
-                        className="flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] shrink-0"
-                        title="清空所有筛选条件"
-                      >
-                        <X className="w-3 h-3 text-[#6F7785]" />
-                      </button>
-                    )}
-                    {/* 筛选图标按钮 */}
-                    <button
-                      className="flex items-center justify-center w-6 h-6 rounded-[2px] hover:bg-[#EDF1F7] shrink-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowAdvancedPanel(!showAdvancedPanel);
-                        setShowOperatorDropdown(false);
-                        setShowValueSelect(false);
-                      }}
-                      title="筛选条件"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2 4h12M4 8h8M6 12h4" stroke="#6F7785" strokeWidth="1.5" strokeLinecap="round"/>
-                      </svg>
-                    </button>
-                  </div>
+                      )}
+                    </div>
 
-                  {/* 运算符下拉框 */}
-                  {showOperatorDropdown && activeConditionId && (() => {
-                    const condition = advancedConditions.find(c => c.id === activeConditionId);
-                    if (!condition) return null;
-                    const operators = condition.type === 'select' ? ['=', '≠'] : ['=', '≠', '包含', '不包含'];
-                    return (
-                      <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[100px]">
-                        {operators.map(op => (
-                          <button
-                            key={op}
-                            className={cn(
-                              "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
-                              condition.operator === op ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
-                            )}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAdvancedOperatorSelect(condition.id, op);
-                            }}
-                          >
-                            {op}
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })()}
-
-                  {/* 选择类筛选项的下拉框 */}
-                  {showValueSelect && activeConditionId && (() => {
-                    const condition = advancedConditions.find(c => c.id === activeConditionId);
-                    if (!condition || !condition.options) return null;
-                    return (
-                      <div
-                        ref={valueSelectRef}
-                        className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[200px]"
-                      >
-                        <div className="max-h-[200px] overflow-y-auto">
-                          {condition.options.map((option) => (
+                    {/* 运算符下拉框 */}
+                    {showOperatorDropdown && activeConditionId && (() => {
+                      const condition = advancedConditions.find(c => c.id === activeConditionId);
+                      if (!condition) return null;
+                      const operators = condition.type === 'select' ? ['=', '≠'] : ['=', '≠', '包含', '不包含'];
+                      return (
+                        <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[100px]">
+                          {operators.map(op => (
                             <button
-                              key={option}
+                              key={op}
                               className={cn(
                                 "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
-                                condition.value === option ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
+                                condition.operator === op ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
                               )}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleAdvancedValueSelect(condition.id, option);
+                                handleAdvancedOperatorSelect(condition.id, op);
                               }}
                             >
-                              {option}
+                              {op}
                             </button>
                           ))}
                         </div>
-                      </div>
-                    );
-                  })()}
+                      );
+                    })()}
 
-                  {/* 高级筛选面板 */}
-                  {showAdvancedPanel && (
-                    <div
-                      ref={advancedPanelRef}
-                      className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[360px]"
-                    >
-                      <div className="p-4">
-                        <div className="text-[13px] text-[#6F7785] mb-3">筛选条件</div>
-                        <div className="space-y-2">
-                          {ADVANCED_FILTER_FIELDS.map((field) => (
-                            <button
-                              key={field.key}
-                              onClick={() => addAdvancedCondition(field)}
-                              className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                            >
-                              {field.type === 'input' ? (
-                                <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
-                              ) : (
-                                <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
-                              )}
-                              <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
-                                <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
-                                <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
-                              </div>
-                            </button>
-                          ))}
+                    {/* 选择类筛选项的下拉框 */}
+                    {showValueSelect && activeConditionId && (() => {
+                      const condition = advancedConditions.find(c => c.id === activeConditionId);
+                      if (!condition || !condition.options) return null;
+                      return (
+                        <div
+                          ref={valueSelectRef}
+                          className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[200px]"
+                        >
+                          <div className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
+                            {condition.options.map((option) => (
+                              <button
+                                key={option}
+                                className={cn(
+                                  "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
+                                  condition.value === option ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
+                                )}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleAdvancedValueSelect(condition.id, option);
+                                }}
+                              >
+                                {option}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* 高级筛选面板 */}
+                    {showAdvancedPanel && (
+                      <div
+                        ref={advancedPanelRef}
+                        className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[360px]"
+                      >
+                        <div className="p-4">
+                          <div className="text-[13px] text-[#6F7785] mb-3">筛选条件</div>
+                          <div className="space-y-2">
+                            {ADVANCED_FILTER_FIELDS.map((field) => (
+                              <button
+                                key={field.key}
+                                onClick={() => addAdvancedCondition(field)}
+                                className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                              >
+                                {field.type === 'input' ? (
+                                  <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                                ) : (
+                                  <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                                )}
+                                <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
+                                  <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
+                                  <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
+
+                  {/* 蓝色搜索按钮 - 右侧圆角与输入区连接 */}
+                  <button
+                    className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-r-[2px] shrink-0"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      // 触发搜索
+                    }}
+                  >
+                    <Search className="w-4 h-4 text-white" />
+                  </button>
+
+                  {/* 收藏按钮 */}
+                  <button
+                    className="ml-2 flex items-center justify-center w-8 h-8 border border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white rounded-[2px] shrink-0"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                    title="收藏筛选条件"
+                  >
+                    <Star className="w-4 h-4 text-[#6F7785]" />
+                  </button>
+
+                  {/* 更多下拉按钮 */}
+                  <button
+                    className="ml-2 flex items-center justify-center w-8 h-8 border border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white rounded-[2px] shrink-0"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                    title="更多选项"
+                  >
+                    <ChevronDown className="w-4 h-4 text-[#6F7785]" />
+                  </button>
                 </div>
               )}
             </div>
