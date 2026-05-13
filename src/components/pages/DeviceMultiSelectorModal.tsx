@@ -1573,11 +1573,11 @@ export function DeviceMultiSelectorModal({
                     {showAdvancedPanel && (
                       <div
                         ref={advancedPanelRef}
-                        className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[360px]"
+                        className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[620px]"
                       >
-                        <div className="p-4">
+                        <div className="p-4 flex gap-4">
                           {ADVANCED_FILTER_GROUPS.map((group) => (
-                            <div key={group.groupLabel} className="mb-4 last:mb-0">
+                            <div key={group.groupLabel} className="flex-1 min-w-0">
                               <div className="text-[12px] text-[#6F7785] mb-2 font-semibold">{group.groupLabel}</div>
                               <div className="space-y-2">
                                 {group.fields.map((field) => (
@@ -1591,10 +1591,7 @@ export function DeviceMultiSelectorModal({
                                     ) : (
                                       <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
                                     )}
-                                    <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
-                                      <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
-                                      <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
-                                    </div>
+                                    <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
                                   </button>
                                 ))}
                               </div>
