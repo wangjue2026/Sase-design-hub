@@ -74,14 +74,14 @@ interface ColumnConfig {
 
 // 基础版表格列配置
 const BASIC_COLUMNS: ColumnConfig[] = [
-  { key: 'name', label: '设备名称', visible: true, type: 'deviceName' },
-  { key: 'status', label: '接入状态', width: '140px', visible: true, type: 'status' },
-  { key: 'groupName', label: '所属分组', width: '120px', visible: true, type: 'group' },
+  { key: 'name', label: '设备名称', width: '160px', visible: true, type: 'deviceName' },
+  { key: 'status', label: '接入状态', width: '100px', visible: true, type: 'status' },
+  { key: 'groupName', label: '所属分组', width: '140px', visible: true, type: 'group' },
 ];
 
 // 高级版表格列配置
 const ADVANCED_COLUMNS: ColumnConfig[] = [
-  { key: 'name', label: '设备名称', visible: true, type: 'deviceName' },
+  { key: 'name', label: '设备名称', width: '200px', visible: true, type: 'deviceName' },
   { key: 'status', label: '接入状态', width: '100px', visible: true, type: 'status' },
   { key: 'model', label: '设备型号', width: '120px', visible: true, type: 'text' },
   { key: 'version', label: '设备版本号', width: '140px', visible: true, type: 'text' },
@@ -1502,7 +1502,7 @@ export function DeviceMultiSelectorModal({
                 {/* 可横向滚动表格区域 */}
                 <div className="flex-1 min-h-0 overflow-auto">
                 {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
-                <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] shrink-0 sticky top-0 z-10" style={{ minWidth: variant === 'advanced' ? 700 : undefined }}>
+                <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] shrink-0 sticky top-0 z-10" style={{ minWidth: variant === 'advanced' ? 800 : undefined }}>
                   {/* 多选框列 - 居中 40px */}
                   <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                     <Checkbox
@@ -1552,7 +1552,7 @@ export function DeviceMultiSelectorModal({
                         className={`flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors ${
                           isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
                         }`}
-                        style={{ minWidth: variant === 'advanced' ? 700 : undefined }}
+                        style={{ minWidth: variant === 'advanced' ? 800 : undefined }}
                       >
                         {/* 多选框列 - 居中 40px */}
                         <div className="w-[40px] shrink-0 flex items-center justify-center">
