@@ -704,6 +704,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           type="text"
                           value={condition.value}
                           onChange={(e) => handleValueChange(condition.id, e.target.value)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveConditionId(condition.id);
+                            setShowOperatorDropdown(false);
+                          }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               handleValueConfirm(condition.id);
