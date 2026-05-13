@@ -200,6 +200,7 @@ interface FilterCondition {
   id: string;
   fieldKey: string;
   fieldLabel: string;
+  dataKey?: string; // 表格数据中的字段名
   operator: string;
   value: string;
   step: 'field' | 'operator' | 'value';
@@ -312,43 +313,64 @@ const BASIC_LOG_DATA_TYPED: TableRow[] = BASIC_LOG_DATA as unknown as TableRow[]
 // 生成唯一ID
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
-// 根据筛选条件生成匹配的模拟数据
-const generateMatchedData = (conditions: FilterCondition[], count: number): typeof LOG_DATA => {
-  const matchedData: typeof LOG_DATA = [];
+// 根据筛选条件过滤表格数据
+const filterTableData = (conditions: FilterCondition[], data: typeof LOG_DATA): typeof LOG_DATA => {
+  const completedConditions = conditions.filter(c => 
+    c.value && c.operator && c.fieldKey !== '__keyword__'
+  );
+  const keywordCondition = conditions.find(c => c.fieldKey === '__keyword__' && c.value);
   
-  const fieldValueMap: Record<string, string> = {};
-  conditions.forEach(c => {
-    if (c.fieldKey !== '__keyword__' && c.value) {
-      fieldValueMap[c.fieldKey] = c.value;
-    }
-  });
-  
-  for (let i = 0; i < count; i++) {
-    const template = LOG_DATA[i % LOG_DATA.length];
-    const newRow = { ...template };
-    
-    Object.keys(fieldValueMap).forEach(fieldKey => {
-      if (fieldKey in newRow) {
-        (newRow as Record<string, unknown>)[fieldKey] = fieldValueMap[fieldKey];
-      }
-    });
-    
-    newRow.id = `matched-${generateId()}`;
-    
-    const date = new Date();
-    date.setMinutes(date.getMinutes() - i * 5);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-    newRow.time = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-    
-    matchedData.push(newRow);
+  if (completedConditions.length === 0 && !keywordCondition) {
+    return data;
   }
   
-  return matchedData;
+  return data.filter(row => {
+    // 过滤完成的条件
+    for (const condition of completedConditions) {
+      const dataKey = condition.dataKey || condition.fieldKey;
+      const cellValue = String((row as Record<string, unknown>)[dataKey] ?? '');
+      const searchValue = condition.value.toLowerCase();
+      
+      if (condition.operator === '=' || condition.operator === '等于') {
+        if (!cellValue.toLowerCase().includes(searchValue)) return false;
+      } else if (condition.operator === '!=' || condition.operator === '不等于') {
+        if (cellValue.toLowerCase().includes(searchValue)) return false;
+      } else if (condition.operator === '包含') {
+        if (!cellValue.toLowerCase().includes(searchValue)) return false;
+      } else if (condition.operator === '不包含') {
+        if (cellValue.toLowerCase().includes(searchValue)) return false;
+      } else if (condition.operator === 'is null' || condition.operator === '为空') {
+        if (cellValue && cellValue !== '-') return false;
+      } else if (condition.operator === 'is not null' || condition.operator === '不为空') {
+        if (!cellValue || cellValue === '-') return false;
+      } else {
+        // 默认模糊匹配
+        if (!cellValue.toLowerCase().includes(searchValue)) return false;
+      }
+    }
+    
+    // 关键字条件：在所有 input 类字段中模糊匹配
+    if (keywordCondition) {
+      const keyword = keywordCondition.value.toLowerCase();
+      const inputFields = keywordCondition.inputFields || [];
+      let matched = false;
+      for (const field of inputFields) {
+        // inputFields 存的是 label，需要找到对应的 dataKey
+        // 直接在所有数据列中搜索
+      }
+      // 在所有单元格中搜索关键字
+      for (const key of Object.keys(row)) {
+        const val = String((row as Record<string, unknown>)[key] ?? '').toLowerCase();
+        if (val.includes(keyword)) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) return false;
+    }
+    
+    return true;
+  });
 };
 
 // 设计指南内容
@@ -559,6 +581,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             id: generateId(),
             fieldKey: field.fieldKey,
             fieldLabel: field.label,
+            dataKey: field.key,
             operator: '=',
             value: keywordInput,
             step: 'value' as const,
@@ -582,6 +605,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         id: generateId(),
         fieldKey: '__keyword__',
         fieldLabel: '关键字',
+        dataKey: '__keyword__',
         operator: '',
         value: '',
         step: 'operator',
@@ -600,10 +624,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     
     const keywordCondition = filterConditions.find(c => c.fieldKey === '__keyword__' && c.value);
     
-    if (completedConditions.length > 0 || keywordCondition || keywordInput) {
-      const count = Math.floor(Math.random() * 3) + 3;
-      const newData = generateMatchedData(completedConditions, count);
-      setTableData(newData);
+    if (completedConditions.length > 0 || keywordCondition) {
+      const filteredData = filterTableData(filterConditions, LOG_DATA);
+      setTableData(filteredData);
     } else {
       setTableData(LOG_DATA_TYPED);
     }
@@ -864,6 +887,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           id: `basic-${Date.now()}-${option.key}`,
                           fieldKey: option.key,
                           fieldLabel: option.label,
+                          dataKey: option.key,
                           operator: '=',
                           value: '',
                           step: 'value' as const,
@@ -899,6 +923,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                                 id: generateId(),
                                 fieldKey: field.fieldKey,
                                 fieldLabel: field.label,
+                                dataKey: field.key,
                                 operator: '=',
                                 value: '',
                                 step: 'value' as const,
@@ -976,6 +1001,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                                     id: generateId(),
                                     fieldKey: field.fieldKey,
                                     fieldLabel: field.label,
+                                    dataKey: field.key,
                                     operator: '=',
                                     value: '',
                                     step: 'value' as const,
@@ -1077,6 +1103,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           id: generateId(),
                           fieldKey: option.key,
                           fieldLabel: option.label,
+                          dataKey: option.key,
                           operator: '=',
                           value: searchInput,
                           step: 'value' as const,
@@ -1131,6 +1158,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           id: generateId(),
                           fieldKey: field.fieldKey,
                           fieldLabel: field.label,
+                          dataKey: field.key,
                           operator: '=',
                           value: searchInput,
                           step: 'value' as const,
