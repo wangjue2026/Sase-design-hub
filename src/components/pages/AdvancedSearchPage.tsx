@@ -622,7 +622,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const currentData = tableData.slice(startIndex, endIndex);
 
   return (
-    <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
+    <div className="border border-[#E1E5EB] rounded-[2px]">
           {/* 搜索框区域 - 靠右放置 */}
           <div className="flex items-start px-3 pt-2 justify-end">
             <div className="relative w-[480px]" ref={fieldDropdownRef}>
