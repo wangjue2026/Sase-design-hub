@@ -754,6 +754,10 @@ export function DeviceMultiSelectorModal({
   const [selectedGroups, setSelectedGroups] = useState<Set<string>>(new Set());
   // 当前高亮的分组（点击树节点筛选表格用）
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  // 关键词搜索建议下拉框（输入关键词时出现）
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
+  // 高级版关键词输入值
+  const [advancedKeyword, setAdvancedKeyword] = useState('');
   // 禁用的分组（父级被选中时子组禁用）
   const [disabledGroups, setDisabledGroups] = useState<Set<string>>(new Set());
   // 展开的树节点
@@ -779,6 +783,7 @@ export function DeviceMultiSelectorModal({
   const advancedPanelRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
   const operatorRef = useRef<HTMLSpanElement>(null);
+  const searchSuggestionsRef = useRef<HTMLDivElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
 
   // 高级版表格列可见性状态
@@ -799,12 +804,14 @@ export function DeviceMultiSelectorModal({
         advancedSearchRef.current && !advancedSearchRef.current.contains(target) &&
         (!advancedPanelRef.current || !advancedPanelRef.current.contains(target)) &&
         (!valueSelectRef.current || !valueSelectRef.current.contains(target)) &&
-        (!operatorDropdownRef.current || !operatorDropdownRef.current.contains(target))
+        (!operatorDropdownRef.current || !operatorDropdownRef.current.contains(target)) &&
+        (!searchSuggestionsRef.current || !searchSuggestionsRef.current.contains(target))
       ) {
         setActiveConditionId(null);
         setShowOperatorDropdown(false);
         setShowValueSelect(false);
         setShowAdvancedPanel(false);
+        setShowSearchSuggestions(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -1380,7 +1387,11 @@ export function DeviceMultiSelectorModal({
                     onClick={(e) => {
                       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
                       setFilterPanelPosition({ top: rect.bottom + 4, left: rect.left });
-                      setShowAdvancedPanel(true);
+                      // 只有输入框没有文字时才打开筛选面板
+                      if (!keywordInputRef.current?.value) {
+                        setShowAdvancedPanel(true);
+                        setShowSearchSuggestions(false);
+                      }
                       setShowOperatorDropdown(false);
                       setShowValueSelect(false);
                       setTimeout(() => keywordInputRef.current?.focus(), 0);
@@ -1517,13 +1528,39 @@ export function DeviceMultiSelectorModal({
                         type="text"
                         placeholder={advancedConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : ""}
                         className="h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]"
-                        onClick={() => {
-                          setShowAdvancedPanel(false);
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const hasText = !!(e.currentTarget as HTMLInputElement).value;
+                          if (hasText) {
+                            setShowSearchSuggestions(true);
+                            setShowAdvancedPanel(false);
+                          } else {
+                            setShowAdvancedPanel(true);
+                            setShowSearchSuggestions(false);
+                          }
                           setShowOperatorDropdown(false);
                           setShowValueSelect(false);
                         }}
+                        onChange={(e) => {
+                          setAdvancedKeyword(e.target.value);
+                          const hasText = !!e.target.value;
+                          if (hasText) {
+                            setShowSearchSuggestions(true);
+                            setShowAdvancedPanel(false);
+                          } else {
+                            setShowSearchSuggestions(false);
+                            setShowAdvancedPanel(true);
+                          }
+                        }}
                         onFocus={() => {
-                          setShowAdvancedPanel(false);
+                          const hasText = !!(keywordInputRef.current?.value);
+                          if (hasText) {
+                            setShowSearchSuggestions(true);
+                            setShowAdvancedPanel(false);
+                          } else {
+                            setShowAdvancedPanel(true);
+                            setShowSearchSuggestions(false);
+                          }
                           setShowOperatorDropdown(false);
                         }}
                       />
@@ -1605,6 +1642,56 @@ export function DeviceMultiSelectorModal({
                         document.body
                       );
                     })()}
+
+                    {/* 关键词搜索建议 - 通过Portal渲染到body */}
+                    {showSearchSuggestions && advancedKeyword && (
+                      createPortal(
+                        <div
+                          ref={searchSuggestionsRef}
+                          className="fixed bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-[9999] w-[360px] max-h-[280px] overflow-y-auto"
+                          style={{ top: filterPanelPosition.top, left: filterPanelPosition.left }}
+                          onClick={(e) => e.stopPropagation()}
+                          onMouseDown={(e) => e.stopPropagation()}
+                        >
+                          <div className="px-3 py-2 text-xs text-[#6F7785] border-b border-[#EDF1F7]">
+                            以"{advancedKeyword}"搜索
+                          </div>
+                          <div className="py-1">
+                            {ADVANCED_FILTER_FIELDS.filter(f => f.type === 'input').map((field) => (
+                              <div
+                                key={field.key}
+                                className="px-3 py-1.5 text-sm text-[#2F3540] hover:bg-[#EDF1F7] cursor-pointer"
+                                onClick={() => {
+                                  // 选择该字段进行搜索，直接创建完成的筛选条件
+                                  const newConditions = [...advancedConditions];
+                                  const existIdx = newConditions.findIndex(c => c.fieldKey === field.key && c.step === 'value');
+                                  if (existIdx >= 0) {
+                                    newConditions[existIdx] = { ...newConditions[existIdx], value: advancedKeyword, step: 'done' };
+                                  } else {
+                                    newConditions.push({
+                                      id: `cond_${Date.now()}_${field.key}`,
+                                      fieldKey: field.key,
+                                      fieldLabel: field.label,
+                                      operator: '=',
+                                      value: advancedKeyword,
+                                      step: 'done',
+                                      type: field.type || 'input',
+                                    });
+                                  }
+                                  setAdvancedConditions(newConditions);
+                                  setAdvancedKeyword('');
+                                  setShowSearchSuggestions(false);
+                                  if (keywordInputRef.current) keywordInputRef.current.value = '';
+                                }}
+                              >
+                                以"{field.label}: {advancedKeyword}"搜索
+                              </div>
+                            ))}
+                          </div>
+                        </div>,
+                        document.body
+                      )
+                    )}
 
                     {/* 高级筛选面板 - 通过Portal渲染到body，避免overflow-hidden裁剪 */}
                     {showAdvancedPanel && (
