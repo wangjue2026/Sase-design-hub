@@ -893,6 +893,13 @@ export function DeviceMultiSelectorModal({
     return BASIC_COLUMNS;
   }, [variant, advancedColumnVisibility]);
 
+  // 计算表格最小宽度：所有可见列宽度之和 + 复选框列宽度 + 更多按钮宽度
+  const calculateMinWidth = () => {
+    if (variant !== 'advanced') return undefined;
+    const colsWidth = currentColumns.reduce((sum, col) => sum + parseInt(col.width || '0', 10), 0);
+    return colsWidth + 32 + 32; // checkbox(32) + more button(32)
+  };
+
   const pagedRowGroups = useMemo(() => {
     const start = (safeCurrentPage - 1) * ROW_GROUPS_PER_PAGE;
     return filteredRowGroups.slice(start, start + ROW_GROUPS_PER_PAGE);
@@ -1600,9 +1607,9 @@ export function DeviceMultiSelectorModal({
               <div className="flex-1 min-w-0 flex flex-col">
                 {/* 可横向滚动表格区域 - 仅表头和数据行在此滚动 */}
                 <div className="flex-1 min-h-0 overflow-x-auto">
-                  <div style={{ minWidth: variant === 'advanced' ? 800 : undefined }}>
+                  <div style={{ minWidth: calculateMinWidth() }}>
                     {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
-                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10">
+                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10" style={{ minWidth: calculateMinWidth() }}>
                       {/* 多选框列 - 居中 40px */}
                       <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                         <Checkbox
