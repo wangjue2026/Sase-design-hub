@@ -288,16 +288,12 @@ const MASTER_BACKUP_MAP: Record<string, string> = {
   dev65: 'dev52', dev52: 'dev65',
 };
 
-// 分组包含的设备ID
-const GROUP_DEVICES: Record<string, string[]> = {
-  uncategorized: ['dev1', 'dev8'],
-  shanghai: ['dev2', 'dev10'],
-  guangzhou: ['dev3', 'dev9'],
-  shenzhen: ['dev4', 'dev5'],
-  dongguan: ['dev6'],
-  guangxi: ['dev7', 'dev12'],
-  guangdong: ['dev11'],
-};
+// 分组包含的设备ID（自动从 DEVICES 数组派生，确保数据一致）
+const GROUP_DEVICES: Record<string, string[]> = {};
+DEVICES.forEach(d => {
+  if (!GROUP_DEVICES[d.group]) GROUP_DEVICES[d.group] = [];
+  GROUP_DEVICES[d.group].push(d.id);
+});
 
 // 获取组下所有设备（包含子组）
 function getAllDevicesInGroup(groupId: string): string[] {
