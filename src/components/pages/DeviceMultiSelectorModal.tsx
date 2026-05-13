@@ -1327,7 +1327,7 @@ export function DeviceMultiSelectorModal({
         {/* ===== 弹窗主体 - 两栏布局: 待选区 + 已选区，间隔4px，与弹框外边距16px ===== */}
         <div className="flex flex-1 min-h-0 gap-1 px-4">
           {/* ===== 左侧：待选区 ===== */}
-          <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
+          <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px]">
             {/* 待选标题 */}
             <div className="flex items-center px-3 h-[40px] shrink-0">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
@@ -1384,7 +1384,7 @@ export function DeviceMultiSelectorModal({
                             {/* 运算符 - 可点击 */}
                             {condition.operator && (
                               <span
-                                className="text-[#2F3540] px-1 cursor-pointer"
+                                className="text-[#1C6EFF] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px] text-[12px]"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   if (activeConditionId === condition.id && showOperatorDropdown) {
@@ -1520,7 +1520,7 @@ export function DeviceMultiSelectorModal({
                       if (!condition) return null;
                       const operators = condition.type === 'select' ? ['=', '≠'] : ['=', '≠', '包含', '不包含'];
                       return (
-                        <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[100px]">
+                        <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[130px]" onMouseDown={(e) => e.stopPropagation()}>
                           {operators.map(op => (
                             <button
                               key={op}
@@ -1641,7 +1641,7 @@ export function DeviceMultiSelectorModal({
             </div>
 
             {/* 左树 + 右表 内容区 */}
-            <div className="flex flex-1 min-h-0 border-t border-[#E1E5EB]">
+            <div className="flex flex-1 min-h-0 border-t border-[#E1E5EB] overflow-hidden">
               {/* 左侧分组树 180px */}
               <div className="w-[260px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
