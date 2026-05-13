@@ -223,6 +223,25 @@ function getAncestorGroupIds(groupId: string): string[] {
   return ancestors;
 }
 
+// 根据匹配的分组ID过滤树（只保留匹配节点及其祖先路径）
+function filterTreeByGroupIds(nodes: TreeNode[], matchedIds: Set<string>): TreeNode[] {
+  const result: TreeNode[] = [];
+  for (const node of nodes) {
+    if (matchedIds.has(node.id)) {
+      // 该节点匹配，保留它及其所有子节点
+      result.push(node);
+    } else if (node.children) {
+      // 检查子节点是否有匹配的
+      const filteredChildren = filterTreeByGroupIds(node.children, matchedIds);
+      if (filteredChildren.length > 0) {
+        // 子节点有匹配的，保留当前节点（作为路径节点），但只展示匹配的子节点
+        result.push({ ...node, children: filteredChildren });
+      }
+    }
+  }
+  return result;
+}
+
 // ========== 状态标签组件 ==========
 
 function StatusBadge({ status }: { status: DeviceItem['status'] }) {
@@ -601,6 +620,41 @@ export function DeviceMultiSelectorModal({
     return DEVICES.filter(d => matched.has(d.id));
   }, [searchKeyword]);
 
+  // 搜索时：计算匹配设备所属的分组ID集合（含祖先分组）
+  const searchMatchedGroupIds = useMemo(() => {
+    if (!searchKeyword.trim()) return null; // null表示不过滤
+    const groupIds = new Set<string>();
+    filteredDevices.forEach(d => {
+      groupIds.add(d.group);
+      // 添加所有祖先分组
+      const ancestors = getAncestorGroupIds(d.group);
+      ancestors.forEach(a => groupIds.add(a));
+    });
+    return groupIds;
+  }, [searchKeyword, filteredDevices]);
+
+  // 搜索时：过滤后的树（只展示匹配设备所属的分组及其祖先路径）
+  const filteredTree = useMemo(() => {
+    if (!searchMatchedGroupIds) return GROUP_TREE;
+    return filterTreeByGroupIds(GROUP_TREE, searchMatchedGroupIds);
+  }, [searchMatchedGroupIds]);
+
+  // 搜索时：自动展开到匹配的分组节点
+  const searchExpandedNodes = useMemo(() => {
+    if (!searchMatchedGroupIds) return null; // null表示不覆盖
+    const nodes = new Set(['root']);
+    // 展开所有匹配分组及其祖先
+    searchMatchedGroupIds.forEach(gid => {
+      nodes.add(gid);
+      const ancestors = getAncestorGroupIds(gid);
+      ancestors.forEach(a => nodes.add(a));
+    });
+    return nodes;
+  }, [searchMatchedGroupIds]);
+
+  // 实际使用的展开节点（搜索时覆盖手动展开状态）
+  const effectiveExpandedNodes = searchExpandedNodes ?? expandedNodes;
+
   // 将设备按主备关系分组，确保备设备紧跟在主设备后面
   const filteredRowGroups = useMemo((): DeviceRowGroup[] => {
     const result: DeviceRowGroup[] = [];
@@ -930,17 +984,17 @@ export function DeviceMultiSelectorModal({
               <div className="w-[260px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
                   <div className="py-1">
-                    {GROUP_TREE.map((node, index) => (
+                    {filteredTree.map((node, index) => (
                       <TreeNodeItem
                         key={node.id}
                         node={node}
                         depth={0}
-                        isLast={index === GROUP_TREE.length - 1}
+                        isLast={index === filteredTree.length - 1}
                         parentLines={[]}
                         effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
                         selectedGroups={selectedGroups}
                         disabledGroups={disabledGroups}
-                        expandedNodes={expandedNodes}
+                        expandedNodes={effectiveExpandedNodes}
                         onToggleExpand={toggleExpand}
                         onToggleGroup={toggleGroup}
                       />
