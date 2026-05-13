@@ -1498,9 +1498,11 @@ export function DeviceMultiSelectorModal({
               </div>
 
               {/* 右侧设备表格 flex-1 - SeerDesign 表格规范 */}
-              <div className="flex-1 shrink-0 flex flex-col min-w-0">
+              <div className="flex-1 shrink-0 flex flex-col min-w-0 overflow-hidden">
+                {/* 可横向滚动表格区域 */}
+                <div className="flex-1 min-h-0 overflow-auto">
                 {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
-                <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] shrink-0">
+                <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] shrink-0 sticky top-0 z-10" style={{ minWidth: variant === 'advanced' ? 700 : undefined }}>
                   {/* 多选框列 - 居中 40px */}
                   <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                     <Checkbox
@@ -1515,13 +1517,10 @@ export function DeviceMultiSelectorModal({
                   {currentColumns.map((col, colIdx) => (
                     <div
                       key={col.key}
-                      className={cn(
-                        "flex items-center px-3 relative",
-                        col.key === 'name' ? 'flex-1 min-w-0' : 'shrink-0'
-                      )}
-                      style={col.key !== 'name' ? { width: col.width } : undefined}
+                      className="shrink-0 flex items-center px-3 relative"
+                      style={{ width: col.width, minWidth: col.key === 'name' ? 160 : undefined }}
                     >
-                      <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">{col.label}</span>
+                      <span className="text-[12px] leading-[20px] text-[#454C59] font-normal truncate">{col.label}</span>
                       {colIdx < currentColumns.length - 1 && (
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                       )}
@@ -1530,7 +1529,6 @@ export function DeviceMultiSelectorModal({
                 </div>
 
                 {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
-                <ScrollArea className="flex-1 min-h-0">
                   {filteredDevices.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12">
                       {/* 空状态插图 - 灰色设备 */}
@@ -1554,6 +1552,7 @@ export function DeviceMultiSelectorModal({
                         className={`flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors ${
                           isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
                         }`}
+                        style={{ minWidth: variant === 'advanced' ? 700 : undefined }}
                       >
                         {/* 多选框列 - 居中 40px */}
                         <div className="w-[40px] shrink-0 flex items-center justify-center">
@@ -1581,10 +1580,10 @@ export function DeviceMultiSelectorModal({
                           )}
                         </div>
                         {/* 动态列渲染 */}
-                        {currentColumns.map((col, colIdx) => {
+                        {currentColumns.map((col) => {
                           if (col.key === 'name') {
                             return (
-                              <div key={col.key} className="flex-1 min-w-0 flex items-center gap-2 px-3">
+                              <div key={col.key} className="shrink-0 flex items-center gap-2 px-3" style={{ width: col.width, minWidth: 160 }}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
                                 {isBackup && (
@@ -1622,7 +1621,6 @@ export function DeviceMultiSelectorModal({
                       </div>
                     );
                   })}
-                </ScrollArea>
 
                 {/* 分页器 - SeerDesign精简型: 高度40px, 文字12px, 当前页蓝色圆形24px */}
                 <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#E1E5EB] shrink-0 bg-white">
@@ -1786,6 +1784,7 @@ export function DeviceMultiSelectorModal({
                   </ScrollArea>
                 )}
             </div>
+          </div>
           </div>
         </div>
 
