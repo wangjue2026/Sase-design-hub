@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Dialog,
   DialogContent,
@@ -767,9 +768,13 @@ export function DeviceMultiSelectorModal({
   const [showOperatorDropdown, setShowOperatorDropdown] = useState(false);
   const [showValueSelect, setShowValueSelect] = useState(false);
   const [selectedValue, setSelectedValue] = useState('');
+  const [dropdownPosition, setDropdownPosition] = useState<{top: number; left: number}>({top: 0, left: 0});
+  const [filterPanelPosition, setFilterPanelPosition] = useState<{top: number; left: number}>({top: 0, left: 0});
+  const operatorDropdownRef = useRef<HTMLDivElement>(null);
   const advancedSearchRef = useRef<HTMLDivElement>(null);
   const advancedPanelRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
+  const operatorRef = useRef<HTMLSpanElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
 
   // 高级版表格列可见性状态
@@ -789,7 +794,8 @@ export function DeviceMultiSelectorModal({
       if (
         advancedSearchRef.current && !advancedSearchRef.current.contains(target) &&
         (!advancedPanelRef.current || !advancedPanelRef.current.contains(target)) &&
-        (!valueSelectRef.current || !valueSelectRef.current.contains(target))
+        (!valueSelectRef.current || !valueSelectRef.current.contains(target)) &&
+        (!operatorDropdownRef.current || !operatorDropdownRef.current.contains(target))
       ) {
         setActiveConditionId(null);
         setShowOperatorDropdown(false);
@@ -1327,7 +1333,7 @@ export function DeviceMultiSelectorModal({
         {/* ===== 弹窗主体 - 两栏布局: 待选区 + 已选区，间隔4px，与弹框外边距16px ===== */}
         <div className="flex flex-1 min-h-0 gap-1 px-4">
           {/* ===== 左侧：待选区 ===== */}
-          <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px]">
+          <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
             {/* 待选标题 */}
             <div className="flex items-center px-3 h-[40px] shrink-0">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
@@ -1356,7 +1362,9 @@ export function DeviceMultiSelectorModal({
                       "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px] flex-1",
                       showAdvancedPanel ? "border-[#1C6EFF]" : "hover:border-[#1C6EFF]"
                     )}
-                    onClick={() => {
+                    onClick={(e) => {
+                      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                      setFilterPanelPosition({ top: rect.bottom + 4, left: rect.left });
                       setShowAdvancedPanel(true);
                       setShowOperatorDropdown(false);
                       setShowValueSelect(false);
@@ -1384,12 +1392,15 @@ export function DeviceMultiSelectorModal({
                             {/* 运算符 - 可点击 */}
                             {condition.operator && (
                               <span
+                                ref={operatorRef}
                                 className="text-[#1C6EFF] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px] text-[12px]"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   if (activeConditionId === condition.id && showOperatorDropdown) {
                                     setShowOperatorDropdown(false);
                                   } else {
+                                    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                                    setDropdownPosition({ top: rect.bottom + 4, left: rect.left });
                                     setActiveConditionId(condition.id);
                                     setShowOperatorDropdown(true);
                                     setShowAdvancedPanel(false);
@@ -1406,6 +1417,8 @@ export function DeviceMultiSelectorModal({
                                 className="text-[#2F3540] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px] max-w-[120px] truncate"
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                                  setDropdownPosition({ top: rect.bottom + 4, left: rect.left });
                                   setActiveConditionId(condition.id);
                                   if (condition.type === 'select' && condition.options) {
                                     setSelectedValue('');
@@ -1514,13 +1527,18 @@ export function DeviceMultiSelectorModal({
                       )}
                     </div>
 
-                    {/* 运算符下拉框 */}
+                    {/* 运算符下拉框 - 通过Portal渲染到body，避免overflow-hidden裁剪 */}
                     {showOperatorDropdown && activeConditionId && (() => {
                       const condition = advancedConditions.find(c => c.id === activeConditionId);
                       if (!condition) return null;
                       const operators = condition.type === 'select' ? ['=', '≠'] : ['=', '≠', '包含', '不包含'];
-                      return (
-                        <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[130px]" onMouseDown={(e) => e.stopPropagation()}>
+                      return createPortal(
+                        <div
+                          ref={operatorDropdownRef}
+                          className="fixed bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-[9999] w-[130px]"
+                          style={{ top: dropdownPosition.top, left: dropdownPosition.left }}
+                          onMouseDown={(e) => e.stopPropagation()}
+                        >
                           {operators.map(op => (
                             <button
                               key={op}
@@ -1536,18 +1554,20 @@ export function DeviceMultiSelectorModal({
                               {op}
                             </button>
                           ))}
-                        </div>
+                        </div>,
+                        document.body
                       );
                     })()}
 
-                    {/* 选择类筛选项的下拉框 */}
+                    {/* 选择类筛选项的下拉框 - 通过Portal渲染到body */}
                     {showValueSelect && activeConditionId && (() => {
                       const condition = advancedConditions.find(c => c.id === activeConditionId);
                       if (!condition || !condition.options) return null;
-                      return (
+                      return createPortal(
                         <div
                           ref={valueSelectRef}
-                          className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[200px]"
+                          className="fixed bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-[9999] w-[200px]"
+                          style={{ top: dropdownPosition.top, left: dropdownPosition.left }}
                         >
                           <div className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D3D7DE] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#A1A7B3]">
                             {condition.options.map((option) => (
@@ -1566,41 +1586,46 @@ export function DeviceMultiSelectorModal({
                               </button>
                             ))}
                           </div>
-                        </div>
+                        </div>,
+                        document.body
                       );
                     })()}
 
-                    {/* 高级筛选面板 */}
+                    {/* 高级筛选面板 - 通过Portal渲染到body，避免overflow-hidden裁剪 */}
                     {showAdvancedPanel && (
-                      <div
-                        ref={advancedPanelRef}
-                        className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[620px]"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="p-4 flex gap-4">
-                          {ADVANCED_FILTER_GROUPS.map((group) => (
-                            <div key={group.groupLabel} className="flex-1 min-w-0">
-                              <div className="text-[12px] text-[#6F7785] mb-2 font-semibold">{group.groupLabel}</div>
-                              <div className="space-y-2">
-                                {group.fields.map((field) => (
-                                  <button
-                                    key={field.key}
-                                    onClick={() => addAdvancedCondition(field)}
-                                    className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
-                                  >
-                                    {field.type === 'input' ? (
-                                      <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
-                                    ) : (
-                                      <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
-                                    )}
-                                    <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
-                                  </button>
-                                ))}
+                      createPortal(
+                        <div
+                          ref={advancedPanelRef}
+                          className="fixed bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-[9999] w-[620px]"
+                          style={{ top: filterPanelPosition.top, left: filterPanelPosition.left }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="p-4 flex gap-4">
+                            {ADVANCED_FILTER_GROUPS.map((group) => (
+                              <div key={group.groupLabel} className="flex-1 min-w-0">
+                                <div className="text-[12px] text-[#6F7785] mb-2 font-semibold">{group.groupLabel}</div>
+                                <div className="space-y-2">
+                                  {group.fields.map((field) => (
+                                    <button
+                                      key={field.key}
+                                      onClick={() => addAdvancedCondition(field)}
+                                      className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                                    >
+                                      {field.type === 'input' ? (
+                                        <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                                      ) : (
+                                        <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                                      )}
+                                      <span className="text-[12px] text-[#2F3540] truncate">{field.label}</span>
+                                    </button>
+                                  ))}
+                                </div>
                               </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                            ))}
+                          </div>
+                        </div>,
+                        document.body
+                      )
                     )}
                   </div>
 
