@@ -1575,6 +1575,7 @@ export function DeviceMultiSelectorModal({
                       <div
                         ref={advancedPanelRef}
                         className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[620px]"
+                        onClick={(e) => e.stopPropagation()}
                       >
                         <div className="p-4 flex gap-4">
                           {ADVANCED_FILTER_GROUPS.map((group) => (
