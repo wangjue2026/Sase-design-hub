@@ -78,21 +78,21 @@ interface ColumnConfig {
 
 // 基础版表格列配置
 const BASIC_COLUMNS: ColumnConfig[] = [
-  { key: 'name', label: '设备名称', width: '160px', visible: true, type: 'deviceName' },
-  { key: 'status', label: '接入状态', width: '100px', visible: true, type: 'status' },
-  { key: 'groupName', label: '所属分组', width: '140px', visible: true, type: 'group' },
+  { key: 'name', label: '设备名称', width: '200px', visible: true, type: 'deviceName' },
+  { key: 'status', label: '接入状态', width: '90px', visible: true, type: 'status' },
+  { key: 'groupName', label: '所属分组', width: '160px', visible: true, type: 'group' },
 ];
 
 // 高级版表格列配置
 const ADVANCED_COLUMNS: ColumnConfig[] = [
-  { key: 'name', label: '设备名称', width: '200px', visible: true, type: 'deviceName' },
-  { key: 'status', label: '接入状态', width: '100px', visible: true, type: 'status' },
+  { key: 'name', label: '设备名称', width: '240px', visible: true, type: 'deviceName' },
+  { key: 'status', label: '接入状态', width: '90px', visible: true, type: 'status' },
   { key: 'model', label: '设备型号', width: '120px', visible: true, type: 'text' },
   { key: 'version', label: '设备版本号', width: '140px', visible: true, type: 'text' },
   { key: 'sn', label: '设备SN码', width: '160px', visible: true, type: 'text' },
   { key: 'gatewayId', label: '网关ID', width: '140px', visible: false, type: 'text' },
   { key: 'location', label: '地理位置', width: '120px', visible: false, type: 'text' },
-  { key: 'groupName', label: '所属分组', width: '120px', visible: false, type: 'group' },
+  { key: 'groupName', label: '所属分组', width: '180px', visible: false, type: 'group' },
   { key: 'tags', label: '标签', width: '120px', visible: false, type: 'text' },
   { key: 'dhcp', label: 'DHCP 地址', width: '140px', visible: false, type: 'text' },
   { key: 'wanIp', label: 'WAN 口 IP', width: '140px', visible: false, type: 'text' },
