@@ -47,7 +47,57 @@ interface DeviceItem {
   groupName: string;
   status: 'online' | 'offline' | 'pending' | 'fault';
   masterId?: string;
+  // 高级版扩展字段
+  model?: string;        // 设备型号
+  version?: string;      // 设备版本号
+  sn?: string;           // 设备SN码
+  gatewayId?: string;    // 网关ID
+  location?: string;     // 地理位置
+  tags?: string[];       // 标签
+  dhcp?: string;         // DHCP 地址
+  wanIp?: string;        // WAN 口 IP
+  assetCode?: string;    // 固资编码
+  admin?: string;        // 管理员
+  email?: string;        // 邮件地址
+  phone?: string;        // 联系电话
+  remark?: string;       // 备注
 }
+
+// 表格列配置
+interface ColumnConfig {
+  key: string;
+  label: string;
+  width?: string;       // 固定宽度，如 '140px'；不设则 flex-1
+  visible: boolean;     // 默认是否显示
+  type: 'deviceName' | 'status' | 'group' | 'text'; // 渲染类型
+}
+
+// 基础版表格列配置
+const BASIC_COLUMNS: ColumnConfig[] = [
+  { key: 'name', label: '设备名称', visible: true, type: 'deviceName' },
+  { key: 'status', label: '接入状态', width: '140px', visible: true, type: 'status' },
+  { key: 'groupName', label: '所属分组', width: '120px', visible: true, type: 'group' },
+];
+
+// 高级版表格列配置
+const ADVANCED_COLUMNS: ColumnConfig[] = [
+  { key: 'name', label: '设备名称', visible: true, type: 'deviceName' },
+  { key: 'status', label: '接入状态', width: '100px', visible: true, type: 'status' },
+  { key: 'model', label: '设备型号', width: '120px', visible: true, type: 'text' },
+  { key: 'version', label: '设备版本号', width: '140px', visible: true, type: 'text' },
+  { key: 'sn', label: '设备SN码', width: '160px', visible: true, type: 'text' },
+  { key: 'gatewayId', label: '网关ID', width: '140px', visible: false, type: 'text' },
+  { key: 'location', label: '地理位置', width: '120px', visible: false, type: 'text' },
+  { key: 'groupName', label: '所属分组', width: '120px', visible: false, type: 'group' },
+  { key: 'tags', label: '标签', width: '120px', visible: false, type: 'text' },
+  { key: 'dhcp', label: 'DHCP 地址', width: '140px', visible: false, type: 'text' },
+  { key: 'wanIp', label: 'WAN 口 IP', width: '140px', visible: false, type: 'text' },
+  { key: 'assetCode', label: '固资编码', width: '120px', visible: false, type: 'text' },
+  { key: 'admin', label: '管理员', width: '100px', visible: false, type: 'text' },
+  { key: 'email', label: '邮件地址', width: '160px', visible: false, type: 'text' },
+  { key: 'phone', label: '联系电话', width: '120px', visible: false, type: 'text' },
+  { key: 'remark', label: '备注', width: '120px', visible: false, type: 'text' },
+];
 
 // 行分组：主备设备分在一组，确保在表格中始终相邻
 interface DeviceRowGroup {
@@ -79,6 +129,47 @@ const GROUP_TREE: TreeNode[] = [
     ],
   },
 ];
+
+// 高级版设备扩展字段（根据设备前缀生成）
+function getAdvancedFields(id: string): Omit<DeviceItem, 'id' | 'name' | 'type' | 'group' | 'groupName' | 'status' | 'masterId'> {
+  const num = parseInt(id.replace('dev', ''));
+  const prefix = id.match(/dev\d+/)?.[0]?.replace(/\d+/, '') || '';
+  const prefixMap: Record<string, string> = {
+    unc: 'unc', sh: 'sh', gz: 'gz', sz: 'sz', dg: 'dg', gx: 'gx', gd: 'gd',
+  };
+  const p = Object.keys(prefixMap).find(k => id.startsWith(`dev${num}`.replace('dev', ''))) || 'gz';
+
+  // 根据编号生成稳定值
+  const models = ['AF-2000', 'AF-1000', 'AF-3000', 'SG-6000', 'SG-3000'];
+  const versions = ['8.0.92.523', '8.0.91.100', '8.0.90.233', '7.1.85.400', '7.1.84.112'];
+  const gatewayIds = ['GW-' + String(num * 1001).padStart(6, '0'), 'GW-' + String(num * 2002).padStart(6, '0')];
+  const locations = ['1号机房A排', '2号机房B排', '3号机房C排', '数据中心D区', '机房E区'];
+  const tags = ['核心设备', '边缘设备', '测试设备', '生产设备', '备用设备'];
+  const dhcpAddrs = [`10.${num % 256}.0.${num}`, `192.168.${num % 256}.${num}`];
+  const wanIps = [`172.16.${num % 256}.${num}`, `203.${num % 256}.${num}.1`];
+  const assetCodes = ['FA-' + String(num * 10001).padStart(8, '0'), 'ZC-' + String(num * 20002).padStart(8, '0')];
+  const admins = ['张管理', '李运维', '王工', '赵网管', '刘负责'];
+  const emails = [`admin${num}@example.com`, `ops${num}@company.cn`];
+  const phones = ['138' + String(10000000 + num * 1111).slice(0, 8), '139' + String(20000000 + num * 2222).slice(0, 8)];
+  const remarks = ['主用线路设备', '备用线路设备', '新上线设备', '待退役设备', '维护中设备'];
+
+  const idx = num % 5;
+  return {
+    model: models[idx],
+    version: versions[idx],
+    sn: `SN${String(num * 12345).padStart(12, '0')}`,
+    gatewayId: gatewayIds[0],
+    location: locations[idx],
+    tags: [tags[idx]],
+    dhcp: dhcpAddrs[0],
+    wanIp: wanIps[0],
+    assetCode: assetCodes[0],
+    admin: admins[idx],
+    email: emails[0],
+    phone: phones[0],
+    remark: remarks[idx],
+  };
+}
 
 const DEVICES: DeviceItem[] = [
   { id: 'dev1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
@@ -152,6 +243,12 @@ const DEVICES: DeviceItem[] = [
   { id: 'dev69', name: 'sh-device-69', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
   { id: 'dev70', name: 'gz-device-70', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
 ];
+
+// 为设备填充高级版扩展字段
+DEVICES.forEach(device => {
+  const advancedFields = getAdvancedFields(device.id);
+  Object.assign(device, advancedFields);
+});
 
 // 主备联动映射
 const MASTER_BACKUP_MAP: Record<string, string> = {
@@ -774,6 +871,15 @@ export function DeviceMultiSelectorModal({
   const totalPages = Math.max(1, Math.ceil(filteredRowGroups.length / ROW_GROUPS_PER_PAGE));
   // 搜索关键字变化时自动重置页码
   const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  // 根据variant决定展示的列
+  const currentColumns = useMemo(() => {
+    if (variant === 'advanced') {
+      return ADVANCED_COLUMNS.filter(c => c.visible);
+    }
+    return BASIC_COLUMNS;
+  }, [variant]);
+
   const pagedRowGroups = useMemo(() => {
     const start = (safeCurrentPage - 1) * ROW_GROUPS_PER_PAGE;
     return filteredRowGroups.slice(start, start + ROW_GROUPS_PER_PAGE);
@@ -1406,21 +1512,21 @@ export function DeviceMultiSelectorModal({
                     {/* 表头纵向分割线 16px高 #E1E5EB */}
                     <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                   </div>
-                  {/* 设备名称列 */}
-                  <div className="flex-1 min-w-0 flex items-center px-3 relative">
-                    <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">设备名称</span>
-                    {/* 表头纵向分割线 16px高 #E1E5EB */}
-                    <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
-                  </div>
-                  {/* 接入状态列 */}
-                  <div className="w-[140px] shrink-0 flex items-center px-3 relative">
-                    <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">接入状态</span>
-                    <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
-                  </div>
-                  {/* 所属分组列 - 最后一列无纵向分割线 */}
-                  <div className="w-[120px] shrink-0 flex items-center px-3">
-                    <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">所属分组</span>
-                  </div>
+                  {currentColumns.map((col, colIdx) => (
+                    <div
+                      key={col.key}
+                      className={cn(
+                        "flex items-center px-3 relative",
+                        col.key === 'name' ? 'flex-1 min-w-0' : 'shrink-0'
+                      )}
+                      style={col.key !== 'name' ? { width: col.width } : undefined}
+                    >
+                      <span className="text-[12px] leading-[20px] text-[#454C59] font-normal">{col.label}</span>
+                      {colIdx < currentColumns.length - 1 && (
+                        <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
+                      )}
+                    </div>
+                  ))}
                 </div>
 
                 {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
@@ -1474,30 +1580,45 @@ export function DeviceMultiSelectorModal({
                             />
                           )}
                         </div>
-                        {/* 设备名称列 - px-3 12px间距 */}
-                        <div className="flex-1 min-w-0 flex items-center gap-2 px-3">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
-                          {/* 备设备：实线灰色L型连线，在设备图标右侧，连接上方和右侧 */}
-                          {isBackup && (
-                            <span className="relative shrink-0" style={{ width: 12, height: 40 }}>
-                              {/* 竖线：从行顶到行中，连接上方主设备 */}
-                              <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
-                              {/* 横线：从竖线向右，连接到备设备信息 */}
-                              <span className="absolute h-px bg-[#8F959E]" style={{ left: 0, top: '50%', width: 12 }} />
-                            </span>
-                          )}
-                          <DeviceTypeBadge type={device.type} />
-                          <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
-                        </div>
-                        {/* 接入状态列 - px-3 12px间距 */}
-                        <div className="w-[140px] shrink-0 px-3">
-                          <StatusBadge status={device.status} />
-                        </div>
-                        {/* 所属分组列 - px-3 12px间距 */}
-                        <div className="w-[120px] shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate">
-                          {device.groupName}
-                        </div>
+                        {/* 动态列渲染 */}
+                        {currentColumns.map((col, colIdx) => {
+                          if (col.key === 'name') {
+                            return (
+                              <div key={col.key} className="flex-1 min-w-0 flex items-center gap-2 px-3">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
+                                {isBackup && (
+                                  <span className="relative shrink-0" style={{ width: 12, height: 40 }}>
+                                    <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
+                                    <span className="absolute h-px bg-[#8F959E]" style={{ left: 0, top: '50%', width: 12 }} />
+                                  </span>
+                                )}
+                                <DeviceTypeBadge type={device.type} />
+                                <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
+                              </div>
+                            );
+                          }
+                          if (col.key === 'status') {
+                            return (
+                              <div key={col.key} className="shrink-0 px-3" style={{ width: col.width }}>
+                                <StatusBadge status={device.status} />
+                              </div>
+                            );
+                          }
+                          if (col.key === 'groupName') {
+                            return (
+                              <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate" style={{ width: col.width }}>
+                                {device.groupName}
+                              </div>
+                            );
+                          }
+                          // 其他高级版字段
+                          return (
+                            <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#2F3540] truncate" style={{ width: col.width }}>
+                              {(device as unknown as Record<string, unknown>)[col.key] as string || '-'}
+                            </div>
+                          );
+                        })}
                       </div>
                     );
                   })}
