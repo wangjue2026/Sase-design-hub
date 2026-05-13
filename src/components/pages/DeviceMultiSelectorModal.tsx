@@ -1384,6 +1384,15 @@ export function DeviceMultiSelectorDemo() {
         <div className="mb-4">
           <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
           <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
+          {/* 体验Tips */}
+          <div className="mt-3 bg-[#F7F9FC] rounded-[2px] px-3 py-2">
+            <span className="text-[12px] leading-[20px] text-[#2F3540] font-semibold">体验Tips：</span>
+            <div className="mt-1 space-y-0.5">
+              <p className="text-[12px] leading-[20px] text-[#6F7785]">1.直接勾选对象：在表格中勾选设备，在左树勾选设备分组；</p>
+              <p className="text-[12px] leading-[20px] text-[#6F7785]">2.搜索后勾选：输入设备/分组名称后，勾选对象；</p>
+              <p className="text-[12px] leading-[20px] text-[#6F7785]">3.勾选主备关系设备：勾选任一具有主备关系的设备，关联设备会一并勾选，搜索时关联设备也会展示。</p>
+            </div>
+          </div>
         </div>
 
         {/* DEMO 外框 */}
@@ -1414,6 +1423,15 @@ export function DeviceMultiSelectorDemo() {
         <div className="mb-4">
           <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-高级版</h3>
           <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">若选择设备需要其他字段，以及更为复杂的筛选需求，这里提供高级版的设备选择组件，以"SMG-配置下发"模块的通用需求为例：</p>
+          {/* 体验Tips */}
+          <div className="mt-3 bg-[#F7F9FC] rounded-[2px] px-3 py-2">
+            <span className="text-[12px] leading-[20px] text-[#2F3540] font-semibold">体验Tips：</span>
+            <div className="mt-1 space-y-0.5">
+              <p className="text-[12px] leading-[20px] text-[#6F7785]">1.直接勾选对象：在表格中勾选设备，在左树勾选设备分组；</p>
+              <p className="text-[12px] leading-[20px] text-[#6F7785]">2.搜索后勾选：输入设备/分组名称后，勾选对象；</p>
+              <p className="text-[12px] leading-[20px] text-[#6F7785]">3.勾选主备关系设备：勾选任一具有主备关系的设备，关联设备会一并勾选，搜索时关联设备也会展示。</p>
+            </div>
+          </div>
         </div>
 
         {/* DEMO 外框 */}
