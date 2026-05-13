@@ -1498,131 +1498,133 @@ export function DeviceMultiSelectorModal({
               </div>
 
               {/* 右侧设备表格 flex-1 - SeerDesign 表格规范 */}
-              <div className="flex-1 shrink-0 flex flex-col min-w-0 overflow-hidden">
-                {/* 可横向滚动表格区域 */}
-                <div className="flex-1 min-h-0 overflow-auto">
-                {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
-                <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] shrink-0 sticky top-0 z-10" style={{ minWidth: variant === 'advanced' ? 800 : undefined }}>
-                  {/* 多选框列 - 居中 40px */}
-                  <div className="w-[40px] shrink-0 flex items-center justify-center relative">
-                    <Checkbox
-                      checked={isAllSelected}
-                      onCheckedChange={toggleSelectAll}
-                      className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
-                      {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
-                    />
-                    {/* 表头纵向分割线 16px高 #E1E5EB */}
-                    <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
-                  </div>
-                  {currentColumns.map((col, colIdx) => (
-                    <div
-                      key={col.key}
-                      className="shrink-0 flex items-center px-3 relative"
-                      style={{ width: col.width, minWidth: col.key === 'name' ? 160 : undefined }}
-                    >
-                      <span className="text-[12px] leading-[20px] text-[#454C59] font-normal truncate">{col.label}</span>
-                      {colIdx < currentColumns.length - 1 && (
+              <div className="flex-1 min-w-0 flex flex-col">
+                {/* 可横向滚动表格区域 - 仅表头和数据行在此滚动 */}
+                <div className="flex-1 min-h-0 overflow-x-auto">
+                  <div style={{ minWidth: variant === 'advanced' ? 800 : undefined }}>
+                    {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
+                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10">
+                      {/* 多选框列 - 居中 40px */}
+                      <div className="w-[40px] shrink-0 flex items-center justify-center relative">
+                        <Checkbox
+                          checked={isAllSelected}
+                          onCheckedChange={toggleSelectAll}
+                          className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                          {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
+                        />
+                        {/* 表头纵向分割线 16px高 #E1E5EB */}
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
-                  {filteredDevices.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12">
-                      {/* 空状态插图 - 灰色设备 */}
-                      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
-                        <rect x="16" y="18" width="32" height="28" rx="2" fill="#EDF1F7" stroke="#D3D7DE" strokeWidth="1.5" />
-                        <rect x="24" y="46" width="16" height="3" rx="1" fill="#D3D7DE" />
-                        <rect x="20" y="49" width="24" height="2" rx="1" fill="#E1E5EB" />
-                        <circle cx="32" cy="32" r="6" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
-                        <path d="M30 32L31.5 33.5L34 30.5" stroke="#B0B5BD" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
-                    </div>
-                  ) : pagedDevices.map(device => {
-                    const isChecked = effectiveSelectedDeviceIds.has(device.id);
-                    const isDisabledByGroup = isDeviceDisabledByGroup(device);
-                    const isBackup = device.type === '备';
-
-                    return (
-                      <div
-                        key={device.id}
-                        className={`flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors ${
-                          isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
-                        }`}
-                        style={{ minWidth: variant === 'advanced' ? 800 : undefined }}
-                      >
-                        {/* 多选框列 - 居中 40px */}
-                        <div className="w-[40px] shrink-0 flex items-center justify-center">
-                          {isDisabledByGroup ? (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div>
-                                  <Checkbox
-                                    checked={isChecked}
-                                    disabled
-                                    className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
-                                  />
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent side="top" className="bg-[#2F3540] text-white text-[12px] rounded-[2px] px-2 py-1">
-                                该对象所属的父级已被选中，无需单独选择
-                              </TooltipContent>
-                            </Tooltip>
-                          ) : (
-                            <Checkbox
-                              checked={isChecked}
-                              onCheckedChange={() => toggleDevice(device.id)}
-                              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
-                            />
+                      </div>
+                      {currentColumns.map((col, colIdx) => (
+                        <div
+                          key={col.key}
+                          className="shrink-0 flex items-center px-3 relative"
+                          style={{ width: col.width }}
+                        >
+                          <span className="text-[12px] leading-[20px] text-[#454C59] font-normal truncate">{col.label}</span>
+                          {colIdx < currentColumns.length - 1 && (
+                            <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                           )}
                         </div>
-                        {/* 动态列渲染 */}
-                        {currentColumns.map((col) => {
-                          if (col.key === 'name') {
-                            return (
-                              <div key={col.key} className="shrink-0 flex items-center gap-2 px-3" style={{ width: col.width, minWidth: 160 }}>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
-                                {isBackup && (
-                                  <span className="relative shrink-0" style={{ width: 12, height: 40 }}>
-                                    <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
-                                    <span className="absolute h-px bg-[#8F959E]" style={{ left: 0, top: '50%', width: 12 }} />
-                                  </span>
-                                )}
-                                <DeviceTypeBadge type={device.type} />
-                                <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
-                              </div>
-                            );
-                          }
-                          if (col.key === 'status') {
-                            return (
-                              <div key={col.key} className="shrink-0 px-3" style={{ width: col.width }}>
-                                <StatusBadge status={device.status} />
-                              </div>
-                            );
-                          }
-                          if (col.key === 'groupName') {
-                            return (
-                              <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate" style={{ width: col.width }}>
-                                {device.groupName}
-                              </div>
-                            );
-                          }
-                          // 其他高级版字段
-                          return (
-                            <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#2F3540] truncate" style={{ width: col.width }}>
-                              {(device as unknown as Record<string, unknown>)[col.key] as string || '-'}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
+                      ))}
+                    </div>
 
-                {/* 分页器 - SeerDesign精简型: 高度40px, 文字12px, 当前页蓝色圆形24px */}
+                    {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
+                    {filteredDevices.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center py-12">
+                        {/* 空状态插图 - 灰色设备 */}
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
+                          <rect x="16" y="18" width="32" height="28" rx="2" fill="#EDF1F7" stroke="#D3D7DE" strokeWidth="1.5" />
+                          <rect x="24" y="46" width="16" height="3" rx="1" fill="#D3D7DE" />
+                          <rect x="20" y="49" width="24" height="2" rx="1" fill="#E1E5EB" />
+                          <circle cx="32" cy="32" r="6" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
+                          <path d="M30 32L31.5 33.5L34 30.5" stroke="#B0B5BD" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
+                      </div>
+                    ) : pagedDevices.map(device => {
+                      const isChecked = effectiveSelectedDeviceIds.has(device.id);
+                      const isDisabledByGroup = isDeviceDisabledByGroup(device);
+                      const isBackup = device.type === '备';
+
+                      return (
+                        <div
+                          key={device.id}
+                          className={`flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors ${
+                            isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
+                          }`}
+                        >
+                          {/* 多选框列 - 居中 40px */}
+                          <div className="w-[40px] shrink-0 flex items-center justify-center">
+                            {isDisabledByGroup ? (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div>
+                                    <Checkbox
+                                      checked={isChecked}
+                                      disabled
+                                      className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                                    />
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className="bg-[#2F3540] text-white text-[12px] rounded-[2px] px-2 py-1">
+                                  该对象所属的父级已被选中，无需单独选择
+                                </TooltipContent>
+                              </Tooltip>
+                            ) : (
+                              <Checkbox
+                                checked={isChecked}
+                                onCheckedChange={() => toggleDevice(device.id)}
+                                className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                              />
+                            )}
+                          </div>
+                          {/* 动态列渲染 */}
+                          {currentColumns.map((col) => {
+                            if (col.key === 'name') {
+                              return (
+                                <div key={col.key} className="shrink-0 flex items-center gap-2 px-3" style={{ width: col.width }}>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
+                                  {isBackup && (
+                                    <span className="relative shrink-0" style={{ width: 12, height: 40 }}>
+                                      <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
+                                      <span className="absolute h-px bg-[#8F959E]" style={{ left: 0, top: '50%', width: 12 }} />
+                                    </span>
+                                  )}
+                                  <DeviceTypeBadge type={device.type} />
+                                  <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
+                                </div>
+                              );
+                            }
+                            if (col.key === 'status') {
+                              return (
+                                <div key={col.key} className="shrink-0 px-3" style={{ width: col.width }}>
+                                  <StatusBadge status={device.status} />
+                                </div>
+                              );
+                            }
+                            if (col.key === 'groupName') {
+                              return (
+                                <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#6F7785] truncate" style={{ width: col.width }}>
+                                  {device.groupName}
+                                </div>
+                              );
+                            }
+                            // 其他高级版字段
+                            return (
+                              <div key={col.key} className="shrink-0 px-3 text-[12px] leading-[20px] text-[#2F3540] truncate" style={{ width: col.width }}>
+                                {(device as unknown as Record<string, unknown>)[col.key] as string || '-'}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 分页器 - 在滚动区域外部，固定在底部 */}
                 <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#E1E5EB] shrink-0 bg-white">
                   <span className="text-[12px] leading-[20px] text-[#6F7785]">
                     共 {filteredDevices.length} 项
@@ -1784,7 +1786,6 @@ export function DeviceMultiSelectorModal({
                   </ScrollArea>
                 )}
             </div>
-          </div>
           </div>
         </div>
 
