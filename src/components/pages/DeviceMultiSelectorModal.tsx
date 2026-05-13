@@ -794,6 +794,7 @@ export function DeviceMultiSelectorModal({
         setActiveConditionId(null);
         setShowOperatorDropdown(false);
         setShowValueSelect(false);
+        setShowAdvancedPanel(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
