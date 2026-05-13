@@ -35,6 +35,7 @@ export function DeviceSingleSelectorPage() {
       <div className="bg-white rounded-[2px] flex-1 overflow-auto h-full">
         <PageHeader
           title="设备选择器（单选）"
+          description="在单选设备的场景下，因为往往需要结合分组结构来精准定位设备，所以需要定义组件样式"
           tabs={pageTabs}
           activeTab={activeTab}
           onTabChange={setActiveTab}
