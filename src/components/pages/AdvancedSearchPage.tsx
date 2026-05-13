@@ -378,6 +378,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [isFilterExpanded, setIsFilterExpanded] = useState(false);
   const [filterPanelWidth, setFilterPanelWidth] = useState(960);
   const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
+  const [showOperatorDropdown, setShowOperatorDropdown] = useState(false);
   const prevActiveConditionIdRef = useRef<string | null>(null);
   const conditionInputRef = useRef<HTMLInputElement>(null);
   const [keywordInput, setKeywordInput] = useState('');
@@ -414,6 +415,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         setShowAdvancedFilter(false);
         setShowSearchSuggestions(false);
         setActiveConditionId(null);
+        setShowOperatorDropdown(false);
         setShowValueSelect(false);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
@@ -421,6 +423,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         }
       } else if (!isInsideOperatorDropdown && !isInsideValueSelect && activeConditionId) {
         setActiveConditionId(null);
+        setShowOperatorDropdown(false);
         setShowValueSelect(false);
       }
     };
@@ -449,6 +452,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     );
     // Keep the condition active so user can continue typing in the input
     setShowAdvancedFilter(false);
+    setShowOperatorDropdown(false);
   }, []);
 
   const handleValueChange = useCallback((conditionId: string, value: string) => {
@@ -470,6 +474,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       )
     );
     setActiveConditionId(null);
+    setShowOperatorDropdown(false);
   }, []);
 
   const handleRemoveCondition = useCallback((conditionId: string) => {
@@ -479,6 +484,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const handleClearAll = useCallback(() => {
     setFilterConditions([]);
     setActiveConditionId(null);
+    setShowOperatorDropdown(false);
   }, []);
 
   const handleKeywordInput = useCallback((value: string) => {
@@ -668,6 +674,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveConditionId(condition.id);
+                          setShowOperatorDropdown(true);
                           setShowAdvancedFilter(false);
                         }}
                         className="text-[#2F3540] px-1 cursor-pointer"
@@ -1143,8 +1150,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
           )}
 
 
-          {/* 运算符选择 - 只有在不是选择类筛选项时才显示 */}
-          {activeConditionId && !showValueSelect && (
+          {/* 运算符选择 - 只有在不是选择类筛选项且用户点击运算符时才显示 */}
+          {activeConditionId && showOperatorDropdown && !showValueSelect && (
             <div 
               ref={operatorDropdownRef}
               onMouseDown={(e) => e.stopPropagation()}
