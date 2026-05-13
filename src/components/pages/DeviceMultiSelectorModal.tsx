@@ -1354,12 +1354,12 @@ export function DeviceMultiSelectorDemo() {
         </div>
       </div>
 
-      {/* 第二份：设备多选-基础版（副本） */}
+      {/* 第二份：设备多选-高级版 */}
       <div>
         {/* 标题与描述 */}
         <div className="mb-4">
-          <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
-          <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
+          <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-高级版</h3>
+          <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">若选择设备需要其他字段，以及更为复杂的筛选需求，这里提供高级版的设备选择组件，以"SMG-配置下发"模块的通用需求为例：</p>
         </div>
 
         {/* DEMO 外框 */}
