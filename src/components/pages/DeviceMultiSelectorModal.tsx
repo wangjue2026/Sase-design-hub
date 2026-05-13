@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import {
   Search,
@@ -558,12 +559,33 @@ interface DeviceMultiSelectorModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (result: SelectionResult) => void;
+  variant?: 'basic' | 'advanced';
 }
+
+// 高级筛选条件
+interface AdvancedFilterCondition {
+  id: string;
+  fieldKey: string;
+  fieldLabel: string;
+  operator: string;
+  value: string;
+  step: 'value' | 'done';
+  type: 'input' | 'select';
+  options?: string[];
+}
+
+// 高级筛选字段配置
+const ADVANCED_FILTER_FIELDS = [
+  { key: 'name', fieldKey: 'device.name', label: '设备名称', type: 'input' as const },
+  { key: 'status', fieldKey: 'device.status', label: '接入状态', type: 'select' as const, options: ['在线', '离线'] },
+  { key: 'groupName', fieldKey: 'device.group', label: '所属分组', type: 'input' as const },
+];
 
 export function DeviceMultiSelectorModal({
   open,
   onOpenChange,
   onConfirm,
+  variant = 'basic',
 }: DeviceMultiSelectorModalProps) {
   // 已选设备（仅个体选中的，不含通过分组选中的）
   const [selectedDevices, setSelectedDevices] = useState<Set<string>>(new Set());
@@ -579,6 +601,37 @@ export function DeviceMultiSelectorModal({
   const [selectedSearchKeyword, setSelectedSearchKeyword] = useState('');
   // 分页
   const [currentPage, setCurrentPage] = useState(1);
+
+  // === 高级搜索状态（advanced variant） ===
+  const [advancedConditions, setAdvancedConditions] = useState<AdvancedFilterCondition[]>([]);
+  const [showAdvancedPanel, setShowAdvancedPanel] = useState(false);
+  const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
+  const [showOperatorDropdown, setShowOperatorDropdown] = useState(false);
+  const [showValueSelect, setShowValueSelect] = useState(false);
+  const [selectedValue, setSelectedValue] = useState('');
+  const advancedSearchRef = useRef<HTMLDivElement>(null);
+  const advancedPanelRef = useRef<HTMLDivElement>(null);
+  const valueSelectRef = useRef<HTMLDivElement>(null);
+  const keywordInputRef = useRef<HTMLInputElement>(null);
+
+  // 点击外部关闭高级搜索下拉
+  useEffect(() => {
+    if (variant !== 'advanced') return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        advancedSearchRef.current && !advancedSearchRef.current.contains(target) &&
+        (!advancedPanelRef.current || !advancedPanelRef.current.contains(target)) &&
+        (!valueSelectRef.current || !valueSelectRef.current.contains(target))
+      ) {
+        setActiveConditionId(null);
+        setShowOperatorDropdown(false);
+        setShowValueSelect(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [variant]);
 
   // 有效已选设备ID（个体选中 + 分组选中，含主备联动）
   const effectiveSelectedDeviceIds = useMemo(() => {
@@ -607,6 +660,32 @@ export function DeviceMultiSelectorModal({
 
   // 过滤设备（搜索时同时包含主备关联设备）
   const filteredDevices = useMemo(() => {
+    if (variant === 'advanced') {
+      // 高级搜索：按筛选条件过滤
+      const doneConditions = advancedConditions.filter(c => c.step === 'done' && c.value);
+      if (doneConditions.length === 0) return DEVICES;
+      const matched = new Set<string>();
+      DEVICES.forEach(d => {
+        const isMatch = doneConditions.every(cond => {
+          const fieldValue = (d as unknown as Record<string, unknown>)[cond.fieldKey];
+          if (fieldValue === undefined || fieldValue === null) return false;
+          const strValue = String(fieldValue).toLowerCase();
+          const searchValue = cond.value.toLowerCase();
+          if (cond.operator === '=') return strValue === searchValue;
+          if (cond.operator === '≠') return strValue !== searchValue;
+          if (cond.operator === '包含') return strValue.includes(searchValue);
+          if (cond.operator === '不包含') return !strValue.includes(searchValue);
+          return strValue.includes(searchValue); // 默认模糊匹配
+        });
+        if (isMatch) {
+          matched.add(d.id);
+          const linked = MASTER_BACKUP_MAP[d.id];
+          if (linked) matched.add(linked);
+        }
+      });
+      return DEVICES.filter(d => matched.has(d.id));
+    }
+    // 基础搜索
     if (!searchKeyword.trim()) return DEVICES;
     const kw = searchKeyword.toLowerCase();
     const matched = new Set<string>();
@@ -618,11 +697,13 @@ export function DeviceMultiSelectorModal({
       }
     });
     return DEVICES.filter(d => matched.has(d.id));
-  }, [searchKeyword]);
+  }, [variant, searchKeyword, advancedConditions]);
 
   // 搜索时：计算匹配设备所属的分组ID集合（含祖先分组）
   const searchMatchedGroupIds = useMemo(() => {
-    if (!searchKeyword.trim()) return null; // null表示不过滤
+    const hasBasicSearch = variant === 'basic' && searchKeyword.trim();
+    const hasAdvancedSearch = variant === 'advanced' && advancedConditions.some(c => c.step === 'done' && c.value);
+    if (!hasBasicSearch && !hasAdvancedSearch) return null; // null表示不过滤
     const groupIds = new Set<string>();
     filteredDevices.forEach(d => {
       groupIds.add(d.group);
@@ -631,7 +712,7 @@ export function DeviceMultiSelectorModal({
       ancestors.forEach(a => groupIds.add(a));
     });
     return groupIds;
-  }, [searchKeyword, filteredDevices]);
+  }, [variant, searchKeyword, advancedConditions, filteredDevices]);
 
   // 搜索时：过滤后的树（只展示匹配设备所属的分组及其祖先路径）
   const filteredTree = useMemo(() => {
@@ -895,6 +976,80 @@ export function DeviceMultiSelectorModal({
     onOpenChange(false);
   }, [onOpenChange]);
 
+  // === 高级搜索处理函数 ===
+  const generateAdvancedId = () => `adv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  const addAdvancedCondition = useCallback((field: typeof ADVANCED_FILTER_FIELDS[number]) => {
+    const newId = generateAdvancedId();
+    const newCondition: AdvancedFilterCondition = {
+      id: newId,
+      fieldKey: field.key,
+      fieldLabel: field.label,
+      operator: '=',
+      value: '',
+      step: 'value',
+      type: field.type,
+      options: field.options,
+    };
+    setAdvancedConditions(prev => [...prev, newCondition]);
+    setShowAdvancedPanel(false);
+    setActiveConditionId(newId);
+    setShowOperatorDropdown(false);
+    if (field.type === 'select' && field.options && field.options.length > 0) {
+      setTimeout(() => {
+        setSelectedValue('');
+        setShowValueSelect(true);
+      }, 0);
+    } else {
+      setTimeout(() => keywordInputRef.current?.focus(), 0);
+    }
+  }, []);
+
+  const removeAdvancedCondition = useCallback((id: string) => {
+    setAdvancedConditions(prev => prev.filter(c => c.id !== id));
+    if (activeConditionId === id) {
+      setActiveConditionId(null);
+      setShowOperatorDropdown(false);
+      setShowValueSelect(false);
+    }
+  }, [activeConditionId]);
+
+  const updateAdvancedCondition = useCallback((id: string, updates: Partial<AdvancedFilterCondition>) => {
+    setAdvancedConditions(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
+  }, []);
+
+  const handleAdvancedOperatorSelect = useCallback((id: string, operator: string) => {
+    updateAdvancedCondition(id, { operator });
+    setShowOperatorDropdown(false);
+  }, [updateAdvancedCondition]);
+
+  const handleAdvancedValueConfirm = useCallback((id: string) => {
+    const condition = advancedConditions.find(c => c.id === id);
+    if (condition && condition.value.trim()) {
+      updateAdvancedCondition(id, { step: 'done' });
+    }
+    setActiveConditionId(null);
+    setShowValueSelect(false);
+    setShowOperatorDropdown(false);
+  }, [advancedConditions, updateAdvancedCondition]);
+
+  const handleAdvancedValueChange = useCallback((id: string, value: string) => {
+    updateAdvancedCondition(id, { value });
+  }, [updateAdvancedCondition]);
+
+  const handleAdvancedValueSelect = useCallback((id: string, value: string) => {
+    updateAdvancedCondition(id, { value, step: 'done' });
+    setShowValueSelect(false);
+    setActiveConditionId(null);
+  }, [updateAdvancedCondition]);
+
+  const clearAdvancedConditions = useCallback(() => {
+    setAdvancedConditions([]);
+    setActiveConditionId(null);
+    setShowOperatorDropdown(false);
+    setShowValueSelect(false);
+  }, []);
+
   // 计算全选状态
   const allDevIds = DEVICES.map(d => d.id);
   const isAllSelected = allDevIds.length > 0 && allDevIds.every(id => effectiveSelectedDeviceIds.has(id));
@@ -964,18 +1119,251 @@ export function DeviceMultiSelectorModal({
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
             </div>
 
-            {/* 搜索框 - 在待选区标题下方 */}
+            {/* 搜索区域 - 在待选区标题下方 */}
             <div className="px-3 pb-3 shrink-0">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="搜索设备名称/分组"
-                  value={searchKeyword}
-                  onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
-                  className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
-                />
-                <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
-              </div>
+              {variant === 'basic' ? (
+                /* 基础版：简单搜索框 */
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="搜索设备名称/分组"
+                    value={searchKeyword}
+                    onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
+                    className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
+                  />
+                  <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
+                </div>
+              ) : (
+                /* 高级版：高级搜索框 */
+                <div ref={advancedSearchRef} className="relative">
+                  <div className="flex items-center h-[32px] border border-[#D3D7DE] rounded-[2px] bg-white hover:border-[#1C6EFF] transition-colors px-2 gap-1">
+                    {/* 筛选条件标签 */}
+                    {advancedConditions.map(condition => (
+                      <div key={condition.id} className="flex items-center h-[22px] rounded-[2px] bg-[#F7F9FC] border border-[#E1E5EB] shrink-0 text-[12px]">
+                        <span className="text-[#6F7785] px-1.5 whitespace-nowrap">{condition.fieldLabel}</span>
+                        {/* 运算符 - 可点击 */}
+                        <button
+                          className="text-[#1C6EFF] px-0.5 hover:bg-[#EDF1F7] rounded-[2px]"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (activeConditionId === condition.id && showOperatorDropdown) {
+                              setShowOperatorDropdown(false);
+                            } else {
+                              setActiveConditionId(condition.id);
+                              setShowOperatorDropdown(true);
+                              setShowValueSelect(false);
+                            }
+                          }}
+                        >
+                          {condition.operator}
+                        </button>
+                        {/* 值 */}
+                        {condition.step === 'done' ? (
+                          <span
+                            className="text-[#2F3540] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px] max-w-[120px] truncate"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveConditionId(condition.id);
+                              if (condition.type === 'select' && condition.options) {
+                                setSelectedValue('');
+                                setShowValueSelect(true);
+                                setShowOperatorDropdown(false);
+                              } else {
+                                updateAdvancedCondition(condition.id, { step: 'value' });
+                                setShowOperatorDropdown(false);
+                                setShowValueSelect(false);
+                                setTimeout(() => keywordInputRef.current?.focus(), 0);
+                              }
+                            }}
+                          >
+                            {condition.value}
+                          </span>
+                        ) : (
+                          /* 输入中的值 */
+                          condition.type === 'input' ? (
+                            <input
+                              ref={keywordInputRef}
+                              type="text"
+                              className="w-[80px] h-[18px] text-[12px] leading-[18px] text-[#2F3540] outline-none bg-transparent border-b border-[#1C6EFF] mx-1"
+                              value={condition.value}
+                              onChange={(e) => handleAdvancedValueChange(condition.id, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  handleAdvancedValueConfirm(condition.id);
+                                }
+                              }}
+                              onBlur={() => {
+                                if (condition.value.trim()) {
+                                  handleAdvancedValueConfirm(condition.id);
+                                }
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveConditionId(condition.id);
+                                setShowOperatorDropdown(false);
+                              }}
+                              autoFocus
+                            />
+                          ) : (
+                            <span
+                              className="text-[#B0B5BD] px-1 cursor-pointer hover:bg-[#EDF1F7] rounded-[2px]"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveConditionId(condition.id);
+                                setSelectedValue('');
+                                setShowValueSelect(true);
+                                setShowOperatorDropdown(false);
+                              }}
+                            >
+                              {condition.value || '请选择'}
+                            </span>
+                          )
+                        )}
+                        {/* 删除按钮 */}
+                        <button
+                          className="flex items-center justify-center w-[18px] h-[18px] hover:bg-[#EDF1F7] rounded-[2px] mr-0.5 shrink-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeAdvancedCondition(condition.id);
+                          }}
+                        >
+                          <X className="w-3 h-3 text-[#6F7785]" />
+                        </button>
+                      </div>
+                    ))}
+                    {/* 关键字输入 */}
+                    <input
+                      type="text"
+                      placeholder={advancedConditions.length === 0 ? "点击筛选图标选择条件" : ""}
+                      className="h-8 px-1 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[80px] placeholder:text-[#A1A7B3]"
+                      onClick={() => {
+                        setShowAdvancedPanel(false);
+                        setShowOperatorDropdown(false);
+                        setShowValueSelect(false);
+                      }}
+                      onFocus={() => {
+                        setShowAdvancedPanel(false);
+                        setShowOperatorDropdown(false);
+                      }}
+                    />
+                    {/* 清空按钮 */}
+                    {advancedConditions.length > 0 && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          clearAdvancedConditions();
+                        }}
+                        className="flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] shrink-0"
+                        title="清空所有筛选条件"
+                      >
+                        <X className="w-3 h-3 text-[#6F7785]" />
+                      </button>
+                    )}
+                    {/* 筛选图标按钮 */}
+                    <button
+                      className="flex items-center justify-center w-6 h-6 rounded-[2px] hover:bg-[#EDF1F7] shrink-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowAdvancedPanel(!showAdvancedPanel);
+                        setShowOperatorDropdown(false);
+                        setShowValueSelect(false);
+                      }}
+                      title="筛选条件"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 4h12M4 8h8M6 12h4" stroke="#6F7785" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* 运算符下拉框 */}
+                  {showOperatorDropdown && activeConditionId && (() => {
+                    const condition = advancedConditions.find(c => c.id === activeConditionId);
+                    if (!condition) return null;
+                    const operators = condition.type === 'select' ? ['=', '≠'] : ['=', '≠', '包含', '不包含'];
+                    return (
+                      <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[100px]">
+                        {operators.map(op => (
+                          <button
+                            key={op}
+                            className={cn(
+                              "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
+                              condition.operator === op ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
+                            )}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleAdvancedOperatorSelect(condition.id, op);
+                            }}
+                          >
+                            {op}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  {/* 选择类筛选项的下拉框 */}
+                  {showValueSelect && activeConditionId && (() => {
+                    const condition = advancedConditions.find(c => c.id === activeConditionId);
+                    if (!condition || !condition.options) return null;
+                    return (
+                      <div
+                        ref={valueSelectRef}
+                        className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[200px]"
+                      >
+                        <div className="max-h-[200px] overflow-y-auto">
+                          {condition.options.map((option) => (
+                            <button
+                              key={option}
+                              className={cn(
+                                "w-full px-3 py-2 text-[12px] text-left hover:bg-[#F7F9FC] transition-colors",
+                                condition.value === option ? "bg-[#F7F9FC] text-[#1C6EFF]" : "text-[#2F3540]"
+                              )}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleAdvancedValueSelect(condition.id, option);
+                              }}
+                            >
+                              {option}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* 高级筛选面板 */}
+                  {showAdvancedPanel && (
+                    <div
+                      ref={advancedPanelRef}
+                      className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[360px]"
+                    >
+                      <div className="p-4">
+                        <div className="text-[13px] text-[#6F7785] mb-3">筛选条件</div>
+                        <div className="space-y-2">
+                          {ADVANCED_FILTER_FIELDS.map((field) => (
+                            <button
+                              key={field.key}
+                              onClick={() => addAdvancedCondition(field)}
+                              className="w-full h-[32px] px-3 py-1 rounded-[2px] flex items-center gap-2 transition-colors text-left bg-white border border-[#D3D7DE] hover:border-[#1C6EFF]"
+                            >
+                              {field.type === 'input' ? (
+                                <img src="/input-icon.svg" alt="输入" className="w-3.5 h-3.5 shrink-0" />
+                              ) : (
+                                <img src="/select-icon.svg" alt="选择" className="w-3.5 h-3.5 shrink-0" />
+                              )}
+                              <div className="flex items-center gap-1 overflow-hidden flex-1 min-w-0">
+                                <span className="text-[12px] text-[#2F3540] truncate shrink-0">{field.label}</span>
+                                <span className="text-[11px] text-[#A1A7B3] shrink-0">({field.fieldKey})</span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* 左树 + 右表 内容区 */}
@@ -1465,6 +1853,7 @@ export function DeviceMultiSelectorDemo() {
         open={modal2Open}
         onOpenChange={setModal2Open}
         onConfirm={handleConfirm2}
+        variant="advanced"
       />
     </div>
   );
