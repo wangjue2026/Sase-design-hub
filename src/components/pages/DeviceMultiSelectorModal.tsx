@@ -1261,8 +1261,18 @@ export function DeviceMultiSelectorDemo() {
     groupIds: string[];
   } | null>(null);
 
+  const [modal2Open, setModal2Open] = useState(false);
+  const [selectedResult2, setSelectedResult2] = useState<{
+    deviceIds: string[];
+    groupIds: string[];
+  } | null>(null);
+
   const handleConfirm = useCallback((result: { deviceIds: string[]; groupIds: string[] }) => {
     setSelectedResult(result);
+  }, []);
+
+  const handleConfirm2 = useCallback((result: { deviceIds: string[]; groupIds: string[] }) => {
+    setSelectedResult2(result);
   }, []);
 
   // 构建显示文本
@@ -1289,31 +1299,87 @@ export function DeviceMultiSelectorDemo() {
     return `${items.slice(0, 3).join(', ')}...等${items.length}项`;
   }, [selectedResult]);
 
+  const getDisplayText2 = useCallback(() => {
+    if (!selectedResult2) return '';
+    const { deviceIds, groupIds } = selectedResult2;
+    const items: string[] = [];
+
+    // 先添加分组名
+    groupIds.forEach(gid => {
+      if (gid === 'root') return;
+      const group = findTreeNode(GROUP_TREE, gid);
+      if (group) items.push(group.name);
+    });
+
+    // 再添加设备名（不展示所属分组）
+    deviceIds.forEach(did => {
+      const device = DEVICES.find(d => d.id === did);
+      if (device) items.push(device.name);
+    });
+
+    if (items.length === 0) return '';
+    if (items.length <= 3) return items.join(', ');
+    return `${items.slice(0, 3).join(', ')}...等${items.length}项`;
+  }, [selectedResult2]);
+
   return (
     <div>
-      {/* 标题与描述 */}
-      <div className="mb-4">
-        <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
-        <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
+      {/* 第一份：设备多选-基础版 */}
+      <div className="mb-8">
+        {/* 标题与描述 */}
+        <div className="mb-4">
+          <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
+          <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
+        </div>
+
+        {/* DEMO 外框 */}
+        <div className="border-[10px] border-[#EDF1F7] rounded-[4px] p-6 bg-white">
+          {/* 选择器：标签 + 外框 水平排列 */}
+          <div className="flex items-center gap-4 w-[400px]">
+            <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
+            <div
+              className="flex items-center justify-between h-[32px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white cursor-pointer hover:border-[#1C6EFF] transition-colors group flex-1 min-w-0"
+              onClick={() => setModalOpen(true)}
+            >
+              {selectedResult && (selectedResult.deviceIds.length > 0 || selectedResult.groupIds.filter(id => id !== 'root').length > 0) ? (
+                <span className="text-[12px] leading-[20px] text-[#2F3540] truncate flex-1 min-w-0">
+                  {getDisplayText()}
+                </span>
+              ) : (
+                <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+              )}
+              <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* DEMO 外框 */}
-      <div className="border-[10px] border-[#EDF1F7] rounded-[4px] p-6 bg-white">
-        {/* 选择器：标签 + 外框 水平排列 */}
-        <div className="flex items-center gap-4 w-[400px]">
-          <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
-          <div
-            className="flex items-center justify-between h-[32px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white cursor-pointer hover:border-[#1C6EFF] transition-colors group flex-1 min-w-0"
-            onClick={() => setModalOpen(true)}
-          >
-            {selectedResult && (selectedResult.deviceIds.length > 0 || selectedResult.groupIds.filter(id => id !== 'root').length > 0) ? (
-              <span className="text-[12px] leading-[20px] text-[#2F3540] truncate flex-1 min-w-0">
-                {getDisplayText()}
-              </span>
-            ) : (
-              <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
-            )}
-            <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
+      {/* 第二份：设备多选-基础版（副本） */}
+      <div>
+        {/* 标题与描述 */}
+        <div className="mb-4">
+          <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
+          <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
+        </div>
+
+        {/* DEMO 外框 */}
+        <div className="border-[10px] border-[#EDF1F7] rounded-[4px] p-6 bg-white">
+          {/* 选择器：标签 + 外框 水平排列 */}
+          <div className="flex items-center gap-4 w-[400px]">
+            <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
+            <div
+              className="flex items-center justify-between h-[32px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white cursor-pointer hover:border-[#1C6EFF] transition-colors group flex-1 min-w-0"
+              onClick={() => setModal2Open(true)}
+            >
+              {selectedResult2 && (selectedResult2.deviceIds.length > 0 || selectedResult2.groupIds.filter(id => id !== 'root').length > 0) ? (
+                <span className="text-[12px] leading-[20px] text-[#2F3540] truncate flex-1 min-w-0">
+                  {getDisplayText2()}
+                </span>
+              ) : (
+                <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+              )}
+              <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
+            </div>
           </div>
         </div>
       </div>
@@ -1322,6 +1388,11 @@ export function DeviceMultiSelectorDemo() {
         open={modalOpen}
         onOpenChange={setModalOpen}
         onConfirm={handleConfirm}
+      />
+      <DeviceMultiSelectorModal
+        open={modal2Open}
+        onOpenChange={setModal2Open}
+        onConfirm={handleConfirm2}
       />
     </div>
   );
