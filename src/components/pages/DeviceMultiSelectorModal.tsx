@@ -22,6 +22,8 @@ import {
   ExternalLink,
   List,
   Star,
+  MoreHorizontal,
+  GripVertical,
 } from 'lucide-react';
 
 // ========== SeerDesign 色彩规范 ==========
@@ -713,6 +715,15 @@ export function DeviceMultiSelectorModal({
   const valueSelectRef = useRef<HTMLDivElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
 
+  // 高级版表格列可见性状态
+  const [advancedColumnVisibility, setAdvancedColumnVisibility] = useState<Record<string, boolean>>(() => {
+    const vis: Record<string, boolean> = {};
+    ADVANCED_COLUMNS.forEach(c => { vis[c.key] = c.visible; });
+    return vis;
+  });
+  const [showColumnEditor, setShowColumnEditor] = useState(false);
+  const columnEditorRef = useRef<HTMLDivElement>(null);
+
   // 点击外部关闭高级搜索下拉
   useEffect(() => {
     if (variant !== 'advanced') return;
@@ -877,10 +888,10 @@ export function DeviceMultiSelectorModal({
   // 根据variant决定展示的列
   const currentColumns = useMemo(() => {
     if (variant === 'advanced') {
-      return ADVANCED_COLUMNS.filter(c => c.visible);
+      return ADVANCED_COLUMNS.filter(c => advancedColumnVisibility[c.key] !== false);
     }
     return BASIC_COLUMNS;
-  }, [variant]);
+  }, [variant, advancedColumnVisibility]);
 
   const pagedRowGroups = useMemo(() => {
     const start = (safeCurrentPage - 1) * ROW_GROUPS_PER_PAGE;
@@ -1157,6 +1168,34 @@ export function DeviceMultiSelectorModal({
     setShowOperatorDropdown(false);
     setShowValueSelect(false);
   }, []);
+
+  // 高级版列可见性切换
+  const toggleColumnVisibility = useCallback((key: string) => {
+    setAdvancedColumnVisibility(prev => {
+      const newVis = { ...prev };
+      newVis[key] = !newVis[key];
+      return newVis;
+    });
+  }, []);
+
+  // 重置列可见性到默认
+  const resetColumnVisibility = useCallback(() => {
+    const vis: Record<string, boolean> = {};
+    ADVANCED_COLUMNS.forEach(c => { vis[c.key] = c.visible; });
+    setAdvancedColumnVisibility(vis);
+  }, []);
+
+  // 列编辑浮层外部点击关闭
+  useEffect(() => {
+    if (!showColumnEditor) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (columnEditorRef.current && !columnEditorRef.current.contains(e.target as Node)) {
+        setShowColumnEditor(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showColumnEditor]);
 
   // 计算全选状态
   const allDevIds = DEVICES.map(d => d.id);
@@ -1587,6 +1626,68 @@ export function DeviceMultiSelectorModal({
                           )}
                         </div>
                       ))}
+                      {/* 高级版：更多按钮 - 表头右侧 */}
+                      {variant === 'advanced' && (
+                        <div className="relative ml-auto shrink-0" ref={columnEditorRef}>
+                          <button
+                            className={cn(
+                              'flex items-center justify-center w-[28px] h-[28px] rounded-[2px] transition-colors mr-1',
+                              showColumnEditor ? 'bg-[#E8F4FF] text-[#1C6EFF]' : 'hover:bg-[#D3D7DE]/50 text-[#6F7785]'
+                            )}
+                            onClick={() => setShowColumnEditor(!showColumnEditor)}
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                          </button>
+                          {/* 列编辑浮层 */}
+                          {showColumnEditor && (
+                            <div className="absolute right-0 top-full mt-1 bg-white border border-[#D3D7DE] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50 w-[240px]" style={{ maxHeight: '400px' }}>
+                              {/* 浮层头部 */}
+                              <div className="flex items-center justify-between px-3 py-2 border-b border-[#E1E5EB]">
+                                <div className="flex items-center gap-1">
+                                  <MoreHorizontal className="w-3.5 h-3.5 text-[#6F7785]" />
+                                  <span className="text-[12px] leading-[20px] text-[#2F3540] font-semibold">布局设置</span>
+                                </div>
+                              </div>
+                              {/* 全部字段标题 + 重置 */}
+                              <div className="flex items-center justify-between px-3 py-1.5 border-l-[3px] border-l-[#1C6EFF]">
+                                <span className="text-[12px] leading-[20px] text-[#1C6EFF] font-semibold">全部字段</span>
+                                <button
+                                  className="text-[12px] leading-[20px] text-[#1C6EFF] hover:text-[#4FA1FF] transition-colors"
+                                  onClick={resetColumnVisibility}
+                                >
+                                  重置
+                                </button>
+                              </div>
+                              {/* 字段列表 */}
+                              <div className="overflow-y-auto" style={{ maxHeight: '320px' }}>
+                                {ADVANCED_COLUMNS.map(col => {
+                                  const isVisible = advancedColumnVisibility[col.key] !== false;
+                                  return (
+                                    <div
+                                      key={col.key}
+                                      className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#F7F9FC] transition-colors cursor-pointer"
+                                      onClick={() => toggleColumnVisibility(col.key)}
+                                    >
+                                      <GripVertical className="w-3.5 h-3.5 text-[#B0B5BD] shrink-0 cursor-grab" />
+                                      <Checkbox
+                                        checked={isVisible}
+                                        className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                                        onCheckedChange={() => toggleColumnVisibility(col.key)}
+                                      />
+                                      <span className={cn(
+                                        'text-[12px] leading-[20px] truncate',
+                                        isVisible ? 'text-[#2F3540]' : 'text-[#8F959E]'
+                                      )}>
+                                        {col.label}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
