@@ -44,12 +44,110 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
       <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.14]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
       {/* 装饰光晕 - absolute定位，仅覆盖内容区 */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {/* Gradient backgrounds */}
         <div className="absolute top-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[120px]" />
         <div className="absolute top-[40vh] left-[-5%] w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[100px]" />
         <div className="absolute top-[50vh] right-[5%] w-[300px] h-[300px] rounded-full bg-[#059669]/[0.04] blur-[90px]" />
         <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)]" />
+
+        {/* Dot grid pattern */}
+        <div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+
+        {/* Top-left: concentric circles crosshair */}
+        <svg className="absolute top-[3%] left-[2%] w-28 h-28 opacity-[0.18]" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="40" stroke="#1C6EFF" strokeWidth="0.5" strokeDasharray="3 3" />
+          <circle cx="50" cy="50" r="28" stroke="#1C6EFF" strokeWidth="0.4" strokeDasharray="2 4" />
+          <circle cx="50" cy="50" r="16" stroke="#1C6EFF" strokeWidth="0.3" />
+          <circle cx="50" cy="50" r="3" fill="#1C6EFF" fillOpacity="0.3" />
+          <line x1="50" y1="5" x2="50" y2="95" stroke="#1C6EFF" strokeWidth="0.3" strokeDasharray="4 4" />
+          <line x1="5" y1="50" x2="95" y2="50" stroke="#1C6EFF" strokeWidth="0.3" strokeDasharray="4 4" />
+        </svg>
+
+        {/* Top-right: hexagon cluster */}
+        <svg className="absolute top-[2%] right-[3%] w-44 h-40 opacity-[0.16]" viewBox="0 0 180 160" fill="none">
+          <polygon points="90,10 155,47 155,122 90,160 25,122 25,47" stroke="#7C3AED" strokeWidth="0.6" strokeDasharray="4 3" />
+          <circle cx="90" cy="10" r="3" fill="#7C3AED" fillOpacity="0.3" />
+          <circle cx="155" cy="47" r="3" fill="#7C3AED" fillOpacity="0.3" />
+          <circle cx="155" cy="122" r="3" fill="#7C3AED" fillOpacity="0.3" />
+          <circle cx="90" cy="160" r="3" fill="#7C3AED" fillOpacity="0.3" />
+          <circle cx="25" cy="122" r="3" fill="#7C3AED" fillOpacity="0.3" />
+          <circle cx="25" cy="47" r="3" fill="#7C3AED" fillOpacity="0.3" />
+          <line x1="90" y1="10" x2="155" y2="47" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+          <line x1="155" y1="47" x2="155" y2="122" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+          <line x1="155" y1="122" x2="90" y2="160" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+          <line x1="90" y1="160" x2="25" y2="122" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+          <line x1="25" y1="122" x2="25" y2="47" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+          <line x1="25" y1="47" x2="90" y2="10" stroke="#7C3AED" strokeWidth="0.3" strokeDasharray="4 3" />
+        </svg>
+
+        {/* Center-right: flowing wave pattern */}
+        <svg className="absolute top-[35%] right-[1%] w-24 h-56 opacity-[0.18]" viewBox="0 0 80 200" fill="none">
+          <path d="M15,0 Q55,33 15,67 Q-25,100 15,133 Q55,167 15,200" stroke="#1C6EFF" strokeWidth="1" />
+          <path d="M30,0 Q70,33 30,67 Q-10,100 30,133 Q70,167 30,200" stroke="#1C6EFF" strokeWidth="0.8" />
+          <path d="M45,0 Q85,33 45,67 Q5,100 45,133 Q85,167 45,200" stroke="#1C6EFF" strokeWidth="0.6" />
+          <path d="M60,0 Q100,33 60,67 Q20,100 60,133 Q100,167 60,200" stroke="#1C6EFF" strokeWidth="0.4" />
+        </svg>
+
+        {/* Bottom-left: triangular mesh */}
+        <svg className="absolute bottom-[10%] left-[2%] w-44 h-36 opacity-[0.16]" viewBox="0 0 180 140" fill="none">
+          <polygon points="10,130 60,20 110,130" stroke="#059669" strokeWidth="0.8" />
+          <polygon points="50,130 100,20 150,130" stroke="#059669" strokeWidth="0.8" />
+          <line x1="60" y1="20" x2="100" y2="20" stroke="#059669" strokeWidth="0.6" />
+          <line x1="60" y1="20" x2="80" y2="130" stroke="#059669" strokeWidth="0.4" strokeDasharray="3 3" />
+          <line x1="100" y1="20" x2="80" y2="130" stroke="#059669" strokeWidth="0.4" strokeDasharray="3 3" />
+          <circle cx="60" cy="20" r="3" fill="#059669" fillOpacity="0.3" />
+          <circle cx="100" cy="20" r="3" fill="#059669" fillOpacity="0.3" />
+          <circle cx="80" cy="130" r="3" fill="#059669" fillOpacity="0.3" />
+          <circle cx="10" cy="130" r="2" fill="#059669" fillOpacity="0.2" />
+          <circle cx="150" cy="130" r="2" fill="#059669" fillOpacity="0.2" />
+        </svg>
+
+        {/* Bottom-right: circuit-board pattern */}
+        <svg className="absolute bottom-[8%] right-[3%] w-40 h-32 opacity-[0.16]" viewBox="0 0 160 120" fill="none">
+          <line x1="0" y1="60" x2="160" y2="60" stroke="#D97706" strokeWidth="0.8" />
+          <line x1="80" y1="0" x2="80" y2="120" stroke="#D97706" strokeWidth="0.8" />
+          <rect x="20" y="20" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+          <rect x="100" y="20" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+          <rect x="20" y="70" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+          <rect x="100" y="70" width="40" height="30" stroke="#D97706" strokeWidth="0.6" rx="3" />
+          <circle cx="80" cy="60" r="5" fill="#D97706" fillOpacity="0.2" />
+          <circle cx="80" cy="60" r="2" fill="#D97706" fillOpacity="0.4" />
+        </svg>
+
+        {/* Mid-left: vertical dashed arcs */}
+        <svg className="absolute top-[50%] left-[0%] w-20 h-48 opacity-[0.18]" viewBox="0 0 60 160" fill="none">
+          <path d="M50,0 Q-5,40 50,80 Q105,120 50,160" stroke="#1C6EFF" strokeWidth="1.2" strokeDasharray="6 4" />
+          <path d="M35,10 Q-15,50 35,90 Q85,130 35,160" stroke="#1C6EFF" strokeWidth="0.8" strokeDasharray="4 4" />
+        </svg>
+
+        {/* Top-center: constellation particles */}
+        <svg className="absolute top-[12%] left-[30%] w-60 h-40 opacity-[0.16]" viewBox="0 0 240 160" fill="none">
+          <circle cx="30" cy="30" r="2" fill="#1C6EFF" />
+          <circle cx="90" cy="50" r="2.5" fill="#1C6EFF" />
+          <circle cx="150" cy="20" r="1.5" fill="#1C6EFF" />
+          <circle cx="200" cy="60" r="2" fill="#1C6EFF" />
+          <circle cx="60" cy="100" r="2" fill="#1C6EFF" />
+          <circle cx="130" cy="110" r="1.5" fill="#1C6EFF" />
+          <circle cx="210" cy="120" r="2" fill="#1C6EFF" />
+          <line x1="30" y1="30" x2="90" y2="50" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="90" y1="50" x2="150" y2="20" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="150" y1="20" x2="200" y2="60" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="90" y1="50" x2="60" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="60" y1="100" x2="130" y2="110" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="130" y1="110" x2="210" y2="120" stroke="#1C6EFF" strokeWidth="0.5" />
+        </svg>
+
+        {/* Floating small circles */}
+        <div className="absolute top-[22%] left-[15%] w-3 h-3 rounded-full border border-[#1C6EFF]/12" />
+        <div className="absolute top-[18%] right-[20%] w-2 h-2 rounded-full bg-[#7C3AED]/10" />
+        <div className="absolute top-[60%] left-[8%] w-2.5 h-2.5 rounded-full border border-[#059669]/10" />
+        <div className="absolute top-[75%] right-[15%] w-3 h-3 rounded-full border border-[#D97706]/10" />
+        <div className="absolute top-[45%] left-[50%] w-2 h-2 rounded-full bg-[#1C6EFF]/8" />
+        <div className="absolute top-[85%] left-[40%] w-1.5 h-1.5 rounded-full bg-[#7C3AED]/8" />
+        <div className="absolute top-[30%] right-[8%] w-2 h-2 rounded-full border border-[#1C6EFF]/10" />
+        <div className="absolute top-[68%] right-[30%] w-1.5 h-1.5 rounded-full bg-[#059669]/8" />
       </div>
       {/* ── Hero 区域 ─────────────────────────────────────── */}
       <section className="relative z-10">
