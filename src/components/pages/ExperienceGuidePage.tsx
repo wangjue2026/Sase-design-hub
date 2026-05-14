@@ -10,7 +10,7 @@ const ADMIN_KEYWORDS = [
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
         <rect width="28" height="28" rx="6" fill="#EEF4FF" />
-        <path d="M9 14l3 3 7-7" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M16.5 8L13 14h4l-3.5 6" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -20,7 +20,9 @@ const ADMIN_KEYWORDS = [
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
         <rect width="28" height="28" rx="6" fill="#EEF4FF" />
-        <path d="M10 9h8M10 14h8M10 19h5" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" />
+        <path d="M14 8v2M14 18v2M8 14h2M18 14h2" stroke="#1C6EFF" strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="10" y="10" width="8" height="8" rx="2" stroke="#1C6EFF" strokeWidth="1.5" />
+        <circle cx="14" cy="14" r="1.5" fill="#1C6EFF" />
       </svg>
     ),
   },
@@ -30,8 +32,8 @@ const ADMIN_KEYWORDS = [
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
         <rect width="28" height="28" rx="6" fill="#EEF4FF" />
-        <path d="M14 8v6l4 2" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="14" cy="14" r="6" stroke="#1C6EFF" strokeWidth="1.5" />
+        <path d="M7 17c2-4 4-6 7-6s5 4 7 0" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7 12c2-4 4-2 7-2s5-2 7-4" stroke="#1C6EFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5" />
       </svg>
     ),
   },
@@ -44,9 +46,8 @@ const EMPLOYEE_KEYWORDS = [
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
         <rect width="28" height="28" rx="6" fill="#E8F8F0" />
-        <path d="M14 10v4M14 17h.01" stroke="#12A679" strokeWidth="2" strokeLinecap="round" />
-        <path d="M10.5 9.5a5 5 0 017 0" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M8.5 7.5a8 8 0 0111 0" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M11 10h6v6l-3 3-3-3v-6z" stroke="#12A679" strokeWidth="1.5" strokeLinejoin="round" />
+        <line x1="10" y1="8" x2="18" y2="20" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -56,7 +57,8 @@ const EMPLOYEE_KEYWORDS = [
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
         <rect width="28" height="28" rx="6" fill="#E8F8F0" />
-        <path d="M14 8l2 4h4l-3 3 1 4-4-2.5L10 19l1-4-3-3h4l2-4z" stroke="#12A679" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M14 7l3.5 6H21l-2.5 2.5 1 4L14 16.5 8.5 19.5l1-4L7 13h3.5L14 7z" stroke="#12A679" strokeWidth="1.5" strokeLinejoin="round" fill="none" />
+        <circle cx="14" cy="14" r="2" fill="#12A679" opacity="0.3" />
       </svg>
     ),
   },
@@ -66,8 +68,9 @@ const EMPLOYEE_KEYWORDS = [
     icon: (
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
         <rect width="28" height="28" rx="6" fill="#E8F8F0" />
-        <path d="M11 17a4 4 0 006 0" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M17 17v2.5h-2.5" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M17 11a4.5 4.5 0 11-1.5 7.5" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M15.5 18.5L17 21l1.5-2.5H17z" fill="#12A679" />
+        <path d="M11 17a4.5 4.5 0 111.5-7.5" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
   },
