@@ -687,7 +687,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             }}
             tabIndex={0}
             className={cn(
-              "relative min-h-8 bg-[#F7F8FA] border border-[#D3D7DE] rounded-l-[2px]",
+              "relative min-h-8 bg-white border border-[#D3D7DE] rounded-l-[2px]",
               showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
             )}
           >
