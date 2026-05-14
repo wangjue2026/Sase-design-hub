@@ -218,44 +218,32 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
           title="体验愿景怎么推导的？"
         />
 
-        <div className="mt-8 flex items-center justify-center">
-          <div className="relative flex items-center gap-3">
-            {[
-              { label: '产品定位', sub: 'SASE零信任' },
-              { label: '产线与团队目标', sub: '设计驱动' },
-              { label: '目标用户特征', sub: '管理员/员工' },
-              { label: '产品形态', sub: '线上/线下' },
-              { label: '友商对比', sub: '竞品分析' },
-            ].map((item, i) => (
-              <div key={item.label} className="flex items-center gap-3">
-                <div className="flex flex-col items-center">
-                  <div className="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#1C6EFF] to-[#4F46E5] flex items-center justify-center">
-                    <span className="text-white text-[13px] font-semibold">{i + 1}</span>
-                  </div>
-                  <span className="mt-2 text-[13px] font-semibold text-[#2F3540]">{item.label}</span>
-                  <span className="text-[11px] text-[#6F7785] mt-0.5">{item.sub}</span>
-                </div>
-                {i < 4 && (
-                  <svg width="28" height="12" viewBox="0 0 28 12" fill="none" className="mt-[-20px]">
-                    <path d="M0 6h24m0 0l-4-4m4 4l-4 4" stroke="#C5CAD2" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
+        <div className="mt-8 flex items-start justify-center gap-6">
+          {[
+            { label: '产品定位', sub: 'SASE零信任', icon: (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="currentColor"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+            )},
+            { label: '产线与团队目标', sub: '设计驱动', icon: (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/></svg>
+            )},
+            { label: '目标用户特征', sub: '管理员/员工', icon: (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="currentColor"/></svg>
+            )},
+            { label: '产品形态', sub: '线上/线下', icon: (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10z" fill="currentColor"/><path d="M12 10.5a2.5 2.5 0 000 5 2.5 2.5 0 000-5z" fill="currentColor"/></svg>
+            )},
+            { label: '友商对比', sub: '竞品分析', icon: (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4zm2 2H5V5h14v14zM19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" fill="currentColor"/></svg>
+            )},
+          ].map((item) => (
+            <div key={item.label} className="flex flex-col items-center w-[140px]">
+              <div className="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#1C6EFF]/10 to-[#4F46E5]/10 flex items-center justify-center text-[#1C6EFF]">
+                {item.icon}
               </div>
-            ))}
-            {/* 箭头指向结论 */}
-            <svg width="28" height="12" viewBox="0 0 28 12" fill="none" className="mt-[-20px]">
-              <path d="M0 6h24m0 0l-4-4m4 4l-4 4" stroke="#1C6EFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div className="flex flex-col items-center">
-              <div className="w-[52px] h-[52px] rounded-full bg-[#1C6EFF] flex items-center justify-center shadow-[0_4px_16px_rgba(28,110,255,0.3)]">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2l2.4 7.2H22l-6 4.8 2.4 7.2L12 16l-6.4 5.2L8 14 2 9.2h7.6L12 2z" fill="white" />
-                </svg>
-              </div>
-              <span className="mt-2 text-[13px] font-semibold text-[#1C6EFF]">体验愿景</span>
-              <span className="text-[11px] text-[#6F7785] mt-0.5">综合推导</span>
+              <span className="mt-2 text-[13px] font-semibold text-[#2F3540]">{item.label}</span>
+              <span className="text-[11px] text-[#6F7785] mt-0.5">{item.sub}</span>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
