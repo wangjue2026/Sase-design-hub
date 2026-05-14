@@ -564,7 +564,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         ];
       });
       setKeywordInput('');
+      setSearchInput('');
       setShowKeywordDropdown(false);
+      setShowSearchSuggestions(false);
     } else if (type === 'field' && field) {
       setFilterConditions(prev => {
         const existingCondition = prev.find(c => c.fieldKey === field.fieldKey);
@@ -591,13 +593,17 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         ];
       });
       setKeywordInput('');
+      setSearchInput('');
       setShowKeywordDropdown(false);
+      setShowSearchSuggestions(false);
     }
   }, [keywordInput]);
 
   const handleAddKeywordFilter = useCallback(() => {
     setKeywordInput('');
+    setSearchInput('');
     setShowKeywordDropdown(false);
+    setShowSearchSuggestions(false);
     const existingKeyword = filterConditions.find(c => c.fieldKey === '__keyword__');
     if (!existingKeyword) {
       const inputFieldLabels = getInputFieldLabels();
@@ -660,9 +666,15 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 onClick={(e) => {
                   const width = searchBoxRef.current?.offsetWidth || 960;
               setFilterPanelWidth(Math.max(960, width));
-              setShowAdvancedFilter(true);
               setShowValueSelect(false);
-              setShowKeywordDropdown(true);
+              // 有关键字时显示搜索建议，无关键字时显示筛选面板
+              if (keywordInput.trim()) {
+                setShowSearchSuggestions(true);
+                setShowAdvancedFilter(false);
+              } else {
+                setShowAdvancedFilter(true);
+                setShowSearchSuggestions(false);
+              }
               // 只在输入框未聚焦时才聚焦，避免点击输入框内部时光标跳到末尾
               if (document.activeElement !== keywordInputRef.current) {
                 setTimeout(() => keywordInputRef.current?.focus(), 0);
@@ -806,8 +818,14 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   }
                 }}
                 onFocus={() => {
-                  setShowAdvancedFilter(false);
-                  setShowSearchSuggestions(true);
+                  // 有关键字时显示搜索建议，无关键字时显示筛选面板
+                  if (keywordInput.trim()) {
+                    setShowSearchSuggestions(true);
+                    setShowAdvancedFilter(false);
+                  } else {
+                    setShowSearchSuggestions(false);
+                    setShowAdvancedFilter(true);
+                  }
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
