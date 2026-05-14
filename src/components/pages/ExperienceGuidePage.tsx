@@ -102,20 +102,7 @@ export default function ExperienceGuidePage() {
           <h1 className="text-[40px] font-semibold text-white leading-[1.2] mb-4 tracking-tight">
             简单专业，自然办公
           </h1>
-          <p className="text-[16px] text-white/50 max-w-[520px] leading-[1.7]">
-            以体验愿景为设计纲领，构建统一、高效、可信赖的零信任安全办公体验
-          </p>
 
-          {/* 核心指标 */}
-          <div className="flex items-center gap-8 mt-10">
-            {[
-              '管理员 × 企业员工',
-              '覆盖全场景',
-              '平台一体化',
-            ].map((item) => (
-              <span key={item} className="text-[14px] text-white/80 font-medium">{item}</span>
-            ))}
-          </div>
         </div>
       </section>
 
