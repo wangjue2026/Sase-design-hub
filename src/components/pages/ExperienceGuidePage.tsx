@@ -74,7 +74,26 @@ const EMPLOYEE_KEYWORDS = [
 ];
 
 // ── 页面组件 ─────────────────────────────────────────────────────
-export default function ExperienceGuidePage() {
+export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { activeKey?: string }) {
+  // 根据侧边栏选中项渲染不同内容
+  if (activeKey !== 'exp-vision') {
+    return (
+      <div className="h-full flex items-center justify-center bg-[#F7F9FC]">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#EEF4FF] flex items-center justify-center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#1C6EFF" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M2 17L12 22L22 17" stroke="#1C6EFF" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M2 12L12 17L22 12" stroke="#1C6EFF" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <h3 className="text-[15px] font-semibold text-[#2F3540] mb-2">敬请期待</h3>
+          <p className="text-[13px] text-[#6F7785]">该模块内容正在建设中</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="h-full overflow-y-auto bg-[#F7F9FC]">
       {/* ── Hero 区域 ─────────────────────────────────────── */}

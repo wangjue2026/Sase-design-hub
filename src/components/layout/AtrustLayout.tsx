@@ -15,6 +15,7 @@ import { DeviceSingleSelectorPage } from '@/components/pages/DeviceSingleSelecto
 import { UserSelectorPage } from '@/components/pages/UserSelectorPage';
 import { TableOperationPage } from '@/components/pages/TableOperationPage';
 import { DetailPage } from '@/components/pages/DetailPage';
+import { UI_COMPONENT_MENU_ITEMS, EXPERIENCE_GUIDE_MENU_ITEMS } from '@/config/menu/menu-config';
 
 // UI组件 key → 页面组件映射
 const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
@@ -28,27 +29,52 @@ const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
 
 export default function AtrustLayout() {
   const [activeNav, setActiveNav] = useState('home');
-  const [activeComponentKey, setActiveComponentKey] = useState('comp-advanced-search');
 
-  // 记忆上次选中的组件，切换回UI组件时恢复
+  // UI组件 侧边栏状态
+  const [activeComponentKey, setActiveComponentKey] = useState('comp-advanced-search');
   const [lastComponentKey, setLastComponentKey] = useState('comp-advanced-search');
 
-  // 是否显示侧边栏（仅UI组件下显示）
-  const showSider = activeNav === 'ui-component';
+  // 体验指南 侧边栏状态
+  const [activeExpKey, setActiveExpKey] = useState('exp-vision');
+  const [lastExpKey, setLastExpKey] = useState('exp-vision');
 
-  // 实际渲染的组件key：在UI组件页使用lastComponentKey记忆
-  const effectiveComponentKey = activeNav === 'ui-component' ? lastComponentKey : activeComponentKey;
+  // 是否显示侧边栏
+  const showSider = activeNav === 'ui-component' || activeNav === 'experience-guide';
+
+  // 侧边栏配置
+  const siderConfig = useMemo(() => {
+    if (activeNav === 'ui-component') {
+      return {
+        title: 'UI组件 目录',
+        items: UI_COMPONENT_MENU_ITEMS,
+        activeKey: lastComponentKey,
+      };
+    }
+    if (activeNav === 'experience-guide') {
+      return {
+        title: '体验指南 目录',
+        items: EXPERIENCE_GUIDE_MENU_ITEMS,
+        activeKey: lastExpKey,
+      };
+    }
+    return null;
+  }, [activeNav, lastComponentKey, lastExpKey]);
 
   // 处理一级导航切换
   const handleNavChange = useCallback((key: string) => {
     setActiveNav(key);
   }, []);
 
-  // 处理UI组件菜单选择
-  const handleComponentSelect = useCallback((key: string) => {
-    setActiveComponentKey(key);
-    setLastComponentKey(key);
-  }, []);
+  // 处理侧边栏菜单选择
+  const handleSiderSelect = useCallback((key: string) => {
+    if (activeNav === 'ui-component') {
+      setActiveComponentKey(key);
+      setLastComponentKey(key);
+    } else if (activeNav === 'experience-guide') {
+      setActiveExpKey(key);
+      setLastExpKey(key);
+    }
+  }, [activeNav]);
 
   // 渲染主内容区
   const mainContent = useMemo(() => {
@@ -56,11 +82,11 @@ export default function AtrustLayout() {
       case 'home':
         return <HomePage onNavigate={handleNavChange} />;
       case 'experience-guide':
-        return <ExperienceGuidePage />;
+        return <ExperienceGuidePage activeKey={lastExpKey} />;
       case 'business-rule':
         return <BusinessRulePage />;
       case 'ui-component': {
-        const PageComponent = UI_COMPONENT_PAGE_MAP[effectiveComponentKey];
+        const PageComponent = UI_COMPONENT_PAGE_MAP[lastComponentKey];
         return PageComponent ? <PageComponent /> : <HomePage onNavigate={handleNavChange} />;
       }
       case 'tools-resource':
@@ -68,7 +94,7 @@ export default function AtrustLayout() {
       default:
         return <HomePage onNavigate={handleNavChange} />;
     }
-  }, [activeNav, effectiveComponentKey, handleNavChange]);
+  }, [activeNav, lastComponentKey, lastExpKey, handleNavChange]);
 
   return (
     <div className="h-screen flex flex-col bg-[#F3F4F6]">
@@ -77,12 +103,13 @@ export default function AtrustLayout() {
 
       {/* 主内容区 */}
       <div className="flex-1 flex overflow-hidden">
-        {/* 侧边栏 - 仅UI组件下显示 */}
-        {showSider && (
+        {/* 侧边栏 */}
+        {showSider && siderConfig && (
           <Sider
-            activeKey={effectiveComponentKey}
-            onMenuSelect={handleComponentSelect}
-            title="UI组件 目录"
+            activeKey={siderConfig.activeKey}
+            onMenuSelect={handleSiderSelect}
+            title={siderConfig.title}
+            items={siderConfig.items}
           />
         )}
 

@@ -71,8 +71,49 @@ export const menuConfig: TopMenu[] = [
   },
 ];
 
+// 体验指南 - 侧边栏菜单
+const experienceGuideItems: MenuItem[] = [
+  {
+    key: 'exp-vision',
+    label: '体验愿景',
+  },
+  {
+    key: 'exp-scene-category',
+    label: '场景体验目标',
+    isCategory: true,
+  },
+  {
+    key: 'exp-delivery',
+    label: '交付上架',
+    disabled: true,
+  },
+  {
+    key: 'exp-data-stats',
+    label: '数据统计运营',
+    disabled: true,
+  },
+  {
+    key: 'exp-daily-config',
+    label: '日常配置管理',
+    disabled: true,
+  },
+  {
+    key: 'exp-analysis',
+    label: '研判分析',
+    disabled: true,
+  },
+  {
+    key: 'exp-ops',
+    label: '系统运维',
+    disabled: true,
+  },
+];
+
 // UI组件侧边栏菜单项
 export const UI_COMPONENT_MENU_ITEMS = uiComponentItems;
+
+// 体验指南侧边栏菜单项
+export const EXPERIENCE_GUIDE_MENU_ITEMS = experienceGuideItems;
 
 // 根据订阅模式过滤一级菜单（简化版本，新导航不需要过滤）
 export function filterTopMenusBySubscription(
