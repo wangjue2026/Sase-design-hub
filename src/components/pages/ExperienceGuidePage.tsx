@@ -308,22 +308,23 @@ function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
   return (
     <div className="bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden hover:shadow-[0_4px_16px_rgba(30,35,43,0.08)] transition-shadow flex">
       {/* 左侧图片区 */}
-      <div className={`relative w-[200px] shrink-0 bg-gradient-to-b ${imgBg} flex items-center justify-center`}>
+      <div className={`relative w-[200px] shrink-0 bg-gradient-to-b ${imgBg}`}>
         <Image
           src={image}
           alt={tag}
           width={200}
           height={320}
-          className="object-contain h-full"
+          className="object-cover h-full w-full"
         />
-        {/* 角色标签 */}
-        <div className={`absolute top-4 left-4 px-2.5 py-1 rounded-[2px] ${tagBg} ${tagText} text-[12px] font-semibold`}>
-          {tag}
-        </div>
       </div>
 
       {/* 右侧内容区 */}
       <div className="flex-1 min-w-0 p-6">
+        {/* 角色标签 */}
+        <div className={`inline-flex px-2.5 py-1 rounded-[2px] ${tagBg} ${tagText} text-[12px] font-semibold mb-3`}>
+          {tag}
+        </div>
+
         {/* 标语 */}
         <p className="text-[15px] text-[#2F3540] font-semibold leading-[1.6] mb-4">{tagline}</p>
 
