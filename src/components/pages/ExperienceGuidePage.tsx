@@ -145,7 +145,6 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
           tagline="让员工在低打扰、不中断、可恢复的体验下安心办公"
           image="/employee-illustration.jpg"
           keywords={EMPLOYEE_KEYWORDS}
-          reversed
         />
       </section>
 
