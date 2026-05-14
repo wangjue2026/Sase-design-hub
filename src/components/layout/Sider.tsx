@@ -5,58 +5,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { MenuItem } from '@/config/menu/types';
 
-// 体验指南菜单图标映射
-const EXP_GUIDE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'exp-vision': ({ className }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M8 2L14 6V14H2V6L8 2Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M6 14V9H10V14" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-    </svg>
-  ),
-  'exp-delivery': ({ className }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M2 3H10V7H2V3Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M10 4.5H13V13H6V9" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M4 7V10H7" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M11 7H12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M11 9.5H12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M11 12H12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  ),
-  'exp-data-stats': ({ className }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <rect x="2" y="9" width="3" height="5" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
-      <rect x="6.5" y="5" width="3" height="9" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
-      <rect x="11" y="2" width="3" height="12" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  ),
-  'exp-daily-config': ({ className }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="8" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M8 2V4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M8 11.5V14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M2 8H4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M11.5 8H14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  ),
-  'exp-analysis': ({ className }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  ),
-  'exp-ops': ({ className }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M6.34 2.57L7.26 5.88L4.37 7.98L1.45 6.59L2.37 3.28L6.34 2.57Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M9.66 13.43L8.74 10.12L11.63 8.02L14.55 9.41L13.63 12.72L9.66 13.43Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M5.88 7.26L2.57 6.34" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M10.12 8.74L13.43 9.66" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="8" cy="8" r="1.5" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  ),
-};
-
 interface SiderProps {
   activeKey: string;
   onMenuSelect: (key: string) => void;
@@ -119,7 +67,6 @@ export default function Sider({ activeKey, onMenuSelect, title = '目录', items
           }
 
           const isActive = activeKey === item.key;
-          const IconComp = item.icon || EXP_GUIDE_ICONS[item.key];
 
           return (
             <div
@@ -136,24 +83,14 @@ export default function Sider({ activeKey, onMenuSelect, title = '目录', items
               )}
               title={!isExpanded ? item.label : undefined}
             >
-              {/* 左侧图标或圆点 */}
+              {/* 左侧圆点 */}
               <span
                 className={cn(
-                  'w-4 h-4 flex items-center justify-center shrink-0',
+                  'w-1.5 h-1.5 rounded-full shrink-0',
+                  isActive ? 'bg-[#4F46E5]' : 'bg-[#C0C4CC]',
                   isExpanded ? 'mr-2.5' : ''
                 )}
-              >
-                {IconComp ? (
-                  <IconComp className={cn('w-4 h-4', isActive ? 'text-[#4F46E5]' : item.disabled ? 'text-[#C0C4CC]' : 'text-[#8B93A1]')} />
-                ) : (
-                  <span
-                    className={cn(
-                      'w-1.5 h-1.5 rounded-full',
-                      isActive ? 'bg-[#4F46E5]' : 'bg-[#C0C4CC]'
-                    )}
-                  />
-                )}
-              </span>
+              />
               {/* 文字 */}
               {isExpanded && (
                 <span className="text-[13px] truncate">{item.label}</span>
