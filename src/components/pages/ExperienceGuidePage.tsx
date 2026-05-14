@@ -1,21 +1,387 @@
 'use client';
 
+import Image from 'next/image';
+
+// ── 体验关键词数据 ──────────────────────────────────────────────
+const ADMIN_KEYWORDS = [
+  {
+    title: '简单高效',
+    desc: '将复杂性交给系统，以简单的界面信息和操作流程，让管理员能快速高效地完成目标任务。',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#EEF4FF" />
+        <path d="M9 14l3 3 7-7" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    title: '专业统一',
+    desc: '功能设计贴合用户场景，以专业严谨的使用逻辑让管理员产生信任感，并保障多场景下的通用操作体验统一和谐。',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#EEF4FF" />
+        <path d="M10 9h8M10 14h8M10 19h5" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    title: '自然丝滑',
+    desc: '功能配置符合人的自然直觉，管理员的体验丝滑流畅，跨页面操作能丝滑衔接。',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#EEF4FF" />
+        <path d="M14 8v6l4 2" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="14" cy="14" r="6" stroke="#1C6EFF" strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+];
+
+const EMPLOYEE_KEYWORDS = [
+  {
+    title: '低打扰',
+    desc: '非必要场景下保持静默，不干扰员工正常工作。',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#E8F8F0" />
+        <path d="M14 10v4M14 17h.01" stroke="#12A679" strokeWidth="2" strokeLinecap="round" />
+        <path d="M10.5 9.5a5 5 0 017 0" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M8.5 7.5a8 8 0 0111 0" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    title: '不中断',
+    desc: '在安全可信的环境下，持续守护员工的办公安全，不中断员工的访问行为。',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#E8F8F0" />
+        <path d="M14 8l2 4h4l-3 3 1 4-4-2.5L10 19l1-4-3-3h4l2-4z" stroke="#12A679" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    title: '可恢复',
+    desc: '当访问受阻时，可通过清晰友好的引导自助修复/申请权限，恢复访问。',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#E8F8F0" />
+        <path d="M11 17a4 4 0 006 0" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M17 17v2.5h-2.5" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+];
+
+// ── 页面组件 ─────────────────────────────────────────────────────
 export default function ExperienceGuidePage() {
   return (
-    <div className="h-full flex items-center justify-center p-6">
-      <div className="bg-white rounded-[2px] p-4 w-full max-w-3xl">
-        <div className="flex flex-col items-center justify-center py-20">
-          <div className="w-16 h-16 rounded-xl bg-[#EEF2FF] flex items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-[#4F46E5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-            </svg>
+    <div className="h-full overflow-y-auto bg-[#F7F9FC]">
+      {/* ── Hero 区域 ─────────────────────────────────────── */}
+      <section className="relative overflow-hidden">
+        {/* 背景装饰 */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0A1628] via-[#0F2240] to-[#1A3A6B]" />
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#1C6EFF]/10 rounded-full blur-[120px] -translate-y-1/3 translate-x-1/4" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#4F46E5]/8 rounded-full blur-[100px] translate-y-1/4 -translate-x-1/4" />
+        {/* 网格装饰 */}
+        <div className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+
+        <div className="relative z-10 max-w-[1120px] mx-auto px-8 pt-20 pb-16">
+          {/* 标签 */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/10 backdrop-blur-sm border border-white/10 mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#4FA1FF]" />
+            <span className="text-[12px] text-white/80 font-medium tracking-wide">SASE 零信任体验愿景</span>
           </div>
-          <h2 className="text-[18px] font-semibold text-[#1F2937] mb-2">体验指南</h2>
-          <p className="text-[13px] text-[#6B7280] text-center">
-            统一的设计原则与体验标准，内容即将上线
+
+          {/* 主标题 */}
+          <h1 className="text-[40px] font-semibold text-white leading-[1.2] mb-4 tracking-tight">
+            简单专业，自然办公
+          </h1>
+          <p className="text-[16px] text-white/50 max-w-[520px] leading-[1.7]">
+            以体验愿景为设计纲领，构建统一、高效、可信赖的零信任安全办公体验
           </p>
+
+          {/* 核心指标 */}
+          <div className="flex items-center gap-8 mt-10">
+            {[
+              { label: '2 大用户角色', value: '管理员 × 企业员工' },
+              { label: '6 项体验关键词', value: '覆盖全场景' },
+              { label: '线上线下统一', value: '平台一体化' },
+            ].map((item) => (
+              <div key={item.label} className="flex flex-col">
+                <span className="text-[11px] text-white/40 uppercase tracking-wider mb-1">{item.label}</span>
+                <span className="text-[14px] text-white/80 font-medium">{item.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 管理员 & 企业员工 ──────────────────────────────── */}
+      <section className="max-w-[1120px] mx-auto px-8 -mt-4 relative z-20">
+        <div className="grid grid-cols-2 gap-6">
+          {/* 管理员卡片 */}
+          <RoleCard
+            color="blue"
+            tag="管理员"
+            tagline="让管理员在简单高效、专业统一、自然丝滑的体验下运维管理"
+            image="/admin-illustration.png"
+            keywords={ADMIN_KEYWORDS}
+          />
+          {/* 企业员工卡片 */}
+          <RoleCard
+            color="green"
+            tag="企业员工"
+            tagline="让员工在低打扰、不中断、可恢复的体验下安心办公"
+            image="/employee-illustration.png"
+            keywords={EMPLOYEE_KEYWORDS}
+          />
+        </div>
+      </section>
+
+      {/* ── 为什么需要体验愿景？ ──────────────────────────── */}
+      <section className="max-w-[1120px] mx-auto px-8 mt-16">
+        <SectionTitle
+          tag="背景与动机"
+          title="为什么需要体验愿景？"
+        />
+
+        <div className="grid grid-cols-3 gap-5 mt-8">
+          <ReasonCard
+            index="01"
+            title="SASE零信任的体验困境"
+            desc="SASE零信任有着线上线下两个平台（SASE、aTrust），多个功能模块（SMG、UEM、XDLA、SWG、ZTNA），基于历史包袱不是源生统一的平台，导致了业务拼凑感和不专业性。"
+          />
+          <ReasonCard
+            index="02"
+            title="线上线下统一的平台愿景"
+            desc="计划在未来2年做到线上线下产品的统一，运用统一的身份、认证、管理能力，纳管线上线下的各个功能模块。现在需要从中长期去看统一平台的设计，需要一个指导性的设计总纲领。"
+          />
+          <ReasonCard
+            index="03"
+            title="设计原则难落地"
+            desc="「简单、高效、专业、一致、友好」缺乏多维度的拆解，设计师在面对复杂网络配置或深层安全策略时，缺乏具体的「度量标尺」，导致设计评审容易陷入主观争论。"
+          />
+        </div>
+      </section>
+
+      {/* ── 体验愿景怎么推导的？ ──────────────────────────── */}
+      <section className="max-w-[1120px] mx-auto px-8 mt-16">
+        <SectionTitle
+          tag="推导路径"
+          title="体验愿景怎么推导的？"
+        />
+
+        <div className="mt-8 flex items-center justify-center">
+          <div className="relative flex items-center gap-3">
+            {[
+              { label: '产品定位', sub: 'SASE零信任' },
+              { label: '产线与团队目标', sub: '设计驱动' },
+              { label: '目标用户特征', sub: '管理员/员工' },
+              { label: '产品形态', sub: '线上/线下' },
+              { label: '友商对比', sub: '竞品分析' },
+            ].map((item, i) => (
+              <div key={item.label} className="flex items-center gap-3">
+                <div className="flex flex-col items-center">
+                  <div className="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#1C6EFF] to-[#4F46E5] flex items-center justify-center">
+                    <span className="text-white text-[13px] font-semibold">{i + 1}</span>
+                  </div>
+                  <span className="mt-2 text-[13px] font-semibold text-[#2F3540]">{item.label}</span>
+                  <span className="text-[11px] text-[#6F7785] mt-0.5">{item.sub}</span>
+                </div>
+                {i < 4 && (
+                  <svg width="28" height="12" viewBox="0 0 28 12" fill="none" className="mt-[-20px]">
+                    <path d="M0 6h24m0 0l-4-4m4 4l-4 4" stroke="#C5CAD2" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </div>
+            ))}
+            {/* 箭头指向结论 */}
+            <svg width="28" height="12" viewBox="0 0 28 12" fill="none" className="mt-[-20px]">
+              <path d="M0 6h24m0 0l-4-4m4 4l-4 4" stroke="#1C6EFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="flex flex-col items-center">
+              <div className="w-[52px] h-[52px] rounded-full bg-[#1C6EFF] flex items-center justify-center shadow-[0_4px_16px_rgba(28,110,255,0.3)]">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2l2.4 7.2H22l-6 4.8 2.4 7.2L12 16l-6.4 5.2L8 14 2 9.2h7.6L12 2z" fill="white" />
+                </svg>
+              </div>
+              <span className="mt-2 text-[13px] font-semibold text-[#1C6EFF]">体验愿景</span>
+              <span className="text-[11px] text-[#6F7785] mt-0.5">综合推导</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 体验愿景如何指导设计？ ──────────────────────────── */}
+      <section className="max-w-[1120px] mx-auto px-8 mt-16 pb-20">
+        <SectionTitle
+          tag="设计指导"
+          title="体验愿景如何指导设计？"
+        />
+
+        <div className="mt-8 bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden">
+          {/* 流程步骤 */}
+          <div className="flex">
+            {[
+              {
+                step: '拆解',
+                title: '场景体验目标',
+                desc: '根据体验愿景，进一步拆解各个场景下用户的体验目标',
+                color: '#1C6EFF',
+                bg: '#EEF4FF',
+              },
+              {
+                step: '检视',
+                title: '版本设计检视',
+                desc: '在版本设计中检视该场景体验目标是否达成',
+                color: '#4F46E5',
+                bg: '#EEF2FF',
+              },
+              {
+                step: '评估',
+                title: 'AI 检视工具',
+                desc: '通过AI检视工具对方案质量进行评估',
+                color: '#12A679',
+                bg: '#E8F8F0',
+              },
+            ].map((item, i) => (
+              <div key={item.step} className="flex-1 p-8 relative">
+                {i < 2 && (
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-16 bg-[#E1E5EB]" />
+                )}
+                <div className="flex items-center gap-3 mb-4">
+                  <div
+                    className="w-8 h-8 rounded-[2px] flex items-center justify-center text-[13px] font-semibold"
+                    style={{ backgroundColor: item.bg, color: item.color }}
+                  >
+                    {i + 1}
+                  </div>
+                  <span
+                    className="text-[11px] font-semibold uppercase tracking-wider"
+                    style={{ color: item.color }}
+                  >
+                    {item.step}
+                  </span>
+                </div>
+                <h4 className="text-[15px] font-semibold text-[#2F3540] mb-2">{item.title}</h4>
+                <p className="text-[13px] text-[#6F7785] leading-[1.7]">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 底部示意 */}
+          <div className="border-t border-[#E1E5EB] bg-[#F7F9FC] px-8 py-5 flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#1C6EFF]" />
+              <span className="text-[12px] text-[#6F7785]">体验愿景</span>
+            </div>
+            <svg width="16" height="8" viewBox="0 0 16 8" fill="none">
+              <path d="M0 4h12m0 0l-3-3m3 3l-3 3" stroke="#C5CAD2" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#4F46E5]" />
+              <span className="text-[12px] text-[#6F7785]">场景体验目标</span>
+            </div>
+            <svg width="16" height="8" viewBox="0 0 16 8" fill="none">
+              <path d="M0 4h12m0 0l-3-3m3 3l-3 3" stroke="#C5CAD2" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#12A679]" />
+              <span className="text-[12px] text-[#6F7785]">方案质量评估</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ── 子组件 ───────────────────────────────────────────────────────
+
+interface RoleCardProps {
+  color: 'blue' | 'green';
+  tag: string;
+  tagline: string;
+  image: string;
+  keywords: { title: string; desc: string; icon: React.ReactNode }[];
+}
+
+function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
+  const isBlue = color === 'blue';
+  const accentColor = isBlue ? '#1C6EFF' : '#12A679';
+  const tagBg = isBlue ? 'bg-[#EEF4FF]' : 'bg-[#E8F8F0]';
+  const tagText = isBlue ? 'text-[#1C6EFF]' : 'text-[#12A679]';
+  const lineBg = isBlue ? 'bg-[#1C6EFF]/10' : 'bg-[#12A679]/10';
+
+  return (
+    <div className="bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden hover:shadow-[0_4px_16px_rgba(30,35,43,0.08)] transition-shadow">
+      {/* 顶部图片区 */}
+      <div className="relative h-[220px] bg-gradient-to-br from-[#F7F9FC] to-[#EDF1F7] overflow-hidden flex items-center justify-center">
+        <Image
+          src={image}
+          alt={tag}
+          width={280}
+          height={220}
+          className="object-contain"
+        />
+        {/* 角色标签 */}
+        <div className={`absolute top-4 left-4 px-2.5 py-1 rounded-[2px] ${tagBg} ${tagText} text-[12px] font-semibold`}>
+          {tag}
         </div>
       </div>
+
+      {/* 标语 */}
+      <div className="px-6 pt-5 pb-4">
+        <p className="text-[14px] text-[#2F3540] font-semibold leading-[1.6]">{tagline}</p>
+      </div>
+
+      {/* 分隔线 */}
+      <div className={`mx-6 h-px ${lineBg}`} />
+
+      {/* 体验关键词 */}
+      <div className="px-6 py-5 space-y-4">
+        {keywords.map((kw) => (
+          <div key={kw.title} className="flex gap-3">
+            <div className="shrink-0 mt-0.5">{kw.icon}</div>
+            <div>
+              <h4 className="text-[13px] font-semibold text-[#2F3540] mb-1" style={{ color: accentColor }}>
+                {kw.title}
+              </h4>
+              <p className="text-[12px] text-[#6F7785] leading-[1.7]">{kw.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── 章节标题 ──
+function SectionTitle({ tag, title }: { tag: string; title: string }) {
+  return (
+    <div>
+      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[2px] bg-[#EEF4FF] mb-3">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF]" />
+        <span className="text-[11px] text-[#1C6EFF] font-semibold uppercase tracking-wider">{tag}</span>
+      </div>
+      <h2 className="text-[24px] font-semibold text-[#2F3540] tracking-tight">{title}</h2>
+    </div>
+  );
+}
+
+// ── 原因卡片 ──
+function ReasonCard({ index, title, desc }: { index: string; title: string; desc: string }) {
+  return (
+    <div className="bg-white rounded-[2px] border border-[#E1E5EB] p-6 hover:shadow-[0_4px_16px_rgba(30,35,43,0.08)] transition-shadow">
+      <span className="text-[32px] font-semibold text-[#1C6EFF]/15 leading-none">{index}</span>
+      <h4 className="text-[15px] font-semibold text-[#2F3540] mt-3 mb-2">{title}</h4>
+      <p className="text-[13px] text-[#6F7785] leading-[1.7]">{desc}</p>
     </div>
   );
 }

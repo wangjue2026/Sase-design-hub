@@ -15,7 +15,7 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 // 禁用的导航项
-const DISABLED_NAV_KEYS = ['experience-guide', 'business-rule', 'tools-resource'];
+const DISABLED_NAV_KEYS = ['business-rule', 'tools-resource'];
 
 interface HeaderProps {
   activeNav: string;
@@ -34,8 +34,8 @@ export default function Header({ activeNav, onNavChange }: HeaderProps) {
     [onNavChange]
   );
 
-  // 导航项排序：首页 → UI组件 → 其他禁用项
-  const navOrder = ['home', 'ui-component', 'experience-guide', 'business-rule', 'tools-resource'];
+  // 导航项排序：首页 → 体验指南 → UI组件 → 其他禁用项
+  const navOrder = ['home', 'experience-guide', 'ui-component', 'business-rule', 'tools-resource'];
   const sortedNavItems = [...TOP_NAV_ITEMS].sort(
     (a, b) => navOrder.indexOf(a.key) - navOrder.indexOf(b.key)
   );
