@@ -121,7 +121,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
           title="体验愿景怎么推导的？"
         />
 
-        <div className="mt-8 flex items-start justify-center gap-6">
+        <div className="mt-8 grid grid-cols-5 gap-4">
           {[
             { label: '产品定位', sub: 'SASE零信任', icon: (
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="currentColor"/><path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
@@ -139,12 +139,12 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4zm2 2H5V5h14v14zM19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" fill="currentColor"/></svg>
             )},
           ].map((item) => (
-            <div key={item.label} className="flex flex-col items-center w-[140px]">
-              <div className="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#1C6EFF]/10 to-[#4F46E5]/10 flex items-center justify-center text-[#1C6EFF]">
+            <div key={item.label} className="bg-white rounded-[2px] border border-[#E1E5EB] p-5 flex flex-col items-center">
+              <div className="w-[44px] h-[44px] rounded-full bg-gradient-to-br from-[#1C6EFF]/10 to-[#4F46E5]/10 flex items-center justify-center text-[#1C6EFF]">
                 {item.icon}
               </div>
-              <span className="mt-2 text-[13px] font-semibold text-[#2F3540]">{item.label}</span>
-              <span className="text-[11px] text-[#6F7785] mt-0.5">{item.sub}</span>
+              <span className="mt-3 text-[13px] font-semibold text-[#2F3540]">{item.label}</span>
+              <span className="text-[11px] text-[#6F7785] mt-1">{item.sub}</span>
             </div>
           ))}
         </div>
