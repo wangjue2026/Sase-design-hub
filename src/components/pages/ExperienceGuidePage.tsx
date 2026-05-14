@@ -97,25 +97,17 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      {/* ── 渐变背景（sticky固定在内容区域顶部） ────────────────── */}
-      <div className="sticky top-0 left-0 right-0 h-0 z-0 pointer-events-none">
-        <div className="absolute top-0 left-0 right-0 h-[100vh] bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white" />
-        <div className="absolute top-0 left-0 right-0 h-[100vh] bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
-        <div className="absolute top-0 left-0 right-0 h-[100vh] bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
-        <div className="absolute top-0 left-0 right-0 h-[100vh] bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)]" />
-        {/* 大型模糊光晕 */}
+    <div className="h-full overflow-y-auto relative" style={{ background: 'linear-gradient(to bottom, #E0E7FF, #EEF2FF 30%, #FAFBFF)' }}>
+      {/* 点阵装饰 - 覆盖整个滚动区域 */}
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.14]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
+      {/* 装饰光晕 - 使用fixed使其随滚动保持在视口 */}
+      <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute top-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[120px]" />
         <div className="absolute top-[40vh] left-[-5%] w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[100px]" />
         <div className="absolute top-[50vh] right-[5%] w-[300px] h-[300px] rounded-full bg-[#059669]/[0.04] blur-[90px]" />
-        {/* 点阵装饰 */}
-        <div
-          className="absolute top-0 left-0 right-0 h-[100vh] opacity-[0.14]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)',
-            backgroundSize: '26px 26px',
-          }}
-        />
+        <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)]" />
       </div>
       {/* ── Hero 区域 ─────────────────────────────────────── */}
       <section className="relative z-10">
