@@ -124,7 +124,7 @@ export default function ExperienceGuidePage() {
           color="green"
           tag="企业员工"
           tagline="让员工在低打扰、不中断、可恢复的体验下安心办公"
-          image="/employee-illustration.jpg"
+          image="/employee-illustration.png"
           keywords={EMPLOYEE_KEYWORDS}
         />
       </section>
