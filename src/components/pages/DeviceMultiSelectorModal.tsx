@@ -1209,6 +1209,9 @@ export function DeviceMultiSelectorModal({
     setShowAdvancedPanel(false);
     setActiveConditionId(newId);
     setShowOperatorDropdown(false);
+    setShowSearchSuggestions(false);
+    setAdvancedKeyword('');
+    if (keywordInputRef.current) keywordInputRef.current.value = '';
     if (field.type === 'select' && field.options && field.options.length > 0) {
       setTimeout(() => {
         setSelectedValue('');
