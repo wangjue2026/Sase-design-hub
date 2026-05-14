@@ -115,7 +115,7 @@ export default function AtrustLayout() {
 
         {/* 内容区域 */}
         <main className="flex-1 overflow-hidden">
-          <div className={showSider ? 'h-full p-4' : 'h-full'}>
+          <div className={showSider && activeNav === 'ui-component' ? 'h-full p-4' : 'h-full'}>
             {mainContent}
           </div>
         </main>
