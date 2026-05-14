@@ -35,10 +35,7 @@ const uiComponentItems: MenuItem[] = [
     key: 'comp-table-operations',
     label: '表格操作',
   },
-  {
-    key: 'comp-detail-page',
-    label: '详情页',
-  },
+
 ];
 
 // 完整菜单配置（保留兼容）

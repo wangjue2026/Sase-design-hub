@@ -14,7 +14,6 @@ import { DeviceMultiSelectorPage } from '@/components/pages/DeviceMultiSelectorP
 import { DeviceSingleSelectorPage } from '@/components/pages/DeviceSingleSelectorPage';
 import { UserSelectorPage } from '@/components/pages/UserSelectorPage';
 import { TableOperationPage } from '@/components/pages/TableOperationPage';
-import { DetailPage } from '@/components/pages/DetailPage';
 import { UI_COMPONENT_MENU_ITEMS, EXPERIENCE_GUIDE_MENU_ITEMS } from '@/config/menu/menu-config';
 
 // UI组件 key → 页面组件映射
@@ -24,7 +23,6 @@ const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
   'comp-device-selector-single': DeviceSingleSelectorPage,
   'comp-user-selector': UserSelectorPage,
   'comp-table-operations': TableOperationPage,
-  'comp-detail-page': DetailPage,
 };
 
 export default function AtrustLayout() {
