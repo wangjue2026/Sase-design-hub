@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 interface HomePageProps {
-  onNavigate?: (key: string) => void;
+  onNavigate?: (key: string | { navKey: string; sideKey?: string }) => void;
 }
 
 export default function HomePage({ onNavigate }: HomePageProps) {
@@ -25,7 +25,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       title: '体验指南',
       description: '统一的设计原则与体验标准，确保产品一致性',
       navKey: 'experience-guide',
-      enabled: false,
+      enabled: true,
       color: '#7C3AED',
       gradient: 'from-[#7C3AED]/10 to-[#EC4899]/10',
       illustration: 'experience-guide',
@@ -207,7 +207,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             {features.map((feature, index) => (
               <div
                 key={feature.navKey}
-                onClick={() => feature.enabled && onNavigate?.(feature.navKey)}
+                onClick={() => feature.enabled && onNavigate?.(feature.sideKey ? { navKey: feature.navKey, sideKey: feature.sideKey } : feature.navKey)}
                 className={cn(
                   'group bg-white/75 backdrop-blur-md rounded-xl p-6 border transition-all duration-300 relative overflow-hidden',
                   feature.enabled

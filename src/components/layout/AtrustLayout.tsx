@@ -60,9 +60,22 @@ export default function AtrustLayout() {
     return null;
   }, [activeNav, lastComponentKey, lastExpKey]);
 
-  // 处理一级导航切换
-  const handleNavChange = useCallback((key: string) => {
-    setActiveNav(key);
+  // 处理一级导航切换（支持传入navKey和可选的sideKey）
+  const handleNavChange = useCallback((key: string | { navKey: string; sideKey?: string }) => {
+    if (typeof key === 'object') {
+      setActiveNav(key.navKey);
+      if (key.sideKey) {
+        if (key.navKey === 'experience-guide') {
+          setActiveExpKey(key.sideKey);
+          setLastExpKey(key.sideKey);
+        } else if (key.navKey === 'ui-component') {
+          setActiveComponentKey(key.sideKey);
+          setLastComponentKey(key.sideKey);
+        }
+      }
+    } else {
+      setActiveNav(key);
+    }
   }, []);
 
   // 处理侧边栏菜单选择
