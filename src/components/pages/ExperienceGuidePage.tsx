@@ -78,8 +78,10 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   // 根据侧边栏选中项渲染不同内容
   if (activeKey !== 'exp-vision') {
     return (
-      <div className="h-full flex items-center justify-center bg-[#F7F9FC]">
-        <div className="text-center">
+      <div className="h-full flex items-center justify-center relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white" />
+        <div className="absolute inset-0 opacity-[0.10]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
+        <div className="relative z-10 text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#EEF4FF] flex items-center justify-center">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
               <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#1C6EFF" strokeWidth="1.5" strokeLinejoin="round" />
@@ -95,25 +97,60 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-[#F7F9FC]">
-      {/* ── Hero 区域 ─────────────────────────────────────── */}
-      <section className="relative overflow-hidden">
-        {/* 背景装饰 - 浅色渐变，与首页接近但偏蓝紫 */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#E0E7FF] via-[#EEF2FF] via-40% to-[#E8F0FE]" />
-        <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[100px]" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[90px]" />
-        {/* 点阵装饰 */}
-        <div
-          className="absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
+    <div className="h-full overflow-y-auto relative">
+      {/* ── 全局渐变背景 ───────────────────────────────── */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white" />
+      <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)]" />
+      {/* 大型模糊光晕 */}
+      <div className="absolute top-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[120px]" />
+      <div className="absolute bottom-[10%] left-[-5%] w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[100px]" />
+      <div className="absolute top-[50%] right-[5%] w-[300px] h-[300px] rounded-full bg-[#059669]/[0.04] blur-[90px]" />
+      {/* 点阵装饰 */}
+      <div
+        className="absolute inset-0 opacity-[0.14]"
+        style={{
+          backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)',
+          backgroundSize: '26px 26px',
+        }}
+      />
+      {/* 几何装饰元素 - 同心圆十字准星 */}
+      <svg className="absolute top-[3%] left-[1.5%] w-36 h-36 opacity-[0.14]" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="95" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="72" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="49" stroke="#1C6EFF" strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="8" fill="#1C6EFF" fillOpacity="0.3" />
+        <line x1="100" y1="0" x2="100" y2="200" stroke="#1C6EFF" strokeWidth="0.5" />
+        <line x1="0" y1="100" x2="200" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
+      </svg>
+      {/* 六边形集群 */}
+      <svg className="absolute top-[2%] right-[2%] w-32 h-32 opacity-[0.14]" viewBox="0 0 180 180" fill="none">
+        <polygon points="90,10 155,47 155,122 90,160 25,122 25,47" stroke="#7C3AED" strokeWidth="0.8" />
+        <polygon points="90,35 130,55 130,105 90,125 50,105 50,55" stroke="#7C3AED" strokeWidth="0.8" />
+        <polygon points="90,55 110,66 110,94 90,105 70,94 70,66" stroke="#7C3AED" strokeWidth="0.8" />
+        <circle cx="90" cy="10" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="155" cy="47" r="3" fill="#7C3AED" fillOpacity="0.3" />
+        <circle cx="25" cy="122" r="3" fill="#7C3AED" fillOpacity="0.3" />
+      </svg>
+      {/* 波浪线条 */}
+      <svg className="absolute top-[30%] right-[0.5%] w-16 h-44 opacity-[0.14]" viewBox="0 0 80 200" fill="none">
+        <path d="M15,0 Q55,33 15,67 Q-25,100 15,133 Q55,167 15,200" stroke="#1C6EFF" strokeWidth="1" />
+        <path d="M30,0 Q70,33 30,67 Q-10,100 30,133 Q70,167 30,200" stroke="#1C6EFF" strokeWidth="0.8" />
+        <path d="M45,0 Q85,33 45,67 Q5,100 45,133 Q85,167 45,200" stroke="#1C6EFF" strokeWidth="0.6" />
+      </svg>
+      {/* 三角网格 */}
+      <svg className="absolute bottom-[8%] left-[1.5%] w-36 h-28 opacity-[0.12]" viewBox="0 0 180 140" fill="none">
+        <polygon points="10,130 60,20 110,130" stroke="#059669" strokeWidth="0.8" />
+        <polygon points="50,130 100,20 150,130" stroke="#059669" strokeWidth="0.8" />
+        <line x1="60" y1="20" x2="100" y2="20" stroke="#059669" strokeWidth="0.6" />
+        <circle cx="60" cy="20" r="3" fill="#059669" fillOpacity="0.3" />
+        <circle cx="100" cy="20" r="3" fill="#059669" fillOpacity="0.3" />
+      </svg>
 
-        <div className="relative z-10 max-w-[1120px] mx-auto px-8 pt-16 pb-14">
+      {/* ── Hero 区域 ─────────────────────────────────────── */}
+      <section className="relative z-10">
+        <div className="relative max-w-[1120px] mx-auto px-8 pt-16 pb-14">
           {/* 标签 */}
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/70 backdrop-blur-sm border border-[#1C6EFF]/15 mb-5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF]" />
@@ -149,7 +186,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
       </section>
 
       {/* ── 为什么需要体验愿景？ ──────────────────────────── */}
-      <section className="max-w-[1120px] mx-auto px-8 mt-16">
+      <section className="max-w-[1120px] mx-auto px-8 mt-16 relative z-10">
         <SectionTitle
           tag="背景与动机"
           title="为什么需要体验愿景？"
@@ -175,7 +212,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
       </section>
 
       {/* ── 体验愿景怎么推导的？ ──────────────────────────── */}
-      <section className="max-w-[1120px] mx-auto px-8 mt-16">
+      <section className="max-w-[1120px] mx-auto px-8 mt-16 relative z-10">
         <SectionTitle
           tag="推导路径"
           title="体验愿景怎么推导的？"
@@ -223,7 +260,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
       </section>
 
       {/* ── 体验愿景如何指导设计？ ──────────────────────────── */}
-      <section className="max-w-[1120px] mx-auto px-8 mt-16 pb-20">
+      <section className="max-w-[1120px] mx-auto px-8 mt-16 pb-20 relative z-10">
         <SectionTitle
           tag="设计指导"
           title="体验愿景如何指导设计？"
