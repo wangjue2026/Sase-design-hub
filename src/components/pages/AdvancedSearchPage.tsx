@@ -475,13 +475,13 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     const measureHidden = () => {
       const container = tagsContainerRef.current;
       if (!container) return;
-      const containerHeight = container.clientHeight;
+      const containerWidth = container.clientWidth;
       const tags = container.querySelectorAll('[data-filter-tag]');
       let visibleCount = 0;
       tags.forEach((tag) => {
         const el = tag as HTMLElement;
-        const tagBottom = el.offsetTop + el.offsetHeight;
-        if (tagBottom <= containerHeight + 2) {
+        const tagRight = el.offsetLeft + el.offsetWidth;
+        if (tagRight <= containerWidth - 40) { // 40px reserve for +N indicator and input
           visibleCount++;
         }
       });
@@ -721,13 +721,13 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             }}
             tabIndex={0}
             className={cn(
-              "relative min-h-8 bg-white border rounded-l-[2px]",
-              isSearchFocused ? "border-[#1C6EFF] shadow-[0_2px_8px_rgba(28,110,255,0.15)] z-10" : "border-[#D3D7DE]"
+              "relative bg-white border rounded-l-[2px]",
+              isSearchFocused ? "min-h-8 border-[#1C6EFF] shadow-[0_2px_8px_rgba(28,110,255,0.15)] z-10" : "h-8 border-[#D3D7DE]"
             )}
           >
             <div ref={tagsContainerRef} className={cn(
-              "flex flex-wrap items-center gap-1 px-2 min-h-[32px] w-full",
-              !isSearchFocused && filterConditions.length > 0 && "max-h-[32px] overflow-hidden"
+              "flex items-center gap-1 px-2 w-full",
+              isSearchFocused ? "flex-wrap min-h-[32px]" : "flex-nowrap overflow-hidden h-[28px]"
             )}>
               {/* 筛选标签 */}
               {filterConditions.map((condition, index) => {
