@@ -39,9 +39,18 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
 
   return (
-    <div className="h-full overflow-y-auto relative" style={{ background: 'linear-gradient(to bottom, #E0E7FF, #EEF2FF 30%, #FAFBFF)' }}>
+    <div className="h-full overflow-y-auto relative" style={{ background: 'linear-gradient(135deg, #DBEAFE 0%, #E0E7FF 20%, #EDE9FE 40%, #EEF2FF 55%, #F0F9FF 70%, #FAFBFF 90%, #FFFFFF 100%)' }}>
       {/* 点阵装饰 - 覆盖整个滚动区域 */}
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.14]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
+      {/* Dot grid pattern */}
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.12]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
+      {/* Radial glow - top left purple */}
+      <div className="pointer-events-none absolute -top-20 -left-20 w-[500px] h-[500px] z-0 opacity-[0.15]" style={{ background: 'radial-gradient(circle, #8B5CF6 0%, transparent 70%)' }} />
+      {/* Radial glow - center right blue */}
+      <div className="pointer-events-none absolute top-[20%] -right-32 w-[400px] h-[400px] z-0 opacity-[0.12]" style={{ background: 'radial-gradient(circle, #1C6EFF 0%, transparent 70%)' }} />
+      {/* Radial glow - bottom center indigo */}
+      <div className="pointer-events-none absolute -bottom-20 left-[30%] w-[600px] h-[300px] z-0 opacity-[0.10]" style={{ background: 'radial-gradient(ellipse, #6366F1 0%, transparent 70%)' }} />
+      {/* Radial glow - top right cyan */}
+      <div className="pointer-events-none absolute top-10 right-[20%] w-[300px] h-[300px] z-0 opacity-[0.08]" style={{ background: 'radial-gradient(circle, #06B6D4 0%, transparent 70%)' }} />
       {/* 装饰光晕 - absolute定位，仅覆盖内容区 */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         {/* Gradient backgrounds */}
