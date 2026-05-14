@@ -116,7 +116,7 @@ export default function ExperienceGuidePage() {
           color="blue"
           tag="管理员"
           tagline="让管理员在简单高效、专业统一、自然丝滑的体验下运维管理"
-          image="/admin-illustration.png"
+          image="/admin-illustration.jpg"
           keywords={ADMIN_KEYWORDS}
         />
         {/* 企业员工卡片 */}
