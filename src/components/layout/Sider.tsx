@@ -15,9 +15,12 @@ const EXP_GUIDE_ICONS: Record<string, React.ComponentType<{ className?: string }
   ),
   'exp-delivery': ({ className }) => (
     <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M2 4L8 1L14 4V12L8 15L2 12V4Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M8 1V15" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M2 4L8 8L14 4" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M2 3H10V7H2V3Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M10 4.5H13V13H6V9" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M4 7V10H7" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M11 7H12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M11 9.5H12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M11 12H12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   ),
   'exp-data-stats': ({ className }) => (
@@ -29,9 +32,12 @@ const EXP_GUIDE_ICONS: Record<string, React.ComponentType<{ className?: string }
   ),
   'exp-daily-config': ({ className }) => (
     <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M5.5 2H10.5L14 5.5V10.5L10.5 14H5.5L2 10.5V5.5L5.5 2Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M8 5.5V8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="8" cy="11" r="0.5" fill="currentColor" />
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="8" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M8 2V4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M8 11.5V14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M2 8H4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M11.5 8H14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   ),
   'exp-analysis': ({ className }) => (
@@ -42,12 +48,11 @@ const EXP_GUIDE_ICONS: Record<string, React.ComponentType<{ className?: string }
   ),
   'exp-ops': ({ className }) => (
     <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M8 2V4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M8 12V14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M2 8H4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M12 8H14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="8" cy="8" r="1" fill="currentColor" />
+      <path d="M6.34 2.57L7.26 5.88L4.37 7.98L1.45 6.59L2.37 3.28L6.34 2.57Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M9.66 13.43L8.74 10.12L11.63 8.02L14.55 9.41L13.63 12.72L9.66 13.43Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M5.88 7.26L2.57 6.34" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M10.12 8.74L13.43 9.66" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="8" cy="8" r="1.5" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   ),
 };
