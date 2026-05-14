@@ -79,27 +79,30 @@ export default function ExperienceGuidePage() {
     <div className="h-full overflow-y-auto bg-[#F7F9FC]">
       {/* ── Hero 区域 ─────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        {/* 背景装饰 */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0A1628] via-[#0F2240] to-[#1A3A6B]" />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#1C6EFF]/10 rounded-full blur-[120px] -translate-y-1/3 translate-x-1/4" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#4F46E5]/8 rounded-full blur-[100px] translate-y-1/4 -translate-x-1/4" />
-        {/* 网格装饰 */}
-        <div className="absolute inset-0 opacity-[0.04]"
+        {/* 背景装饰 - 浅色渐变，与首页接近但偏蓝紫 */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#E0E7FF] via-[#EEF2FF] via-40% to-[#E8F0FE]" />
+        <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[100px]" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[90px]" />
+        {/* 点阵装饰 */}
+        <div
+          className="absolute inset-0 opacity-[0.12]"
           style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
+            backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)',
+            backgroundSize: '24px 24px',
           }}
         />
 
-        <div className="relative z-10 max-w-[1120px] mx-auto px-8 pt-20 pb-16">
+        <div className="relative z-10 max-w-[1120px] mx-auto px-8 pt-16 pb-14">
           {/* 标签 */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/10 backdrop-blur-sm border border-white/10 mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4FA1FF]" />
-            <span className="text-[12px] text-white/80 font-medium tracking-wide">SASE 零信任体验愿景</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/70 backdrop-blur-sm border border-[#1C6EFF]/15 mb-5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF]" />
+            <span className="text-[12px] text-[#1C6EFF] font-medium tracking-wide">SASE 零信任体验愿景</span>
           </div>
 
           {/* 主标题 */}
-          <h1 className="text-[40px] font-semibold text-white leading-[1.2] mb-4 tracking-tight">
+          <h1 className="text-[36px] font-semibold text-[#1F2937] leading-[1.2] tracking-tight">
             简单专业，自然办公
           </h1>
 
@@ -107,25 +110,23 @@ export default function ExperienceGuidePage() {
       </section>
 
       {/* ── 管理员 & 企业员工 ──────────────────────────────── */}
-      <section className="max-w-[1120px] mx-auto px-8 -mt-4 relative z-20">
-        <div className="grid grid-cols-2 gap-6">
-          {/* 管理员卡片 */}
-          <RoleCard
-            color="blue"
-            tag="管理员"
-            tagline="让管理员在简单高效、专业统一、自然丝滑的体验下运维管理"
-            image="/admin-illustration.png"
-            keywords={ADMIN_KEYWORDS}
-          />
-          {/* 企业员工卡片 */}
-          <RoleCard
-            color="green"
-            tag="企业员工"
-            tagline="让员工在低打扰、不中断、可恢复的体验下安心办公"
-            image="/employee-illustration.png"
-            keywords={EMPLOYEE_KEYWORDS}
-          />
-        </div>
+      <section className="max-w-[1120px] mx-auto px-8 -mt-4 relative z-20 space-y-6">
+        {/* 管理员卡片 */}
+        <RoleCard
+          color="blue"
+          tag="管理员"
+          tagline="让管理员在简单高效、专业统一、自然丝滑的体验下运维管理"
+          image="/admin-illustration.png"
+          keywords={ADMIN_KEYWORDS}
+        />
+        {/* 企业员工卡片 */}
+        <RoleCard
+          color="green"
+          tag="企业员工"
+          tagline="让员工在低打扰、不中断、可恢复的体验下安心办公"
+          image="/employee-illustration.png"
+          keywords={EMPLOYEE_KEYWORDS}
+        />
       </section>
 
       {/* ── 为什么需要体验愿景？ ──────────────────────────── */}
@@ -302,17 +303,18 @@ function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
   const tagBg = isBlue ? 'bg-[#EEF4FF]' : 'bg-[#E8F8F0]';
   const tagText = isBlue ? 'text-[#1C6EFF]' : 'text-[#12A679]';
   const lineBg = isBlue ? 'bg-[#1C6EFF]/10' : 'bg-[#12A679]/10';
+  const imgBg = isBlue ? 'from-[#EEF4FF] to-[#E0EAFF]' : 'from-[#E8F8F0] to-[#D1F2E3]';
 
   return (
-    <div className="bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden hover:shadow-[0_4px_16px_rgba(30,35,43,0.08)] transition-shadow">
-      {/* 顶部图片区 */}
-      <div className="relative h-[220px] bg-gradient-to-br from-[#F7F9FC] to-[#EDF1F7] overflow-hidden flex items-center justify-center">
+    <div className="bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden hover:shadow-[0_4px_16px_rgba(30,35,43,0.08)] transition-shadow flex">
+      {/* 左侧图片区 */}
+      <div className={`relative w-[200px] shrink-0 bg-gradient-to-b ${imgBg} flex items-center justify-center`}>
         <Image
           src={image}
           alt={tag}
-          width={280}
-          height={220}
-          className="object-contain"
+          width={200}
+          height={320}
+          className="object-contain h-full"
         />
         {/* 角色标签 */}
         <div className={`absolute top-4 left-4 px-2.5 py-1 rounded-[2px] ${tagBg} ${tagText} text-[12px] font-semibold`}>
@@ -320,27 +322,28 @@ function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
         </div>
       </div>
 
-      {/* 标语 */}
-      <div className="px-6 pt-5 pb-4">
-        <p className="text-[14px] text-[#2F3540] font-semibold leading-[1.6]">{tagline}</p>
-      </div>
+      {/* 右侧内容区 */}
+      <div className="flex-1 min-w-0 p-6">
+        {/* 标语 */}
+        <p className="text-[15px] text-[#2F3540] font-semibold leading-[1.6] mb-4">{tagline}</p>
 
-      {/* 分隔线 */}
-      <div className={`mx-6 h-px ${lineBg}`} />
+        {/* 分隔线 */}
+        <div className={`h-px ${lineBg} mb-5`} />
 
-      {/* 体验关键词 */}
-      <div className="px-6 py-5 space-y-4">
-        {keywords.map((kw) => (
-          <div key={kw.title} className="flex gap-3">
-            <div className="shrink-0 mt-0.5">{kw.icon}</div>
-            <div>
-              <h4 className="text-[13px] font-semibold text-[#2F3540] mb-1" style={{ color: accentColor }}>
-                {kw.title}
-              </h4>
-              <p className="text-[12px] text-[#6F7785] leading-[1.7]">{kw.desc}</p>
+        {/* 体验关键词 */}
+        <div className="space-y-4">
+          {keywords.map((kw) => (
+            <div key={kw.title} className="flex gap-3">
+              <div className="shrink-0 mt-0.5">{kw.icon}</div>
+              <div>
+                <h4 className="text-[13px] font-semibold mb-1" style={{ color: accentColor }}>
+                  {kw.title}
+                </h4>
+                <p className="text-[12px] text-[#6F7785] leading-[1.7]">{kw.desc}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
