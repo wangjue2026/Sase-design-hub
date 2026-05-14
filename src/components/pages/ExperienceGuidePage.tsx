@@ -79,8 +79,8 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   if (activeKey !== 'exp-vision') {
     return (
       <div className="h-full flex items-center justify-center relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white" />
-        <div className="absolute inset-0 opacity-[0.10]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
+        <div className="fixed inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white pointer-events-none" />
+        <div className="fixed inset-0 opacity-[0.10] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
         <div className="relative z-10 text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#EEF4FF] flex items-center justify-center">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -97,19 +97,19 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
 
   return (
-    <div className="h-full overflow-y-auto relative">
-      {/* ── 全局渐变背景 ───────────────────────────────── */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white" />
-      <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)]" />
+    <div className="h-full overflow-y-auto">
+      {/* ── 固定渐变背景 ───────────────────────────────── */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20 pointer-events-none" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)] pointer-events-none" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)] pointer-events-none" />
       {/* 大型模糊光晕 */}
-      <div className="absolute top-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[120px]" />
-      <div className="absolute bottom-[10%] left-[-5%] w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[100px]" />
-      <div className="absolute top-[50%] right-[5%] w-[300px] h-[300px] rounded-full bg-[#059669]/[0.04] blur-[90px]" />
+      <div className="fixed top-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[120px] pointer-events-none" />
+      <div className="fixed bottom-[10%] left-[-5%] w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[100px] pointer-events-none" />
+      <div className="fixed top-[50%] right-[5%] w-[300px] h-[300px] rounded-full bg-[#059669]/[0.04] blur-[90px] pointer-events-none" />
       {/* 点阵装饰 */}
       <div
-        className="absolute inset-0 opacity-[0.14]"
+        className="fixed inset-0 opacity-[0.14] pointer-events-none"
         style={{
           backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)',
           backgroundSize: '26px 26px',
