@@ -413,6 +413,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [showValueSelect, setShowValueSelect] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hiddenTagCount, setHiddenTagCount] = useState(0);
+  const [visibleTagCount, setVisibleTagCount] = useState(filterConditions.length);
   const tagsContainerRef = useRef<HTMLDivElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
@@ -472,20 +473,29 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       return;
     }
     // Use requestAnimationFrame to ensure DOM is updated
+    // Only measure when all tags are rendered (focused mode)
+    if (!isSearchFocused) return;
     const measureHidden = () => {
       const container = tagsContainerRef.current;
       if (!container) return;
       const containerWidth = container.clientWidth;
       const tags = container.querySelectorAll('[data-filter-tag]');
-      let visibleCount = 0;
+      if (tags.length === 0) {
+        setVisibleTagCount(0);
+        setHiddenTagCount(0);
+        return;
+      }
+      let visCount = 0;
       tags.forEach((tag) => {
         const el = tag as HTMLElement;
         const tagRight = el.offsetLeft + el.offsetWidth;
-        if (tagRight <= containerWidth - 40) { // 40px reserve for +N indicator and input
-          visibleCount++;
+        // Reserve space: input min-width, clear button, +N indicator
+        if (tagRight <= containerWidth - 120) {
+          visCount++;
         }
       });
-      const hidden = filterConditions.length - visibleCount;
+      const hidden = filterConditions.length - visCount;
+      setVisibleTagCount(visCount);
       setHiddenTagCount(hidden > 0 ? hidden : 0);
     };
     requestAnimationFrame(measureHidden);
@@ -730,7 +740,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               isSearchFocused ? "flex-wrap min-h-[32px]" : "flex-nowrap overflow-hidden h-[28px]"
             )}>
               {/* 筛选标签 */}
-              {filterConditions.map((condition, index) => {
+              {filterConditions
+                .filter((_, index) => isSearchFocused || index < visibleTagCount)
+                .map((condition) => {
                 const tooltipContent = getTagTooltipContent(condition);
                 const isKeyword = condition.fieldKey === '__keyword__';
                 const tagContent = (
@@ -875,7 +887,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   }
                 }}
                 placeholder={filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : ""}
-                className="h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]"
+                className={cn(
+                  "h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]",
+                  !isSearchFocused && hiddenTagCount > 0 && "pr-10"
+                )}
               />
               
               {/* 清空按钮 */}
@@ -891,11 +906,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   <X className="w-3 h-3 text-[#6F7785]" />
                 </button>
               )}
-              {/* 隐藏标签计数 */}
-              {!isSearchFocused && hiddenTagCount > 0 && (
-                <span className="text-[12px] text-[#1C6EFF] shrink-0 ml-0.5">+{hiddenTagCount}</span>
-              )}
             </div>
+            {/* 隐藏标签计数 - 放在标签容器外部，确保不被overflow-hidden裁剪 */}
+            {!isSearchFocused && hiddenTagCount > 0 && (
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[12px] text-[#1C6EFF] shrink-0 bg-white pl-2">+{hiddenTagCount}</span>
+            )}
 
             {/* 选择类筛选项的下拉框 */}
             {showValueSelect && activeConditionId && (() => {
