@@ -315,6 +315,7 @@ function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
           width={200}
           height={320}
           className="object-cover h-full w-full"
+          unoptimized
         />
       </div>
 
