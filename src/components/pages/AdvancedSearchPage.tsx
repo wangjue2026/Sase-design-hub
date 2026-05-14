@@ -411,6 +411,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [selectedValue, setSelectedValue] = useState('');
   const [showValueSelect, setShowValueSelect] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [hiddenTagCount, setHiddenTagCount] = useState(0);
+  const tagsContainerRef = useRef<HTMLDivElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
   const advancedFilterRef = useRef<HTMLDivElement>(null);
@@ -419,6 +422,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const fieldDropdownRef = useRef<HTMLDivElement>(null);
   const operatorDropdownRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
+  const searchAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -430,8 +434,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       const isInsideOperatorDropdown = operatorDropdownRef.current && operatorDropdownRef.current.contains(target);
       const isInsideValueSelect = valueSelectRef.current && valueSelectRef.current.contains(target);
       const isInsideSearchSuggestions = searchSuggestionsRef.current && searchSuggestionsRef.current.contains(target);
+      const isInsideSearchArea = searchAreaRef.current && searchAreaRef.current.contains(target);
       
-      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter && !isInsideSearchSuggestions) {
+      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter && !isInsideSearchSuggestions && !isInsideSearchArea) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
@@ -439,6 +444,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         setActiveConditionId(null);
         setShowOperatorDropdown(false);
         setShowValueSelect(false);
+        setIsSearchFocused(false);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
           searchBoxRef.current.blur();
@@ -458,6 +464,32 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   useEffect(() => {
     prevActiveConditionIdRef.current = activeConditionId;
   });
+
+  // Calculate hidden tag count when not focused
+  useEffect(() => {
+    if (isSearchFocused || filterConditions.length === 0) {
+      setHiddenTagCount(0);
+      return;
+    }
+    // Use requestAnimationFrame to ensure DOM is updated
+    const measureHidden = () => {
+      const container = tagsContainerRef.current;
+      if (!container) return;
+      const containerHeight = container.clientHeight;
+      const tags = container.querySelectorAll('[data-filter-tag]');
+      let visibleCount = 0;
+      tags.forEach((tag) => {
+        const el = tag as HTMLElement;
+        const tagBottom = el.offsetTop + el.offsetHeight;
+        if (tagBottom <= containerHeight + 2) {
+          visibleCount++;
+        }
+      });
+      const hidden = filterConditions.length - visibleCount;
+      setHiddenTagCount(hidden > 0 ? hidden : 0);
+    };
+    requestAnimationFrame(measureHidden);
+  }, [isSearchFocused, filterConditions.length]);
 
   const handleOperatorSelect = useCallback((conditionId: string, operator: typeof OPERATORS[0]) => {
     setFilterConditions(prev =>
@@ -659,14 +691,16 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   return (
     <div className="border border-[#E1E5EB] rounded-[2px]">
           {/* 搜索框区域 - 靠右放置 */}
-          <div className="flex items-start px-3 pt-2 justify-end">
-            <div className="relative w-[480px]" ref={fieldDropdownRef}>
+          <div ref={searchAreaRef} className="flex items-start px-3 pt-2 justify-end relative" style={{ minHeight: '40px' }}>
+            <div className={cn("relative flex items-start", isSearchFocused && "absolute right-3 top-2 z-50")}>
+            <div className={cn("relative w-[480px]")} ref={fieldDropdownRef}>
               <div
                 ref={searchBoxRef}
                 onClick={(e) => {
                   const width = searchBoxRef.current?.offsetWidth || 960;
               setFilterPanelWidth(Math.max(960, width));
               setShowValueSelect(false);
+              setIsSearchFocused(true);
               // 有关键字时显示搜索建议，无关键字时显示筛选面板
               if (keywordInput.trim()) {
                 setShowSearchSuggestions(true);
@@ -687,17 +721,21 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             }}
             tabIndex={0}
             className={cn(
-              "relative min-h-8 bg-white border border-[#D3D7DE] rounded-l-[2px]",
-              showAdvancedFilter ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
+              "relative min-h-8 bg-white border rounded-l-[2px]",
+              isSearchFocused ? "border-[#1C6EFF] shadow-[0_2px_8px_rgba(28,110,255,0.15)] z-10" : "border-[#D3D7DE]"
             )}
           >
-            <div className="flex flex-wrap items-center gap-1 px-2 min-h-[32px] w-full">
+            <div ref={tagsContainerRef} className={cn(
+              "flex flex-wrap items-center gap-1 px-2 min-h-[32px] w-full",
+              !isSearchFocused && filterConditions.length > 0 && "max-h-[32px] overflow-hidden"
+            )}>
               {/* 筛选标签 */}
-              {filterConditions.map((condition) => {
+              {filterConditions.map((condition, index) => {
                 const tooltipContent = getTagTooltipContent(condition);
                 const isKeyword = condition.fieldKey === '__keyword__';
                 const tagContent = (
                   <div
+                    data-filter-tag
                     className={cn(
                       "flex items-center h-6 bg-white border rounded-[2px] text-[12px] shrink-0",
                       activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
@@ -852,6 +890,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 >
                   <X className="w-3 h-3 text-[#6F7785]" />
                 </button>
+              )}
+              {/* 隐藏标签计数 */}
+              {!isSearchFocused && hiddenTagCount > 0 && (
+                <span className="text-[12px] text-[#1C6EFF] shrink-0 ml-0.5">+{hiddenTagCount}</span>
               )}
             </div>
 
@@ -1241,6 +1283,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             <RefreshCw className="w-4 h-4 text-[#6F7785]" />
           </button>
         </div>
+        </div>{/* 浮动容器结束 */}
       </div>
 
       {/* 数据表格区 */}
