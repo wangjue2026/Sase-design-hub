@@ -21,7 +21,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   if (activeKey !== 'exp-vision') {
     return (
       <div className="h-full flex items-center justify-center relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#E0E7FF] via-[#EEF2FF] via-30% to-white pointer-events-none" />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(160deg, #D4E0F9 0%, #DFE6F4 15%, #E8ECF8 30%, #EEF0F8 50%, #F5F6FA 70%, #FAFAFC 85%, #FFFFFF 100%)' }} />
         <div className="absolute inset-0 opacity-[0.10] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
         <div className="relative z-10 text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#EEF4FF] flex items-center justify-center">
@@ -39,7 +39,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
 
   return (
-    <div className="h-full overflow-y-auto relative" style={{ background: 'linear-gradient(135deg, #DBEAFE 0%, #E0E7FF 20%, #EDE9FE 40%, #EEF2FF 55%, #F0F9FF 70%, #FAFBFF 90%, #FFFFFF 100%)' }}>
+    <div className="h-full overflow-y-auto relative" style={{ background: 'linear-gradient(160deg, #D4E0F9 0%, #DFE6F4 15%, #E8ECF8 30%, #EEF0F8 50%, #F5F6FA 70%, #FAFAFC 85%, #FFFFFF 100%)' }}>
       {/* 点阵装饰 - 覆盖整个滚动区域 */}
       {/* Dot grid pattern */}
       <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.12]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
