@@ -348,7 +348,7 @@ interface RoleCardProps {
   tag: string;
   tagline: string;
   image: string;
-  keywords: { title: string; desc: string; icon: React.ReactNode }[];
+  keywords: { title: string; desc: string }[];
   reversed?: boolean;
 }
 
