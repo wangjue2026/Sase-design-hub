@@ -109,14 +109,11 @@ export default function ExperienceGuidePage() {
           {/* 核心指标 */}
           <div className="flex items-center gap-8 mt-10">
             {[
-              { label: '2 大用户角色', value: '管理员 × 企业员工' },
-              { label: '6 项体验关键词', value: '覆盖全场景' },
-              { label: '线上线下统一', value: '平台一体化' },
+              '管理员 × 企业员工',
+              '覆盖全场景',
+              '平台一体化',
             ].map((item) => (
-              <div key={item.label} className="flex flex-col">
-                <span className="text-[11px] text-white/40 uppercase tracking-wider mb-1">{item.label}</span>
-                <span className="text-[14px] text-white/80 font-medium">{item.value}</span>
-              </div>
+              <span key={item} className="text-[14px] text-white/80 font-medium">{item}</span>
             ))}
           </div>
         </div>
