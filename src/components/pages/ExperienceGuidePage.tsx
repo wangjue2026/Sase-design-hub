@@ -126,6 +126,7 @@ export default function ExperienceGuidePage() {
           tagline="让员工在低打扰、不中断、可恢复的体验下安心办公"
           image="/employee-illustration.jpg"
           keywords={EMPLOYEE_KEYWORDS}
+          reversed
         />
       </section>
 
@@ -295,9 +296,10 @@ interface RoleCardProps {
   tagline: string;
   image: string;
   keywords: { title: string; desc: string; icon: React.ReactNode }[];
+  reversed?: boolean;
 }
 
-function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
+function RoleCard({ color, tag, tagline, image, keywords, reversed }: RoleCardProps) {
   const isBlue = color === 'blue';
   const accentColor = isBlue ? '#1C6EFF' : '#12A679';
   const tagBg = isBlue ? 'bg-[#EEF4FF]' : 'bg-[#E8F8F0]';
@@ -305,48 +307,53 @@ function RoleCard({ color, tag, tagline, image, keywords }: RoleCardProps) {
   const lineBg = isBlue ? 'bg-[#1C6EFF]/10' : 'bg-[#12A679]/10';
   const imgBg = isBlue ? 'from-[#EEF4FF] to-[#E0EAFF]' : 'from-[#E8F8F0] to-[#D1F2E3]';
 
+  const imageSection = (
+    <div className={`relative w-[200px] shrink-0 bg-gradient-to-b ${imgBg}`}>
+      <Image
+        src={image}
+        alt={tag}
+        width={200}
+        height={320}
+        className="object-cover h-full w-full"
+        unoptimized
+      />
+    </div>
+  );
+
+  const contentSection = (
+    <div className="flex-1 min-w-0 p-6">
+      {/* 角色标签 */}
+      <div className={`inline-flex px-2.5 py-1 rounded-[2px] ${tagBg} ${tagText} text-[12px] font-semibold mb-3`}>
+        {tag}
+      </div>
+
+      {/* 标语 */}
+      <p className="text-[15px] text-[#2F3540] font-semibold leading-[1.6] mb-4">{tagline}</p>
+
+      {/* 分隔线 */}
+      <div className={`h-px ${lineBg} mb-5`} />
+
+      {/* 体验关键词 */}
+      <div className="space-y-4">
+        {keywords.map((kw) => (
+          <div key={kw.title} className="flex gap-3">
+            <div className="shrink-0 mt-0.5">{kw.icon}</div>
+            <div>
+              <h4 className="text-[13px] font-semibold mb-1" style={{ color: accentColor }}>
+                {kw.title}
+              </h4>
+              <p className="text-[12px] text-[#6F7785] leading-[1.7]">{kw.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="bg-white rounded-[2px] border border-[#E1E5EB] overflow-hidden hover:shadow-[0_4px_16px_rgba(30,35,43,0.08)] transition-shadow flex">
-      {/* 左侧图片区 */}
-      <div className={`relative w-[200px] shrink-0 bg-gradient-to-b ${imgBg}`}>
-        <Image
-          src={image}
-          alt={tag}
-          width={200}
-          height={320}
-          className="object-cover h-full w-full"
-          unoptimized
-        />
-      </div>
-
-      {/* 右侧内容区 */}
-      <div className="flex-1 min-w-0 p-6">
-        {/* 角色标签 */}
-        <div className={`inline-flex px-2.5 py-1 rounded-[2px] ${tagBg} ${tagText} text-[12px] font-semibold mb-3`}>
-          {tag}
-        </div>
-
-        {/* 标语 */}
-        <p className="text-[15px] text-[#2F3540] font-semibold leading-[1.6] mb-4">{tagline}</p>
-
-        {/* 分隔线 */}
-        <div className={`h-px ${lineBg} mb-5`} />
-
-        {/* 体验关键词 */}
-        <div className="space-y-4">
-          {keywords.map((kw) => (
-            <div key={kw.title} className="flex gap-3">
-              <div className="shrink-0 mt-0.5">{kw.icon}</div>
-              <div>
-                <h4 className="text-[13px] font-semibold mb-1" style={{ color: accentColor }}>
-                  {kw.title}
-                </h4>
-                <p className="text-[12px] text-[#6F7785] leading-[1.7]">{kw.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {reversed ? contentSection : imageSection}
+      {reversed ? imageSection : contentSection}
     </div>
   );
 }
