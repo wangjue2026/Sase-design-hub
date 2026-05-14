@@ -466,16 +466,16 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     prevActiveConditionIdRef.current = activeConditionId;
   });
 
-  // Calculate hidden tag count when not focused
+  // Measure visible tag count when focused (all tags rendered), use result when blurred
   useEffect(() => {
-    if (isSearchFocused || filterConditions.length === 0) {
+    if (filterConditions.length === 0) {
+      setVisibleTagCount(0);
       setHiddenTagCount(0);
       return;
     }
-    // Use requestAnimationFrame to ensure DOM is updated
     // Only measure when all tags are rendered (focused mode)
     if (!isSearchFocused) return;
-    const measureHidden = () => {
+    const measureVisible = () => {
       const container = tagsContainerRef.current;
       if (!container) return;
       const containerWidth = container.clientWidth;
@@ -486,8 +486,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         return;
       }
       let visCount = 0;
+      const firstRowTop = tags.length > 0 ? (tags[0] as HTMLElement).offsetTop : 0;
       tags.forEach((tag) => {
         const el = tag as HTMLElement;
+        // Only count tags on the first row
+        if (el.offsetTop > firstRowTop + 4) return;
         const tagRight = el.offsetLeft + el.offsetWidth;
         // Reserve space: input min-width, clear button, +N indicator
         if (tagRight <= containerWidth - 120) {
@@ -498,7 +501,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       setVisibleTagCount(visCount);
       setHiddenTagCount(hidden > 0 ? hidden : 0);
     };
-    requestAnimationFrame(measureHidden);
+    // Double rAF to ensure layout is complete after all tags render
+    requestAnimationFrame(() => {
+      requestAnimationFrame(measureVisible);
+    });
   }, [isSearchFocused, filterConditions.length]);
 
   const handleOperatorSelect = useCallback((conditionId: string, operator: typeof OPERATORS[0]) => {
