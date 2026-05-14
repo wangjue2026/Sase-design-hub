@@ -4,76 +4,15 @@ import Image from 'next/image';
 
 // ── 体验关键词数据 ──────────────────────────────────────────────
 const ADMIN_KEYWORDS = [
-  {
-    title: '简单高效',
-    desc: '将复杂性交给系统，以简单的界面信息和操作流程，让管理员能快速高效地完成目标任务。',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="#EEF4FF" />
-        <path d="M16.5 8L13 14h4l-3.5 6" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    title: '专业统一',
-    desc: '功能设计贴合用户场景，以专业严谨的使用逻辑让管理员产生信任感，并保障多场景下的通用操作体验统一和谐。',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="#EEF4FF" />
-        <path d="M14 8v2M14 18v2M8 14h2M18 14h2" stroke="#1C6EFF" strokeWidth="1.5" strokeLinecap="round" />
-        <rect x="10" y="10" width="8" height="8" rx="2" stroke="#1C6EFF" strokeWidth="1.5" />
-        <circle cx="14" cy="14" r="1.5" fill="#1C6EFF" />
-      </svg>
-    ),
-  },
-  {
-    title: '自然丝滑',
-    desc: '功能配置符合人的自然直觉，管理员的体验丝滑流畅，跨页面操作能丝滑衔接。',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="#EEF4FF" />
-        <path d="M7 17c2-4 4-6 7-6s5 4 7 0" stroke="#1C6EFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M7 12c2-4 4-2 7-2s5-2 7-4" stroke="#1C6EFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5" />
-      </svg>
-    ),
-  },
+  { title: '简单高效', desc: '将复杂性交给系统，以简单的界面信息和操作流程，让管理员能快速高效地完成目标任务。' },
+  { title: '专业统一', desc: '功能设计贴合用户场景，以专业严谨的使用逻辑让管理员产生信任感，并保障多场景下的通用操作体验统一和谐。' },
+  { title: '自然丝滑', desc: '功能配置符合人的自然直觉，管理员的体验丝滑流畅，跨页面操作能丝滑衔接。' },
 ];
 
 const EMPLOYEE_KEYWORDS = [
-  {
-    title: '低打扰',
-    desc: '非必要场景下保持静默，不干扰员工正常工作。',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="#E8F8F0" />
-        <path d="M11 10h6v6l-3 3-3-3v-6z" stroke="#12A679" strokeWidth="1.5" strokeLinejoin="round" />
-        <line x1="10" y1="8" x2="18" y2="20" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    title: '不中断',
-    desc: '在安全可信的环境下，持续守护员工的办公安全，不中断员工的访问行为。',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="#E8F8F0" />
-        <path d="M14 7l3.5 6H21l-2.5 2.5 1 4L14 16.5 8.5 19.5l1-4L7 13h3.5L14 7z" stroke="#12A679" strokeWidth="1.5" strokeLinejoin="round" fill="none" />
-        <circle cx="14" cy="14" r="2" fill="#12A679" opacity="0.3" />
-      </svg>
-    ),
-  },
-  {
-    title: '可恢复',
-    desc: '当访问受阻时，可通过清晰友好的引导自助修复/申请权限，恢复访问。',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="#E8F8F0" />
-        <path d="M17 11a4.5 4.5 0 11-1.5 7.5" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M15.5 18.5L17 21l1.5-2.5H17z" fill="#12A679" />
-        <path d="M11 17a4.5 4.5 0 111.5-7.5" stroke="#12A679" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
+  { title: '低打扰', desc: '非必要场景下保持静默，不干扰员工正常工作。' },
+  { title: '不中断', desc: '在安全可信的环境下，持续守护员工的办公安全，不中断员工的访问行为。' },
+  { title: '可恢复', desc: '当访问受阻时，可通过清晰友好的引导自助修复/申请权限，恢复访问。' },
 ];
 
 // ── 页面组件 ─────────────────────────────────────────────────────
@@ -343,15 +282,12 @@ function RoleCard({ color, tag, tagline, image, keywords, reversed }: RoleCardPr
       {/* 体验关键词 */}
       <div className="space-y-4">
         {keywords.map((kw) => (
-          <div key={kw.title} className="flex gap-3">
-            <div className="shrink-0 mt-0.5">{kw.icon}</div>
-            <div>
+          <div key={kw.title}>
               <h4 className="text-[13px] font-semibold mb-1" style={{ color: accentColor }}>
                 {kw.title}
               </h4>
               <p className="text-[12px] text-[#6F7785] leading-[1.7]">{kw.desc}</p>
             </div>
-          </div>
         ))}
       </div>
     </div>
