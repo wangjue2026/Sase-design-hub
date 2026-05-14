@@ -225,9 +225,9 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
       <section className="max-w-[1120px] mx-auto px-8 mt-16 relative z-10">
         <SectionTitle
           tag="推导路径"
-          title="体验愿景怎么推导的？"
+          title="体验愿景是如何定义的？"
         />
-        <p className="text-[13px] text-[#6F7785] mt-2">从以下多维度识别管理员、企业员工的体验关注点</p>
+        <p className="text-[13px] text-[#6F7785] mt-2">从以下多个维度来识别管理员、企业员工的体验关注点，汇总体验关键词</p>
 
         <div className="mt-8 grid grid-cols-5 gap-4">
           {[
