@@ -25,6 +25,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       title: '体验指南',
       description: '平台整体的体验愿景，以及各场景的体验目标',
       navKey: 'experience-guide',
+      sideKey: 'exp-vision',
       enabled: true,
       color: '#7C3AED',
       gradient: 'from-[#7C3AED]/10 to-[#EC4899]/10',
