@@ -1006,7 +1006,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                     className="shrink-0 h-[32px] px-4 rounded-[16px] flex items-center gap-1.5 text-white text-[13px] font-medium"
                     style={{ background: 'linear-gradient(135deg, #6366F1, #06B6D4)' }}
                   >
-                    <Image src="/ai-search-icon.svg" alt="AI" width={16} height={16} />
+                    <img src="/ai-search-icon.svg?v=2" alt="AI" width={16} height={16} className="shrink-0" />
                     发起AI搜索
                   </button>
                   <span className="text-[12px] text-[#A1A7B3]">描述您的查询诉求，AI为您匹配合适的筛选条件</span>
