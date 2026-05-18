@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect, Fragment } from 'react';
+import Image from 'next/image';
 import { 
   Calendar, 
   RefreshCw, 
@@ -999,6 +1000,17 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               ref={advancedFilterRef}
               className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[960px]">
               <div className="p-4">
+                {/* AI搜索区域 */}
+                <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#EDF1F7]">
+                  <button
+                    className="shrink-0 h-[32px] px-4 rounded-[16px] flex items-center gap-1.5 text-white text-[13px] font-medium"
+                    style={{ background: 'linear-gradient(135deg, #6366F1, #06B6D4)' }}
+                  >
+                    <Image src="/ai-search-icon.svg" alt="AI" width={16} height={16} />
+                    发起AI搜索
+                  </button>
+                  <span className="text-[12px] text-[#A1A7B3]">描述您的查询诉求，AI为您匹配合适的筛选条件</span>
+                </div>
                 <div className="grid grid-cols-4 gap-6">
                   {FILTER_CATEGORIES.map((category) => (
                     <div key={category.title}>
