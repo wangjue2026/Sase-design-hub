@@ -955,7 +955,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                     }
                   }
                 }}
-                placeholder={isAiSearchActive ? "请输入查询语句，按Enter查询" : (filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : "")}
+                placeholder={isAiSearchActive ? "" : (filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : "")}
                 className={cn(
                   "h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]",
                   !isSearchFocused && hiddenTagCount > 0 && "pr-10"
