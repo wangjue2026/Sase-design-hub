@@ -795,7 +795,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                         }
                       }}
                       placeholder="请输入查询语句，按enter查询"
-                      className="px-1 bg-transparent outline-none text-[12px] text-[#2F3540] placeholder:text-[#A1A7B3] min-w-[200px] max-w-[360px]"
+                      className="px-1 bg-transparent outline-none text-[12px] text-[#2F3540] placeholder:text-[#A1A7B3] min-w-[120px] max-w-[240px]"
                     />
                   ) : (
                     <span
