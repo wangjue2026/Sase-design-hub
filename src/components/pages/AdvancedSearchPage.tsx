@@ -416,6 +416,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [isAiSearchActive, setIsAiSearchActive] = useState(false);
   const [showAiSearchGuide, setShowAiSearchGuide] = useState(false);
   const [aiSearchInput, setAiSearchInput] = useState('');
+  const [isAiSearchEditing, setIsAiSearchEditing] = useState(true);
   const aiSearchInputRef = useRef<HTMLInputElement>(null);
   const [hiddenTagCount, setHiddenTagCount] = useState(0);
   const [visibleTagCount, setVisibleTagCount] = useState(filterConditions.length);
@@ -429,6 +430,13 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const operatorDropdownRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
   const searchAreaRef = useRef<HTMLDivElement>(null);
+
+  // AI搜索标签点击后自动聚焦输入框
+  useEffect(() => {
+    if (isAiSearchActive && isAiSearchEditing && aiSearchInputRef.current) {
+      aiSearchInputRef.current.focus();
+    }
+  }, [isAiSearchActive, isAiSearchEditing]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -562,6 +570,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     setActiveConditionId(null);
     setShowOperatorDropdown(false);
     setIsAiSearchActive(false);
+    setIsAiSearchEditing(true);
     setShowAiSearchGuide(false);
     setAiSearchInput('');
   }, []);
@@ -760,33 +769,53 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0"
                 >
                   <span className="px-2 text-[#2F3540] whitespace-nowrap">AI搜索:</span>
-                  <input
-                    ref={aiSearchInputRef}
-                    type="text"
-                    value={aiSearchInput}
-                    onChange={(e) => {
-                      setAiSearchInput(e.target.value);
-                      setShowAiSearchGuide(false);
-                    }}
-                    onFocus={() => {
-                      if (!aiSearchInput.trim()) {
-                        setShowAiSearchGuide(true);
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        // AI搜索提交 - 暂只关闭指引
+                  {isAiSearchEditing ? (
+                    <input
+                      ref={aiSearchInputRef}
+                      type="text"
+                      value={aiSearchInput}
+                      onChange={(e) => {
+                        setAiSearchInput(e.target.value);
                         setShowAiSearchGuide(false);
-                      }
-                    }}
-                    placeholder="请输入查询语句，按enter查询"
-                    className="px-1 bg-transparent outline-none text-[12px] text-[#2F3540] placeholder:text-[#A1A7B3] min-w-[120px] max-w-[240px]"
-                  />
+                      }}
+                      onFocus={() => {
+                        if (!aiSearchInput.trim()) {
+                          setShowAiSearchGuide(true);
+                        }
+                      }}
+                      onBlur={() => {
+                        setIsAiSearchEditing(false);
+                        setShowAiSearchGuide(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          setIsAiSearchEditing(false);
+                          setShowAiSearchGuide(false);
+                        }
+                      }}
+                      placeholder="请输入查询语句，按enter查询"
+                      className="px-1 bg-transparent outline-none text-[12px] text-[#2F3540] placeholder:text-[#A1A7B3] min-w-[120px] max-w-[240px]"
+                    />
+                  ) : (
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsAiSearchEditing(true);
+                      }}
+                      className={cn(
+                        "cursor-pointer text-[12px] whitespace-nowrap",
+                        aiSearchInput ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                      )}
+                    >
+                      {aiSearchInput || "请输入查询语句"}
+                    </span>
+                  )}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setIsAiSearchActive(false);
+                      setIsAiSearchEditing(true);
                       setShowAiSearchGuide(false);
                       setAiSearchInput('');
                     }}
@@ -1056,10 +1085,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   <button
                     onClick={() => {
                       setIsAiSearchActive(true);
+                      setIsAiSearchEditing(true);
                       setShowAdvancedFilter(false);
                       setShowAiSearchGuide(true);
                       setIsSearchFocused(true);
-                      setTimeout(() => aiSearchInputRef.current?.focus(), 0);
                     }}
                     className="shrink-0 h-[32px] px-4 rounded-[16px] flex items-center gap-1.5 text-white text-[13px] font-medium"
                     style={{ background: 'linear-gradient(135deg, #6366F1, #06B6D4)' }}
