@@ -415,11 +415,6 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hiddenTagCount, setHiddenTagCount] = useState(0);
   const [visibleTagCount, setVisibleTagCount] = useState(filterConditions.length);
-  const [isAiSearchMode, setIsAiSearchMode] = useState(false);
-  const [aiSearchInput, setAiSearchInput] = useState('');
-  const [showAiSuggestions, setShowAiSuggestions] = useState(false);
-  const aiSearchInputRef = useRef<HTMLInputElement>(null);
-  const aiSuggestionsRef = useRef<HTMLDivElement>(null);
   const tagsContainerRef = useRef<HTMLDivElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
@@ -442,17 +437,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       const isInsideValueSelect = valueSelectRef.current && valueSelectRef.current.contains(target);
       const isInsideSearchSuggestions = searchSuggestionsRef.current && searchSuggestionsRef.current.contains(target);
       const isInsideSearchArea = searchAreaRef.current && searchAreaRef.current.contains(target);
-      const isInsideAiSuggestions = aiSuggestionsRef.current && aiSuggestionsRef.current.contains(target);
-
-      if (isAiSearchMode) {
-        if (!isInsideSearchBox && !isInsideAiSuggestions && !isInsideSearchArea) {
-          setShowAiSuggestions(false);
-          // 点击外部时退出AI搜索模式
-          if (!aiSearchInput.trim()) {
-            setIsAiSearchMode(false);
-          }
-        }
-      } else if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter && !isInsideSearchSuggestions && !isInsideSearchArea) {
+      
+      if (!isInsideSearchBox && !isInsideFieldDropdown && !isInsideKeywordDropdown && !isInsideAdvancedFilter && !isInsideSearchSuggestions && !isInsideSearchArea) {
         setShowFieldDropdown(false);
         setShowKeywordDropdown(false);
         setShowAdvancedFilter(false);
@@ -723,99 +709,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     <div className="border border-[#E1E5EB] rounded-[2px]">
           {/* 搜索框区域 - 靠右放置 */}
           <div ref={searchAreaRef} className="flex items-start px-3 pt-2 justify-end relative" style={{ minHeight: '40px' }}>
-            <div className={cn("relative flex items-start", (isSearchFocused || isAiSearchMode) && "absolute right-3 top-2 z-50")}>
+            <div className={cn("relative flex items-start", isSearchFocused && "absolute right-3 top-2 z-50")}>
             <div className={cn("relative w-[480px]")} ref={fieldDropdownRef}>
-
-            {isAiSearchMode ? (
-              /* AI搜索模式 */
-              <div
-                ref={searchBoxRef}
-                className="relative bg-white border rounded-l-[2px] border-[#6366F1] shadow-[0_2px_8px_rgba(99,102,241,0.15)] z-10"
-              >
-                <div className="flex items-center h-8 px-2 gap-1">
-                  <span className="text-[12px] text-[#6366F1] font-semibold whitespace-nowrap shrink-0">AI 搜索:</span>
-                  <input
-                    ref={aiSearchInputRef}
-                    type="text"
-                    value={aiSearchInput}
-                    onChange={(e) => {
-                      setAiSearchInput(e.target.value);
-                      if (e.target.value.trim()) {
-                        setShowAiSuggestions(false);
-                      }
-                    }}
-                    onFocus={() => {
-                      if (!aiSearchInput.trim()) {
-                        setShowAiSuggestions(true);
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && aiSearchInput.trim()) {
-                        // TODO: AI搜索功能后续实现
-                        setShowAiSuggestions(false);
-                      }
-                    }}
-                    placeholder="请输入查询语句，按Enter查询"
-                    className="h-8 px-1 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]"
-                  />
-                  {aiSearchInput && (
-                    <button
-                      onClick={() => {
-                        setAiSearchInput('');
-                        aiSearchInputRef.current?.focus();
-                        setShowAiSuggestions(true);
-                      }}
-                      className="flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] shrink-0"
-                    >
-                      <X className="w-3 h-3 text-[#6F7785]" />
-                    </button>
-                  )}
-                  <button
-                    className="h-7 px-3 bg-[#1C6EFF] hover:bg-[#1458CC] text-white rounded-[2px] flex items-center justify-center shrink-0 transition-colors"
-                    onClick={() => {
-                      if (aiSearchInput.trim()) {
-                        // TODO: AI搜索功能后续实现
-                        setShowAiSuggestions(false);
-                      }
-                    }}
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* AI搜索提示下拉框 */}
-                {showAiSuggestions && (
-                  <div
-                    ref={aiSuggestionsRef}
-                    className="absolute top-full left-0 mt-1 w-full bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50"
-                  >
-                    <div className="px-3 py-2.5">
-                      <div className="text-[12px] text-[#6F7785] mb-2">描述查询需求，AI智能匹配筛选条件，如：</div>
-                      <div className="space-y-1.5">
-                        {[
-                          '所有高风险且访问成功的记录',
-                          '某部门是否存在异常时间登录的记录',
-                          'UEM授权准入认证失败的记录',
-                        ].map((example) => (
-                          <button
-                            key={example}
-                            onClick={() => {
-                              setAiSearchInput(example);
-                              setShowAiSuggestions(false);
-                              aiSearchInputRef.current?.focus();
-                            }}
-                            className="w-full text-left px-2.5 py-1.5 text-[12px] text-[#2F3540] bg-[#F7F9FC] rounded-[2px] hover:bg-[#EDF1F7] transition-colors"
-                          >
-                            {example}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              /* 普通搜索模式 */
               <div
                 ref={searchBoxRef}
                 onClick={(e) => {
@@ -1067,8 +962,6 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               );
             })()}
           </div>
-            ) /* 关闭普通搜索模式 */
-            }
 
           {/* 高级筛选面板 */}
           {showAdvancedFilter && (
@@ -1110,21 +1003,13 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 {/* AI搜索区域 */}
                 <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#EDF1F7]">
                   <button
-                    onClick={() => {
-                      setIsAiSearchMode(true);
-                      setShowAdvancedFilter(false);
-                      setTimeout(() => {
-                        aiSearchInputRef.current?.focus();
-                        setShowAiSuggestions(true);
-                      }, 0);
-                    }}
                     className="shrink-0 h-[32px] px-4 rounded-[16px] flex items-center gap-1.5 text-white text-[13px] font-medium"
                     style={{ background: 'linear-gradient(135deg, #6366F1, #06B6D4)' }}
                   >
                     <img src="/ai-search-icon.svg?v=2" alt="AI" width={16} height={16} className="shrink-0" />
                     发起AI搜索
                   </button>
-                  <span className="text-[12px] text-[#A1A7B3]">描述查询需求，AI智能匹配筛选条件，如：</span>
+                  <span className="text-[12px] text-[#A1A7B3]">描述您的查询诉求，AI为您匹配合适的筛选条件</span>
                 </div>
                 <div className="grid grid-cols-4 gap-6">
                   {FILTER_CATEGORIES.map((category) => (
