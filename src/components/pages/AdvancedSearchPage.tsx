@@ -790,7 +790,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                         >
                           {condition.value || "请选择"}
                         </span>
-                      ) : (
+                      ) : activeConditionId === condition.id ? (
                         <input
                           type="text"
                           value={condition.value}
@@ -812,12 +812,23 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                           }}
                           placeholder="请输入"
                           ref={(el) => {
-                            if (el && activeConditionId === condition.id && prevActiveConditionIdRef.current !== condition.id) {
+                            if (el && prevActiveConditionIdRef.current !== condition.id) {
                               el.focus();
                             }
                           }}
-                          className="w-24 px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
+                          className="w-16 min-w-[40px] max-w-[120px] px-1 bg-transparent outline-none text-[#2F3540] placeholder:text-[#A1A7B3]"
                         />
+                      ) : (
+                        <span
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveConditionId(condition.id);
+                            setShowOperatorDropdown(false);
+                          }}
+                          className="cursor-pointer text-[12px] text-[#2F3540] whitespace-nowrap"
+                        >
+                          {condition.value || "请输入"}
+                        </span>
                       )
                     )}
                     <button
