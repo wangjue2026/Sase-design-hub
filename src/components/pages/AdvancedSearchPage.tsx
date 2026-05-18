@@ -418,6 +418,15 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [aiSearchInput, setAiSearchInput] = useState('');
   const [isAiSearchEditing, setIsAiSearchEditing] = useState(true);
   const aiSearchInputRef = useRef<HTMLInputElement>(null);
+  const [aiSearchLoading, setAiSearchLoading] = useState(false);
+  const [aiSearchParsedConditions, setAiSearchParsedConditions] = useState<{
+    fieldKey: string;
+    fieldLabel: string;
+    fieldType: string;
+    operator: string;
+    value: string;
+    options?: string[];
+  }[]>([]);
   const [hiddenTagCount, setHiddenTagCount] = useState(0);
   const [visibleTagCount, setVisibleTagCount] = useState(filterConditions.length);
   const tagsContainerRef = useRef<HTMLDivElement>(null);
@@ -430,6 +439,59 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const operatorDropdownRef = useRef<HTMLDivElement>(null);
   const valueSelectRef = useRef<HTMLDivElement>(null);
   const searchAreaRef = useRef<HTMLDivElement>(null);
+
+  // AI搜索 - 提交查询并调用LLM解析
+  const handleAiSearchSubmit = useCallback(async (query: string) => {
+    setAiSearchLoading(true);
+    setAiSearchParsedConditions([]);
+    setIsAiSearchEditing(false);
+    try {
+      const response = await fetch('/api/ai-search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+      const data = await response.json();
+      if (data.error) {
+        setAiSearchParsedConditions([]);
+      } else {
+        setAiSearchParsedConditions(data.conditions || []);
+      }
+    } catch {
+      setAiSearchParsedConditions([]);
+    } finally {
+      setAiSearchLoading(false);
+    }
+  }, []);
+
+  // AI搜索 - 确认应用筛选条件
+  const handleAiSearchConfirm = useCallback(() => {
+    aiSearchParsedConditions.forEach((cond) => {
+      const newCondition: FilterCondition = {
+        id: `filter-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fieldKey: cond.fieldKey,
+        fieldLabel: cond.fieldLabel,
+        operator: cond.operator,
+        value: cond.value,
+        step: 'value',
+        type: cond.fieldType as 'input' | 'select',
+        options: cond.options,
+      };
+      setFilterConditions(prev => [...prev, newCondition]);
+    });
+    // 清除AI搜索状态
+    setIsAiSearchActive(false);
+    setIsAiSearchEditing(true);
+    setAiSearchInput('');
+    setAiSearchParsedConditions([]);
+    setShowAiSearchGuide(false);
+    setIsSearchFocused(true);
+  }, [aiSearchParsedConditions]);
+
+  // AI搜索 - 取消
+  const handleAiSearchCancel = useCallback(() => {
+    setAiSearchParsedConditions([]);
+  }, []);
 
   // AI搜索标签点击后自动聚焦输入框
   useEffect(() => {
@@ -460,6 +522,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         setShowValueSelect(false);
         setIsSearchFocused(false);
         setShowAiSearchGuide(false);
+        setAiSearchParsedConditions([]);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
           searchBoxRef.current.blur();
@@ -573,6 +636,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     setIsAiSearchEditing(true);
     setShowAiSearchGuide(false);
     setAiSearchInput('');
+    setAiSearchParsedConditions([]);
+    setAiSearchLoading(false);
   }, []);
 
   const handleKeywordInput = useCallback((value: string) => {
@@ -777,6 +842,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       onChange={(e) => {
                         setAiSearchInput(e.target.value);
                         setShowAiSearchGuide(false);
+                        if (aiSearchParsedConditions.length > 0) {
+                          setAiSearchParsedConditions([]);
+                        }
                       }}
                       onFocus={() => {
                         if (!aiSearchInput.trim()) {
@@ -790,8 +858,12 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
-                          setIsAiSearchEditing(false);
                           setShowAiSearchGuide(false);
+                          if (aiSearchInput.trim()) {
+                            handleAiSearchSubmit(aiSearchInput.trim());
+                          } else {
+                            setIsAiSearchEditing(false);
+                          }
                         }
                       }}
                       placeholder="请输入查询语句，按enter查询"
@@ -818,6 +890,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       setIsAiSearchEditing(true);
                       setShowAiSearchGuide(false);
                       setAiSearchInput('');
+                      setAiSearchParsedConditions([]);
+                      setAiSearchLoading(false);
                     }}
                     className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
                   >
@@ -1374,7 +1448,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
 
 
           {/* AI搜索指引下拉框 */}
-          {showAiSearchGuide && isAiSearchActive && (
+          {showAiSearchGuide && isAiSearchActive && !aiSearchLoading && aiSearchParsedConditions.length === 0 && (
             <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
               <div className="p-4">
                 <div className="text-[12px] text-[#454C59] mb-3">描述查询需求，AI 智能匹配筛选条件，如：</div>
@@ -1382,6 +1456,56 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   <div className="text-[12px] text-[#2F3540]">所有高风险且访问成功的记录</div>
                   <div className="text-[12px] text-[#2F3540]">某部门是否存在异常时间登录的记录</div>
                   <div className="text-[12px] text-[#2F3540]">UEM授权准入认证失败的记录</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* AI搜索加载中 */}
+          {aiSearchLoading && isAiSearchActive && (
+            <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
+              <div className="p-4 flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-[#1C6EFF] border-t-transparent rounded-full animate-spin" />
+                <span className="text-[12px] text-[#6F7785]">AI 正在解析查询语句...</span>
+              </div>
+            </div>
+          )}
+
+          {/* AI搜索解析结果下拉框 */}
+          {!aiSearchLoading && aiSearchParsedConditions.length > 0 && isAiSearchActive && (
+            <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
+              <div className="p-4">
+                <div className="text-[12px] text-[#454C59] mb-3">AI 已解析以下筛选条件：</div>
+                <div className="bg-[#F7F9FC] rounded-[2px] p-3 space-y-2">
+                  {aiSearchParsedConditions.map((cond, index) => (
+                    <div key={index} className="flex items-center gap-2 text-[12px]">
+                      <span className="text-[#1C6EFF] font-semibold">{cond.fieldLabel}</span>
+                      <span className="text-[#6F7785]">{getOperatorDisplayLabel(cond.operator)}</span>
+                      <span className="text-[#2F3540] font-semibold">{cond.value || (cond.operator === 'is null' ? '为空' : cond.operator === 'is not null' ? '不为空' : '')}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-end gap-2 mt-3">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAiSearchCancel();
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    className="px-3 py-1 text-[12px] text-[#6F7785] border border-[#D3D7DE] rounded-[2px] hover:bg-[#F7F9FC] transition-colors"
+                  >
+                    取消
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAiSearchConfirm();
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    className="px-3 py-1 text-[12px] text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#1458CC] transition-colors"
+                  >
+                    确认应用
+                  </button>
                 </div>
               </div>
             </div>
