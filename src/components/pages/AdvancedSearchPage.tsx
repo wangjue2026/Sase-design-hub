@@ -905,7 +905,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   e.stopPropagation();
                   // AI搜索功能后续实现
                 }}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-[2px] border border-[#1C6EFF] bg-[#EDF3FF] hover:bg-[#DCE8FF] shrink-0 transition-colors cursor-pointer mr-1"
+                className="flex items-center gap-1 px-2 h-[28px] rounded-[2px] border border-[#1C6EFF] bg-[#EDF3FF] hover:bg-[#DCE8FF] shrink-0 transition-colors cursor-pointer mr-1 my-[2px]"
                 title="AI搜索"
               >
                 <svg width="14" height="14" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
