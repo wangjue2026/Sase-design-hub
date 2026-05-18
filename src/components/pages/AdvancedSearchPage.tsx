@@ -413,6 +413,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [selectedValue, setSelectedValue] = useState('');
   const [showValueSelect, setShowValueSelect] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isAiSearchActive, setIsAiSearchActive] = useState(false);
+  const [showAiSearchGuide, setShowAiSearchGuide] = useState(false);
   const [hiddenTagCount, setHiddenTagCount] = useState(0);
   const [visibleTagCount, setVisibleTagCount] = useState(filterConditions.length);
   const tagsContainerRef = useRef<HTMLDivElement>(null);
@@ -447,6 +449,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         setShowOperatorDropdown(false);
         setShowValueSelect(false);
         setIsSearchFocused(false);
+        setShowAiSearchGuide(false);
         setFilterConditions(prev => prev.filter(c => c.step === 'value' && c.value));
         if (searchBoxRef.current) {
           searchBoxRef.current.blur();
@@ -506,7 +509,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     requestAnimationFrame(() => {
       requestAnimationFrame(measureVisible);
     });
-  }, [isSearchFocused, filterConditions.length]);
+  }, [isSearchFocused, filterConditions.length, isAiSearchActive]);
 
   const handleOperatorSelect = useCallback((conditionId: string, operator: typeof OPERATORS[0]) => {
     setFilterConditions(prev =>
@@ -556,6 +559,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     setFilterConditions([]);
     setActiveConditionId(null);
     setShowOperatorDropdown(false);
+    setIsAiSearchActive(false);
+    setShowAiSearchGuide(false);
   }, []);
 
   const handleKeywordInput = useCallback((value: string) => {
@@ -718,11 +723,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               setFilterPanelWidth(Math.max(960, width));
               setShowValueSelect(false);
               setIsSearchFocused(true);
-              // 有关键字时显示搜索建议，无关键字时显示筛选面板
+              // 有关键字时显示搜索建议，无关键字时显示筛选面板（AI搜索模式下不显示筛选面板）
               if (keywordInput.trim()) {
                 setShowSearchSuggestions(true);
                 setShowAdvancedFilter(false);
-              } else {
+              } else if (!isAiSearchActive) {
                 setShowAdvancedFilter(true);
                 setShowSearchSuggestions(false);
               }
@@ -746,6 +751,24 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               "flex items-center gap-1 px-2 w-full",
               isSearchFocused ? "flex-wrap min-h-[32px]" : "flex-nowrap overflow-hidden h-[28px]"
             )}>
+              {isAiSearchActive && (
+                <div
+                  data-filter-tag
+                  className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0"
+                >
+                  <span className="px-2 text-[#2F3540] whitespace-nowrap">AI搜索:</span>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsAiSearchActive(false);
+                      setShowAiSearchGuide(false);
+                    }}
+                    className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
+                  >
+                    <X className="w-2.5 h-2.5 text-[#6F7785]" />
+                  </button>
+                </div>
+              )}
               {/* 筛选标签 */}
               {filterConditions
                 .filter((_, index) => isSearchFocused || index < visibleTagCount)
@@ -879,6 +902,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   setKeywordInput(e.target.value);
                   setSearchInput(e.target.value);
                   setShowAdvancedFilter(false);
+                  setShowAiSearchGuide(false);
                   if (e.target.value) {
                     setShowSearchSuggestions(true);
                   } else {
@@ -886,11 +910,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   }
                 }}
                 onFocus={() => {
-                  // 有关键字时显示搜索建议，无关键字时显示筛选面板
+                  // 有关键字时显示搜索建议，无关键字时显示筛选面板（AI搜索模式下不显示筛选面板）
                   if (keywordInput.trim()) {
                     setShowSearchSuggestions(true);
                     setShowAdvancedFilter(false);
-                  } else {
+                  } else if (!isAiSearchActive) {
                     setShowSearchSuggestions(false);
                     setShowAdvancedFilter(true);
                   }
@@ -904,7 +928,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                     }
                   }
                 }}
-                placeholder={filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : ""}
+                placeholder={isAiSearchActive ? "请输入查询语句，按Enter查询" : (filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : "")}
                 className={cn(
                   "h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]",
                   !isSearchFocused && hiddenTagCount > 0 && "pr-10"
@@ -1003,10 +1027,17 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 {/* AI搜索区域 */}
                 <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#EDF1F7]">
                   <button
+                    onClick={() => {
+                      setIsAiSearchActive(true);
+                      setShowAdvancedFilter(false);
+                      setShowAiSearchGuide(true);
+                      setIsSearchFocused(true);
+                      setTimeout(() => keywordInputRef.current?.focus(), 0);
+                    }}
                     className="shrink-0 h-[32px] px-4 rounded-[16px] flex items-center gap-1.5 text-white text-[13px] font-medium"
                     style={{ background: 'linear-gradient(135deg, #6366F1, #06B6D4)' }}
                   >
-                    <img src="/ai-search-icon.svg?v=2" alt="AI" width={16} height={16} className="shrink-0" />
+                    <img src="/ai-search-icon.svg?v=3" alt="AI" width={16} height={16} className="shrink-0" />
                     发起AI搜索
                   </button>
                   <span className="text-[12px] text-[#A1A7B3]">描述您的查询诉求，AI为您匹配合适的筛选条件</span>
@@ -1285,6 +1316,20 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             )
           )}
 
+
+          {/* AI搜索指引下拉框 */}
+          {showAiSearchGuide && isAiSearchActive && (
+            <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
+              <div className="p-4">
+                <div className="text-[12px] text-[#454C59] mb-3">描述查询需求，AI 智能匹配筛选条件，如：</div>
+                <div className="bg-[#F7F9FC] rounded-[2px] p-3 space-y-2">
+                  <div className="text-[12px] text-[#2F3540]">所有高风险且访问成功的记录</div>
+                  <div className="text-[12px] text-[#2F3540]">某部门是否存在异常时间登录的记录</div>
+                  <div className="text-[12px] text-[#2F3540]">UEM授权准入认证失败的记录</div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* 运算符选择 - 只有在不是选择类筛选项且用户点击运算符时才显示 */}
           {activeConditionId && showOperatorDropdown && !showValueSelect && (
