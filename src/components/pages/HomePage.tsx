@@ -11,7 +11,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  const features = [
+  const features: { title: string; description: string; navKey: string; sideKey?: string; enabled: boolean; color: string; gradient: string; illustration: string }[] = [
     {
       title: 'UI组件',
       description: '高级搜索、选择器、表格等通用组件的设计与使用指南',
