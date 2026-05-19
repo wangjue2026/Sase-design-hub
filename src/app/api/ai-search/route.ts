@@ -169,7 +169,7 @@ function extractUserIdentifier(query: string): { fieldKey: string; fieldLabel: s
   if (isChineseName(text)) {
     return {
       fieldKey: "displayName",
-      fieldLabel: "显示名称",
+      fieldLabel: "用户",
       value: text,
     };
   }
@@ -178,7 +178,7 @@ function extractUserIdentifier(query: string): { fieldKey: string; fieldLabel: s
   if (isUsernameFormat(text)) {
     return {
       fieldKey: "user",
-      fieldLabel: "用户名",
+      fieldLabel: "用户",
       value: text,
     };
   }
@@ -187,7 +187,7 @@ function extractUserIdentifier(query: string): { fieldKey: string; fieldLabel: s
   if (/[\u4e00-\u9fa5]/.test(text)) {
     return {
       fieldKey: "displayName",
-      fieldLabel: "显示名称",
+      fieldLabel: "用户",
       value: text,
     };
   }
@@ -196,7 +196,7 @@ function extractUserIdentifier(query: string): { fieldKey: string; fieldLabel: s
   if (/^[a-zA-Z0-9_.@]+$/.test(text)) {
     return {
       fieldKey: "user",
-      fieldLabel: "用户名",
+      fieldLabel: "用户",
       value: text,
     };
   }
