@@ -420,6 +420,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const [isAiSearchEditing, setIsAiSearchEditing] = useState(true);
   const aiSearchInputRef = useRef<HTMLInputElement>(null);
   const [aiSearchLoading, setAiSearchLoading] = useState(false);
+  const [aiSearchNoResult, setAiSearchNoResult] = useState(false);
   const [aiSearchParsedConditions, setAiSearchParsedConditions] = useState<{
     fieldKey: string;
     fieldLabel: string;
@@ -446,6 +447,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const handleAiSearchSubmit = useCallback(async (query: string) => {
     setAiSearchLoading(true);
     setAiSearchParsedConditions([]);
+    setAiSearchNoResult(false);
     setIsAiSearchEditing(false);
     try {
       const response = await fetch('/api/ai-search', {
@@ -454,13 +456,16 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
         body: JSON.stringify({ query }),
       });
       const data = await response.json();
-      if (data.error) {
+      if (data.error || !data.conditions || data.conditions.length === 0) {
         setAiSearchParsedConditions([]);
+        setAiSearchNoResult(true);
       } else {
-        setAiSearchParsedConditions(data.conditions || []);
+        setAiSearchParsedConditions(data.conditions);
+        setAiSearchNoResult(false);
       }
     } catch {
       setAiSearchParsedConditions([]);
+      setAiSearchNoResult(true);
     } finally {
       setAiSearchLoading(false);
     }
@@ -493,6 +498,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   // AI搜索 - 取消
   const handleAiSearchCancel = useCallback(() => {
     setAiSearchParsedConditions([]);
+    setAiSearchNoResult(false);
   }, []);
 
   // AI搜索标签点击后自动聚焦输入框
@@ -851,9 +857,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                         if (aiSearchParsedConditions.length > 0) {
                           setAiSearchParsedConditions([]);
                         }
+                        setAiSearchNoResult(false);
                       }}
                       onFocus={() => {
                         setShowAiSearchGuide(true);
+                        setAiSearchNoResult(false);
                       }}
                       onBlur={() => {
                         setIsAiSearchEditing(false);
@@ -862,6 +870,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
+                          e.stopPropagation();
                           setShowAiSearchGuide(false);
                           if (aiSearchInput.trim()) {
                             handleAiSearchSubmit(aiSearchInput.trim());
@@ -896,6 +905,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       setAiSearchInput('');
                       setAiSearchParsedConditions([]);
                       setAiSearchLoading(false);
+                      setAiSearchNoResult(false);
                     }}
                     className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5"
                   >
@@ -1451,7 +1461,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
 
 
           {/* AI搜索指引下拉框 */}
-          {showAiSearchGuide && isAiSearchActive && !aiSearchLoading && aiSearchParsedConditions.length === 0 && (
+          {showAiSearchGuide && isAiSearchActive && !aiSearchLoading && aiSearchParsedConditions.length === 0 && !aiSearchNoResult && (
             <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
               <div className="p-4">
                 <div className="text-[12px] text-[#454C59] mb-3">描述查询需求，AI 智能匹配筛选条件，如：</div>
@@ -1485,6 +1495,15 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               <div className="p-4 flex items-center justify-center gap-2">
                 <div className="w-4 h-4 border-2 border-[#1C6EFF] border-t-transparent rounded-full animate-spin" />
                 <span className="text-[12px] text-[#6F7785]">AI 正在解析查询语句...</span>
+              </div>
+            </div>
+          )}
+
+          {/* AI搜索无匹配结果 */}
+          {!aiSearchLoading && aiSearchNoResult && isAiSearchActive && (
+            <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
+              <div className="p-4 flex items-center justify-center">
+                <span className="text-[12px] text-[#6F7785]">未匹配到已知场景，请尝试更具体的描述，如"爆破攻击"、"出差"等</span>
               </div>
             </div>
           )}
