@@ -1511,22 +1511,22 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleAiSearchCancel();
-                    }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    className="px-3 py-1.5 text-[12px] text-[#6F7785] border border-[#D3D7DE] rounded-[2px] hover:bg-[#F7F9FC] transition-colors"
-                  >
-                    取消
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
                       handleAiSearchConfirm();
                     }}
                     onMouseDown={(e) => e.stopPropagation()}
                     className="px-3 py-1.5 text-[12px] text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#1458CC] transition-colors"
                   >
                     确认应用
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAiSearchCancel();
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    className="px-3 py-1.5 text-[12px] text-[#6F7785] border border-[#D3D7DE] rounded-[2px] hover:bg-[#F7F9FC] transition-colors"
+                  >
+                    取消
                   </button>
                 </div>
               </div>
