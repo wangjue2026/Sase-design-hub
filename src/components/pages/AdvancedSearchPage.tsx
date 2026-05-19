@@ -375,6 +375,129 @@ const filterTableData = (conditions: FilterCondition[], data: typeof LOG_DATA): 
   });
 };
 
+// 根据筛选条件生成匹配的模拟数据
+const generateMatchingData = (conditions: FilterCondition[], count: number = 5): typeof LOG_DATA => {
+  const users = [
+    { id: 'zhangsan', name: '张三' },
+    { id: 'lisi', name: '李四' },
+    { id: 'wangwu', name: '王五' },
+    { id: 'zhaoliu', name: '赵六' },
+    { id: 'admin', name: '管理员' },
+  ];
+  const orgs = ['/技术部', '/市场部', '/财务部', '/运维部', '/安全部'];
+  const terminals = ['PC-Devin-001', 'MacBook-Pro-15', 'Windows-Desk-23', 'Dell-Precision-5520', 'ThinkPad-X1-007'];
+  const ips = ['192.168.1.101', '10.0.15.234', '172.16.32.89', '203.156.78.201', '10.10.5.67'];
+  const cities = ['深圳', '北京', '上海', '广州', '杭州'];
+  const results = ['成功', '失败', '部分成功', '已阻断'];
+  const baseTime = new Date('2026-03-23T20:46:58');
+
+  const data = [];
+  for (let i = 0; i < count; i++) {
+    const time = new Date(baseTime.getTime() - i * 60000);
+    const row: Record<string, string> = {
+      id: `match-${i + 1}`,
+      time: time.toISOString().replace('T', ' ').substring(0, 19),
+      organization: orgs[i % orgs.length],
+      userDirectory: '本地用户目录',
+      assetType: '-',
+      proxyIp: '-',
+      isSecurityLog: i % 2 === 0 ? 'true' : 'false',
+    };
+
+    // 根据筛选条件填充匹配的字段值
+    for (const condition of conditions) {
+      if (!condition.value || condition.fieldKey === '__keyword__') continue;
+      const dataKey = condition.dataKey || condition.fieldKey;
+      switch (dataKey) {
+        case 'user':
+          // 用户名字段
+          if (condition.fieldKey === 'displayName') {
+            row.user = `${users[i % users.length].id}（${condition.value}）`;
+          } else {
+            row.user = `${condition.value}（用户${i + 1}）`;
+          }
+          break;
+        case 'displayName':
+          row.user = `${users[i % users.length].id}（${condition.value}）`;
+          break;
+        case 'clientIp':
+          row.clientIp = condition.value;
+          break;
+        case 'macAddress':
+          row.macAddress = condition.value;
+          break;
+        case 'terminalName':
+          row.terminal = condition.value;
+          break;
+        case 'terminalId':
+          row.terminal = condition.value;
+          break;
+        case 'terminalAnalysis':
+          row.terminalAnalysis = condition.value;
+          break;
+        case 'userAnalysis':
+          row.userAnalysis = condition.value;
+          break;
+        case 'ipAnalysis':
+          row.ipAnalysis = condition.value;
+          break;
+        case 'loginLocationAnalysis':
+          row.loginLocationAnalysis = condition.value;
+          break;
+        case 'locationAnalysis':
+          row.loginLocationAnalysis = condition.value;
+          break;
+        case 'ipCity':
+          row.ipLocation = `中国大陆-${condition.value}`;
+          break;
+        case 'ipLocation':
+          row.ipLocation = condition.value;
+          break;
+        case 'ipCountry':
+          row.ipLocation = `${condition.value}-深圳`;
+          break;
+        case 'mainType':
+          row.operationType = condition.value;
+          break;
+        case 'operationType':
+          row.operationType = condition.value;
+          break;
+        case 'subType':
+          row.operationType = condition.value;
+          break;
+        case 'riskLevel':
+          row.isSecurityLog = (condition.value === '高危' || condition.value === '严重') ? 'true' : 'false';
+          break;
+        case 'result':
+          row.result = condition.value;
+          break;
+        case 'policyId':
+          row.policyId = condition.value;
+          break;
+        case 'orgPath':
+          row.organization = condition.value;
+          break;
+        default:
+          break;
+      }
+    }
+
+    // 填充未在条件中设置的必填字段
+    if (!row.user) row.user = `${users[i % users.length].id}（${users[i % users.length].name}）`;
+    if (!row.terminal) row.terminal = terminals[i % terminals.length];
+    if (!row.terminalAnalysis) row.terminalAnalysis = '受控终端';
+    if (!row.clientIp) row.clientIp = ips[i % ips.length];
+    if (!row.ipAnalysis) row.ipAnalysis = '内网IP';
+    if (!row.ipLocation) row.ipLocation = `中国大陆-${cities[i % cities.length]}`;
+    if (!row.loginLocationAnalysis) row.loginLocationAnalysis = '常用地点';
+    if (!row.operationType) row.operationType = '系统登录';
+    if (!row.result) row.result = results[i % results.length];
+
+    data.push(row as typeof LOG_DATA[number]);
+  }
+  return data;
+};
+
 // 设计指南内容
 function DesignGuideContent() {
   return (
@@ -521,7 +644,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       const keywordCondition = filterConditions.find(c => c.fieldKey === '__keyword__' && c.value);
       if (completedConditions.length > 0 || keywordCondition) {
         const filteredData = filterTableData(filterConditions, LOG_DATA);
-        setTableData(filteredData);
+        if (filteredData.length > 0) {
+          setTableData(filteredData);
+        } else {
+          setTableData(generateMatchingData(completedConditions));
+        }
       } else {
         setTableData(LOG_DATA_TYPED);
       }
@@ -795,7 +922,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     
     if (completedConditions.length > 0 || keywordCondition) {
       const filteredData = filterTableData(filterConditions, LOG_DATA);
-      setTableData(filteredData);
+      if (filteredData.length > 0) {
+        setTableData(filteredData);
+      } else {
+        setTableData(generateMatchingData(completedConditions));
+      }
     } else {
       setTableData(LOG_DATA_TYPED);
     }
