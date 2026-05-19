@@ -835,6 +835,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
           >
             <div ref={tagsContainerRef} className={cn(
               "flex items-center gap-1 px-2 w-full",
+              filterConditions.length > 0 && "pr-8",
               isSearchFocused
                 ? (needsMultiLine ? "flex-wrap min-h-[32px]" : "flex-wrap max-h-[32px] overflow-hidden")
                 : "flex-nowrap overflow-hidden h-[28px]"
@@ -1068,25 +1069,24 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 }}
                 placeholder={isAiSearchActive ? "" : (filterConditions.length === 0 ? "点击选择筛选条件或直接输入搜索内容，按回车键进行检索" : "")}
                 className={cn(
-                  "h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]",
-                  !isSearchFocused && hiddenTagCount > 0 && "pr-10"
+                  "h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]"
                 )}
               />
-              {/* 清空按钮 */}
-              {filterConditions.length > 0 && (
+            </div>
+              {/* 清空按钮 - 绝对定位，始终在右侧 */}
+              {filterConditions.length > 0 && (isSearchFocused || hiddenTagCount === 0) && (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleClearAll();
                   }}
-                  className="flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] shrink-0"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] z-10"
                   title="清空所有筛选条件"
                 >
                   <X className="w-3 h-3 text-[#6F7785]" />
                 </button>
               )}
-            </div>
-            {/* 隐藏标签计数 - 放在标签容器外部，确保不被overflow-hidden裁剪 */}
+              {/* 隐藏标签计数 - 放在标签容器外部，确保不被overflow-hidden裁剪 */}
             {!isSearchFocused && hiddenTagCount > 0 && (
               <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[12px] text-[#1C6EFF] shrink-0 bg-white pl-2">+{hiddenTagCount}</span>
             )}
