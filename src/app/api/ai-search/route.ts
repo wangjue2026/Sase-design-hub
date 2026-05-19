@@ -289,7 +289,7 @@ export async function POST(request: NextRequest) {
         fieldKey: userCondition.fieldKey,
         fieldLabel: userCondition.fieldLabel,
         fieldType: "input",
-        operator: "contains",
+        operator: "=",
         value: userCondition.value,
       });
     }
