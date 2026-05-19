@@ -841,15 +841,12 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       value={aiSearchInput}
                       onChange={(e) => {
                         setAiSearchInput(e.target.value);
-                        setShowAiSearchGuide(false);
                         if (aiSearchParsedConditions.length > 0) {
                           setAiSearchParsedConditions([]);
                         }
                       }}
                       onFocus={() => {
-                        if (!aiSearchInput.trim()) {
-                          setShowAiSearchGuide(true);
-                        }
+                        setShowAiSearchGuide(true);
                       }}
                       onBlur={() => {
                         setIsAiSearchEditing(false);
