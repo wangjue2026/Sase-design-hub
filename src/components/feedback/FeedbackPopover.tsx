@@ -90,7 +90,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         {/* 1. 满意度评价 */}
         <div>
           <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2">
-            您对&quot;{pageName}&quot;的整体满意度是？<span className="text-[#CF171D] ml-[2px]">*</span>
+            <span className="text-[#CF171D] mr-[2px]">*</span>您对&quot;{pageName}&quot;的整体满意度是？
           </p>
           <div className="flex items-center gap-[4px]">
             {[1, 2, 3, 4, 5].map((star) => {
@@ -150,7 +150,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         {/* 2. 优化建议 */}
         <div>
           <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2">
-            对该规范有什么优化建议吗？<span className="text-[#CF171D] ml-[2px]">*</span>
+            <span className="text-[#CF171D] mr-[2px]">*</span>对该规范有什么优化建议吗？
           </p>
           <textarea
             value={suggestion}
