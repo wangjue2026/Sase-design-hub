@@ -429,6 +429,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   }[]>([]);
   const [hiddenTagCount, setHiddenTagCount] = useState(0);
   const [visibleTagCount, setVisibleTagCount] = useState(filterConditions.length);
+  const [needsMultiLine, setNeedsMultiLine] = useState(false);
   const tagsContainerRef = useRef<HTMLDivElement>(null);
   const keywordInputRef = useRef<HTMLInputElement>(null);
   const keywordDropdownRef = useRef<HTMLDivElement>(null);
@@ -545,9 +546,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
 
   // Measure visible tag count when focused (all tags rendered), use result when blurred
   useEffect(() => {
-    if (filterConditions.length === 0) {
+    if (filterConditions.length === 0 && !isAiSearchActive) {
       setVisibleTagCount(0);
       setHiddenTagCount(0);
+      setNeedsMultiLine(false);
       return;
     }
     // Only measure when all tags are rendered (focused mode)
@@ -560,14 +562,19 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       if (tags.length === 0) {
         setVisibleTagCount(0);
         setHiddenTagCount(0);
+        setNeedsMultiLine(false);
         return;
       }
       let visCount = 0;
+      let hasMultiLine = false;
       const firstRowTop = tags.length > 0 ? (tags[0] as HTMLElement).offsetTop : 0;
       tags.forEach((tag) => {
         const el = tag as HTMLElement;
-        // Only count tags on the first row
-        if (el.offsetTop > firstRowTop + 4) return;
+        // Check if any tag wraps to second line
+        if (el.offsetTop > firstRowTop + 4) {
+          hasMultiLine = true;
+          return;
+        }
         const tagRight = el.offsetLeft + el.offsetWidth;
         // Reserve space: input min-width, clear button, +N indicator
         if (tagRight <= containerWidth - 120) {
@@ -577,6 +584,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       const hidden = filterConditions.length - visCount;
       setVisibleTagCount(visCount);
       setHiddenTagCount(hidden > 0 ? hidden : 0);
+      setNeedsMultiLine(hasMultiLine);
     };
     // Double rAF to ensure layout is complete after all tags render
     requestAnimationFrame(() => {
@@ -826,7 +834,9 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
           >
             <div ref={tagsContainerRef} className={cn(
               "flex items-center gap-1 px-2 w-full",
-              isSearchFocused ? "flex-wrap min-h-[32px]" : "flex-nowrap overflow-hidden h-[28px]"
+              isSearchFocused
+                ? (needsMultiLine ? "flex-wrap min-h-[32px]" : "flex-nowrap h-[32px]")
+                : "flex-nowrap overflow-hidden h-[28px]"
             )}>
               {isAiSearchActive && (
                 <div
