@@ -179,13 +179,13 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         <div className="flex justify-center gap-3 pt-1">
           <button
             onClick={handleConfirm}
-            className="h-[32px] px-[20px] text-[13px] font-semibold text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
+            className="h-[32px] w-[120px] text-[13px] font-semibold text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
           >
             确定
           </button>
           <button
             onClick={onClose}
-            className="h-[32px] px-[20px] text-[13px] text-[#6F7785] bg-[#F7F9FC] border border-[#D3D7DE] rounded-[2px] hover:bg-[#EDF1F7] transition-colors"
+            className="h-[32px] w-[120px] text-[13px] text-[#6F7785] bg-[#F7F9FC] border border-[#D3D7DE] rounded-[2px] hover:bg-[#EDF1F7] transition-colors"
           >
             取消
           </button>
