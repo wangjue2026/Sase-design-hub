@@ -558,7 +558,6 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     const measureVisible = () => {
       const container = tagsContainerRef.current;
       if (!container) return;
-      const containerWidth = container.clientWidth;
       const tags = container.querySelectorAll('[data-filter-tag]');
       if (tags.length === 0) {
         setVisibleTagCount(0);
@@ -571,14 +570,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       const firstRowTop = tags.length > 0 ? (tags[0] as HTMLElement).offsetTop : 0;
       tags.forEach((tag) => {
         const el = tag as HTMLElement;
-        // Check if any tag wraps to second line
         if (el.offsetTop > firstRowTop + 4) {
           hasMultiLine = true;
-          return;
-        }
-        const tagRight = el.offsetLeft + el.offsetWidth;
-        // Reserve space: input min-width, clear button, +N indicator
-        if (tagRight <= containerWidth - 120) {
+        } else {
+          // Tags on the first row are visible in unfocused mode
           visCount++;
         }
       });
