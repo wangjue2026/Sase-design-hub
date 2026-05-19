@@ -1498,23 +1498,23 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
               <div className="p-4">
                 <div className="text-[12px] text-[#454C59] mb-3">AI 已解析以下筛选条件：</div>
-                <div className="bg-[#F7F9FC] rounded-[2px] p-3 space-y-2">
+                <div className="flex flex-wrap gap-2">
                   {aiSearchParsedConditions.map((cond, index) => (
-                    <div key={index} className="flex items-center gap-2 text-[12px]">
-                      <span className="text-[#1C6EFF] font-semibold">{cond.fieldLabel}</span>
+                    <div key={index} className="inline-flex items-center gap-1.5 bg-[#F7F9FC] border border-[#E1E5EB] rounded-[2px] px-2.5 py-1.5 text-[12px]">
+                      <span className="text-[#1C6EFF]">{cond.fieldLabel}</span>
                       <span className="text-[#6F7785]">{getOperatorDisplayLabel(cond.operator)}</span>
-                      <span className="text-[#2F3540] font-semibold">{cond.value || (cond.operator === 'is null' ? '为空' : cond.operator === 'is not null' ? '不为空' : '')}</span>
+                      <span className="text-[#2F3540]">{cond.value || (cond.operator === 'is null' ? '为空' : cond.operator === 'is not null' ? '不为空' : '')}</span>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-end gap-2 mt-3">
+                <div className="flex items-center justify-end gap-2 mt-4">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       handleAiSearchCancel();
                     }}
                     onMouseDown={(e) => e.stopPropagation()}
-                    className="px-3 py-1 text-[12px] text-[#6F7785] border border-[#D3D7DE] rounded-[2px] hover:bg-[#F7F9FC] transition-colors"
+                    className="px-3 py-1.5 text-[12px] text-[#6F7785] border border-[#D3D7DE] rounded-[2px] hover:bg-[#F7F9FC] transition-colors"
                   >
                     取消
                   </button>
@@ -1524,7 +1524,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       handleAiSearchConfirm();
                     }}
                     onMouseDown={(e) => e.stopPropagation()}
-                    className="px-3 py-1 text-[12px] text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#1458CC] transition-colors"
+                    className="px-3 py-1.5 text-[12px] text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#1458CC] transition-colors"
                   >
                     确认应用
                   </button>
