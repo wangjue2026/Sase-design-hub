@@ -1449,10 +1449,20 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
               <div className="p-4">
                 <div className="text-[12px] text-[#454C59] mb-3">描述查询需求，AI 智能匹配筛选条件，如：</div>
-                <div className="bg-[#F7F9FC] rounded-[2px] p-3 space-y-2">
-                  <div className="text-[12px] text-[#2F3540]">所有高风险且访问成功的记录</div>
-                  <div className="text-[12px] text-[#2F3540]">某部门是否存在异常时间登录的记录</div>
-                  <div className="text-[12px] text-[#2F3540]">UEM授权准入认证失败的记录</div>
+                <div className="bg-[#F7F9FC] rounded-[2px] p-3 space-y-1">
+                  {['所有高风险且访问成功的记录', '某部门是否存在异常时间登录的记录', 'UEM授权准入认证失败的记录'].map((example) => (
+                    <div
+                      key={example}
+                      className="text-[12px] text-[#2F3540] px-2 py-1.5 rounded-[2px] cursor-pointer hover:bg-[#EDF1F7] hover:text-[#1C6EFF] transition-colors"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setAiSearchInput(example);
+                        setIsAiSearchEditing(true);
+                        handleAiSearchSubmit(example);
+                      }}
+                    >{example}</div>
+                  ))}
                 </div>
               </div>
             </div>
