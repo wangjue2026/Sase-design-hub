@@ -579,33 +579,38 @@ function matchScenario(query: string): { scenario: string | null; extraCondition
   const extraConditions: RecognizedCondition[] = [];
 
   if (matchedScenario) {
-    // 场景已匹配，提取剩余文本中的条件
-    let remaining = query;
-    // 移除场景关键词
-    const scenarioKeywords: string[] = [];
+    // 场景已匹配，只从场景关键词之前的文本中提取额外条件
+    // 场景关键词之后的文本是场景描述，不需要解析
+    const scenarioFieldKeys = SCENARIO_MAP[matchedScenario].map((c) => c.fieldKey);
+
+    // 收集所有场景相关关键词，找到它们在query中的最早位置
+    const allScenarioKeywords: string[] = [];
     for (const scenarioKey of Object.keys(SCENARIO_MAP)) {
-      scenarioKeywords.push(scenarioKey);
+      allScenarioKeywords.push(scenarioKey);
     }
     for (const rule of KEYWORD_RULES) {
-      scenarioKeywords.push(...rule.keywords);
+      allScenarioKeywords.push(...rule.keywords);
     }
-    scenarioKeywords.sort((a, b) => b.length - a.length);
-    for (const kw of scenarioKeywords) {
-      remaining = remaining.replace(new RegExp(kw, "g"), " ");
-    }
-    for (const suffix of ["场景", "攻击", "行为"]) {
-      remaining = remaining.replace(new RegExp(suffix, "g"), " ");
-    }
-    // 移除介词/虚词
-    remaining = removeStopWords(remaining);
-    remaining = remaining.trim();
 
-    if (remaining) {
-      // 对剩余文本进行内容识别
-      const parts = remaining.split(/[\s,，、;；]+/).filter((p) => p.trim().length > 0);
+    let earliestIndex = query.length;
+    for (const kw of allScenarioKeywords) {
+      const idx = query.indexOf(kw);
+      if (idx !== -1 && idx < earliestIndex) {
+        earliestIndex = idx;
+      }
+    }
+
+    // 只取场景关键词之前的文本
+    let beforeScenario = query.substring(0, earliestIndex).trim();
+    // 移除末尾的冒号/连接词
+    beforeScenario = beforeScenario.replace(/[：:，,、]$/, "").trim();
+
+    if (beforeScenario) {
+      beforeScenario = removeStopWords(beforeScenario).trim();
+      const parts = beforeScenario.split(/[\s,，、;；]+/).filter((p) => p.trim().length > 0);
       for (const part of parts) {
         const cond = recognizeContent(part.trim());
-        if (cond) {
+        if (cond && !scenarioFieldKeys.includes(cond.fieldKey)) {
           extraConditions.push(cond);
         }
       }
