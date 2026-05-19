@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { TOP_NAV_ITEMS } from '@/config/menu/menu-config';
 import LoginDialog from '@/components/auth/LoginDialog';
 import ConfirmDialog from '@/components/auth/ConfirmDialog';
-import FeedbackPopover from '@/components/feedback/FeedbackPopover';
+
 
 // 一级导航图标映射
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -38,8 +38,6 @@ export default function Header({ activeNav, onNavChange, pageName = '' }: Header
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const feedbackRef = useRef<HTMLDivElement>(null);
   const isHome = activeNav === 'home';
 
   // 检查登录状态
@@ -65,9 +63,6 @@ export default function Header({ activeNav, onNavChange, pageName = '' }: Header
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setShowUserDropdown(false);
-      }
-      if (feedbackRef.current && !feedbackRef.current.contains(e.target as Node)) {
-        setShowFeedback(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -207,27 +202,6 @@ export default function Header({ activeNav, onNavChange, pageName = '' }: Header
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
             />
           </svg>
-        </div>
-
-        {/* Feedback Button */}
-        <div className="relative" ref={feedbackRef}>
-          <button
-            onClick={() => setShowFeedback(!showFeedback)}
-            className={cn(
-              'flex items-center gap-1 px-2 py-1 rounded text-[13px] font-medium transition-colors',
-              isHome ? 'text-[#4FA1FF] hover:bg-white/10' : 'text-[#1C6EFF] hover:bg-[#EDF1F7]'
-            )}
-          >
-            <img src="/feedback-icon.svg" alt="反馈" width={16} height={16} className="inline-block" />
-            <span>建议反馈</span>
-          </button>
-
-          {showFeedback && (
-            <FeedbackPopover
-              pageName={pageName}
-              onClose={() => setShowFeedback(false)}
-            />
-          )}
         </div>
 
         {/* User Area */}

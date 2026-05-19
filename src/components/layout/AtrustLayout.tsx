@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import Header from './Header';
 import Sider from './Sider';
+import FeedbackPopover from '@/components/feedback/FeedbackPopover';
 
 // 页面组件直接导入
 import HomePage from '@/components/pages/HomePage';
@@ -38,6 +39,10 @@ export default function AtrustLayout() {
 
   // 是否显示侧边栏
   const showSider = activeNav === 'ui-component' || activeNav === 'experience-guide';
+
+  // 反馈浮层状态
+  const [showFeedback, setShowFeedback] = useState(false);
+  const feedbackBtnRef = useRef<HTMLDivElement>(null);
 
   // 侧边栏配置
   const siderConfig = useMemo(() => {
@@ -125,10 +130,35 @@ export default function AtrustLayout() {
         )}
 
         {/* 内容区域 */}
-        <main className="flex-1 overflow-hidden">
+        <main className="flex-1 overflow-hidden relative">
           <div className={showSider && activeNav === 'ui-component' ? 'h-full p-4' : 'h-full'}>
             {mainContent}
           </div>
+
+          {/* 建议反馈按钮 - 组件页面右上角 */}
+          {(activeNav === 'ui-component' || activeNav === 'experience-guide' || activeNav === 'business-rule') && (
+            <div ref={feedbackBtnRef} className="absolute top-4 right-4 z-40">
+              <button
+                onClick={() => setShowFeedback(!showFeedback)}
+                className="flex items-center gap-1 px-3 h-[32px] text-[13px] text-[#1C6EFF] bg-white border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:bg-[#F0F6FF] transition-colors"
+              >
+                <img src="/feedback-icon.svg" alt="反馈" className="w-[14px] h-[14px]" />
+                建议反馈
+              </button>
+              {showFeedback && (
+                <FeedbackPopover
+                  pageName={
+                    activeNav === 'ui-component'
+                      ? UI_COMPONENT_MENU_ITEMS.find(i => i.key === lastComponentKey)?.label || 'UI组件'
+                      : activeNav === 'experience-guide'
+                        ? EXPERIENCE_GUIDE_MENU_ITEMS.find(i => i.key === lastExpKey)?.label || '体验指南'
+                        : '业务规范'
+                  }
+                  onClose={() => setShowFeedback(false)}
+                />
+              )}
+            </div>
+          )}
         </main>
       </div>
     </div>
