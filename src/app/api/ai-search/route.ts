@@ -452,6 +452,36 @@ function recognizeContent(text: string): RecognizedCondition | null {
   return null;
 }
 
+// ==================== 中文介词/虚词过滤 ====================
+
+// 需要从用户输入中移除的介词、连词、助词等虚词
+// 这些词仅起连接作用，不包含有效筛选信息
+const CHINESE_STOP_WORDS = [
+  // 介词
+  "在", "从", "到", "用", "以", "于", "对", "向", "被", "把", "给", "自",
+  // 连词
+  "跟", "和", "与", "及", "或", "并且", "而且", "但是", "不过", "然而",
+  // 助词
+  "的", "了", "着", "过", "地", "得",
+  // 系动词/副词
+  "是", "也", "都", "还", "又", "再", "就", "才", "已", "将", "会", "能", "可", "该", "应", "需",
+  // 语气词
+  "呢", "吗", "吧", "啊", "哦", "嗯",
+  // 其他常见连接词
+  "中", "里", "上", "下", "内", "外", "时", "后", "前",
+];
+
+// 移除文本中的中文介词/虚词，保留有效信息
+function removeStopWords(text: string): string {
+  let result = text;
+  // 先移除较长的词（如"并且"、"而且"），再移除单字
+  const sorted = [...CHINESE_STOP_WORDS].sort((a, b) => b.length - a.length);
+  for (const word of sorted) {
+    result = result.replace(new RegExp(word, "g"), " ");
+  }
+  return result;
+}
+
 // ==================== 多段内容拆分识别 ====================
 
 // 将用户输入拆分为多段并逐一识别
@@ -498,8 +528,9 @@ function splitAndRecognize(query: string): RecognizedCondition[] {
     remaining = remaining.replace(new RegExp(suffix, "g"), " ");
   }
 
-  // 3. 按"的行为"、空格、逗号等拆分剩余文本
+  // 3. 移除介词/虚词，再按"的行为"、空格、逗号等拆分剩余文本
   remaining = remaining.replace(/的?行为/g, " ");
+  remaining = removeStopWords(remaining);
   const parts = remaining.split(/[\s,，、;；]+/).filter((p) => p.trim().length > 0);
 
   for (const part of parts) {
@@ -562,9 +593,11 @@ function matchScenario(query: string): { scenario: string | null; extraCondition
     for (const kw of scenarioKeywords) {
       remaining = remaining.replace(new RegExp(kw, "g"), " ");
     }
-    for (const suffix of ["场景", "攻击", "的", "行为"]) {
+    for (const suffix of ["场景", "攻击", "行为"]) {
       remaining = remaining.replace(new RegExp(suffix, "g"), " ");
     }
+    // 移除介词/虚词
+    remaining = removeStopWords(remaining);
     remaining = remaining.trim();
 
     if (remaining) {
