@@ -421,6 +421,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
   const aiSearchInputRef = useRef<HTMLInputElement>(null);
   const [aiSearchLoading, setAiSearchLoading] = useState(false);
   const [aiSearchNoResult, setAiSearchNoResult] = useState(false);
+  const [aiSearchConfirmPending, setAiSearchConfirmPending] = useState(false);
   const [aiSearchParsedConditions, setAiSearchParsedConditions] = useState<{
     fieldKey: string;
     fieldLabel: string;
@@ -493,6 +494,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     setAiSearchParsedConditions([]);
     setShowAiSearchGuide(false);
     setIsSearchFocused(true);
+    // 标记需要触发搜索
+    setAiSearchConfirmPending(true);
   }, [aiSearchParsedConditions]);
 
   // AI搜索 - 取消
@@ -507,6 +510,24 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
       aiSearchInputRef.current.focus();
     }
   }, [isAiSearchActive, isAiSearchEditing]);
+
+  // AI搜索确认后触发搜索
+  useEffect(() => {
+    if (aiSearchConfirmPending && filterConditions.length > 0) {
+      setAiSearchConfirmPending(false);
+      const completedConditions = filterConditions.filter(c =>
+        c.fieldKey && c.operator && (c.value || c.operator === 'is null' || c.operator === 'is not null')
+      );
+      const keywordCondition = filterConditions.find(c => c.fieldKey === '__keyword__' && c.value);
+      if (completedConditions.length > 0 || keywordCondition) {
+        const filteredData = filterTableData(filterConditions, LOG_DATA);
+        setTableData(filteredData);
+      } else {
+        setTableData(LOG_DATA_TYPED);
+      }
+      setCurrentPage(1);
+    }
+  }, [aiSearchConfirmPending, filterConditions]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -646,6 +667,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
     setIsAiSearchEditing(true);
     setShowAiSearchGuide(false);
     setAiSearchInput('');
+    setAiSearchConfirmPending(false);
     setAiSearchParsedConditions([]);
     setAiSearchLoading(false);
   }, []);
