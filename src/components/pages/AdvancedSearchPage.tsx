@@ -836,7 +836,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             <div ref={tagsContainerRef} className={cn(
               "flex items-center gap-1 px-2 w-full",
               isSearchFocused
-                ? (needsMultiLine ? "flex-wrap min-h-[32px]" : "flex-nowrap h-[32px]")
+                ? (needsMultiLine ? "flex-wrap min-h-[32px]" : "flex-wrap max-h-[32px] overflow-hidden")
                 : "flex-nowrap overflow-hidden h-[28px]"
             )}>
               {isAiSearchActive && (
