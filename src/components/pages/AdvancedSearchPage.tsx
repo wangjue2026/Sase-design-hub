@@ -971,8 +971,8 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 setShowAdvancedFilter(true);
                 setShowSearchSuggestions(false);
               }
-              // 只在输入框未聚焦时才聚焦，避免点击输入框内部时光标跳到末尾
-              if (document.activeElement !== keywordInputRef.current) {
+              // 只在输入框未聚焦且没有激活的筛选标签输入时才聚焦主输入框
+              if (document.activeElement !== keywordInputRef.current && !activeConditionId) {
                 setTimeout(() => keywordInputRef.current?.focus(), 0);
               }
             }}
@@ -1146,7 +1146,10 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                             setActiveConditionId(condition.id);
                             setShowOperatorDropdown(false);
                           }}
-                          className="cursor-pointer text-[12px] text-[#2F3540] whitespace-nowrap"
+                          className={cn(
+                            "cursor-pointer text-[12px] whitespace-nowrap",
+                            condition.value ? "text-[#2F3540]" : "text-[#A1A7B3]"
+                          )}
                         >
                           {condition.value || "请输入"}
                         </span>
@@ -1307,7 +1310,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                         };
                         setFilterConditions(prev => [...prev, newTag]);
                         setShowAdvancedFilter(false);
-                        setTimeout(() => keywordInputRef.current?.focus(), 0);
+                        setActiveConditionId(newTag.id);
                       }}
                     >
                       {option.label}
