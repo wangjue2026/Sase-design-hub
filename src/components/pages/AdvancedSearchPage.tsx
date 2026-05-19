@@ -1459,11 +1459,11 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
             <div className="absolute top-full left-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50" style={{ width: '100%' }}>
               <div className="p-4">
                 <div className="text-[12px] text-[#454C59] mb-3">描述查询需求，AI 智能匹配筛选条件，如：</div>
-                <div className="bg-[#F7F9FC] rounded-[2px] p-3 space-y-1">
+                <div className="space-y-2">
                   {['所有高风险且访问成功的记录', '某部门是否存在异常时间登录的记录', 'UEM授权准入认证失败的记录'].map((example) => (
                     <div
                       key={example}
-                      className="text-[12px] text-[#2F3540] px-2 py-1.5 rounded-[2px] cursor-pointer hover:bg-[#EDF1F7] hover:text-[#1C6EFF] transition-colors"
+                      className="flex items-center justify-between bg-[#F7F9FC] px-3 py-2.5 rounded-[2px] cursor-pointer hover:bg-[#EDF1F7] transition-colors group"
                       onMouseDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1471,7 +1471,12 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                         setIsAiSearchEditing(true);
                         handleAiSearchSubmit(example);
                       }}
-                    >{example}</div>
+                    >
+                      <span className="text-[12px] text-[#2F3540] group-hover:text-[#1C6EFF] transition-colors">{example}</span>
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="shrink-0 ml-2 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors">
+                        <path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
                   ))}
                 </div>
               </div>
