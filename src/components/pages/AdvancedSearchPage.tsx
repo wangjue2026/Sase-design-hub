@@ -108,7 +108,7 @@ const FILTER_CATEGORIES = [
       { key: 'terminalName', label: '终端名称', fieldKey: 'src.dvc.hostname', type: 'input' },
       { key: 'macAddress', label: 'MAC地址', fieldKey: 'src.dvc.mac', type: 'input' },
       { key: 'terminalId', label: '终端标识', fieldKey: 'src.dvc.id', type: 'input' },
-      { key: 'terminalAnalysis', label: '终端标签', fieldKey: 'src.dvc.tags', type: 'select', options: ['受控终端', '非受控终端', '测试设备', '访客设备'], defaultSelected: true },
+      { key: 'terminalAnalysis', label: '终端分析', fieldKey: 'src.dvc.tags', type: 'select', options: ['首次登录终端', '常用终端', '非受控终端', '测试设备', '访客设备'], defaultSelected: true },
     ],
   },
   {
@@ -117,6 +117,7 @@ const FILTER_CATEGORIES = [
       { key: 'clientIp', label: '源IP地址', fieldKey: 'src.ip', type: 'input' },
       { key: 'ipAnalysis', label: 'IP标签', fieldKey: 'src.ipTags', type: 'select', options: ['内网IP', '办公网IP', 'VPN用户', '离职员工'], defaultSelected: true },
       { key: 'ipLocation', label: 'IP归属地', fieldKey: 'src.geo._addr', type: 'input' },
+      { key: 'locationAnalysis', label: '登录归属地分析', fieldKey: 'src.loginGeo.tags', type: 'select', options: ['首次登录地点', '常用地点', '异地', '境外'], defaultSelected: true },
       { key: 'ipCountry', label: '国家/地区', fieldKey: 'src.geo.country', type: 'select', options: ['中国大陆', '中国香港', '美国', '新加坡', '日本'], defaultSelected: true },
       { key: 'ipCity', label: '城市位置', fieldKey: 'src.geo.city', type: 'select', options: ['深圳', '北京', '上海', '广州', '杭州'], defaultSelected: true },
     ],
@@ -125,7 +126,7 @@ const FILTER_CATEGORIES = [
     title: '操作行为与目标',
     fields: [
       { key: 'mainType', label: '主操作类型', fieldKey: 'event.mainType', type: 'select', options: ['文件操作', '系统登录', '配置变更', '网络访问'], defaultSelected: true },
-      { key: 'subType', label: '子操作类型', fieldKey: 'event.subType', type: 'select', options: ['文件下载', '文件上传', '文件删除', '远程登录', '策略修改'], defaultSelected: true },
+      { key: 'subType', label: '操作子类型', fieldKey: 'event.subType', type: 'select', options: ['首次认证爆破', '持续认证爆破', '访问蜜罐', '登录', '文件下载', '文件上传', '文件删除', '远程登录', '策略修改'], defaultSelected: true },
       { key: 'targetType', label: '目标对象类型', fieldKey: 'target.type', type: 'input' },
       { key: 'targetName', label: '目标对象名称', fieldKey: 'target.name', type: 'input' },
       { key: 'targetId', label: '目标对象ID', fieldKey: 'target.id', type: 'input' },
@@ -140,7 +141,7 @@ const MORE_FILTER_CATEGORIES = [
     fields: [
       { key: 'riskLevel', label: '风险等级', fieldKey: 'security.riskLevel', type: 'select', options: ['严重', '高危', '中危', '低危', '提示'] },
       { key: 'isRisk', label: '安全标记', fieldKey: '_isRisk', type: 'select', options: ['是', '否'] },
-      { key: 'result', label: '操作结果', fieldKey: 'event.result', type: 'select', options: ['成功', '失败', '部分成功', '已阻断'] },
+      { key: 'result', label: '结果', fieldKey: 'event.result', type: 'select', options: ['成功', '失败', '部分成功', '已阻断'] },
     ],
   },
   {
@@ -1460,7 +1461,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               <div className="p-4">
                 <div className="text-[12px] text-[#454C59] mb-3">描述查询需求，AI 智能匹配筛选条件，如：</div>
                 <div className="space-y-2">
-                  {['所有高风险且访问成功的记录', '某部门是否存在异常时间登录的记录', 'UEM授权准入认证失败的记录'].map((example) => (
+                  {['爆破攻击场景：首个终端、首个地点爆破1次后登录成功', '终端失陷场景：常用终端、常用地点访问蜜罐应用', '账号失陷场景：首个终端、首个地点正常登录上线', '出差场景：常用终端、首个地点正常登录上线'].map((example) => (
                     <div
                       key={example}
                       className="flex items-center justify-between bg-[#F7F9FC] px-3 py-2.5 rounded-[2px] cursor-pointer hover:bg-[#EDF1F7] transition-colors group"
