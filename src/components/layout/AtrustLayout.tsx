@@ -110,7 +110,7 @@ export default function AtrustLayout() {
   return (
     <div className="h-screen flex flex-col bg-[#F3F4F6]">
       {/* 顶部导航栏 */}
-      <Header activeNav={activeNav} onNavChange={handleNavChange} />
+      <Header activeNav={activeNav} onNavChange={handleNavChange} pageName={activeNav === 'home' ? '首页' : activeNav === 'experience-guide' ? '体验指南' : activeNav === 'business-rule' ? '业务规范' : activeNav === 'ui-component' ? 'UI组件' : activeNav === 'tools-resource' ? '工具与资源' : 'SASE Design Hub'} />
 
       {/* 主内容区 */}
       <div className="flex-1 flex overflow-hidden">
