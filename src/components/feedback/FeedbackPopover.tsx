@@ -176,7 +176,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         </div>
 
         {/* 按钮 */}
-        <div className="flex justify-center gap-3 pt-1">
+        <div className="flex justify-end gap-3 pt-1">
           <button
             onClick={handleConfirm}
             className="h-[32px] w-[120px] text-[13px] font-semibold text-white bg-[#1C6EFF] rounded-[2px] hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
