@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import FeedbackPopover from '@/components/feedback/FeedbackPopover';
 
 export interface TabItem {
   value: string;
@@ -22,6 +23,9 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
   const [isScrolled, setIsScrolled] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement | null>(null);
+
+  // 反馈浮层状态
+  const [showFeedback, setShowFeedback] = useState(false);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -70,10 +74,29 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
           isScrolled && "shadow-[0_1px_0_0_#E1E5EB]"
         )}
       >
-        {/* 标题 */}
-        <h1 className="text-[16px] font-semibold text-[#2F3540] leading-[24px]">
-          {title}
-        </h1>
+        {/* 标题行 - 标题左对齐，反馈按钮右对齐 */}
+        <div className="flex items-center justify-between">
+          <h1 className="text-[16px] font-semibold text-[#2F3540] leading-[24px]">
+            {title}
+          </h1>
+
+          {/* 建议反馈按钮 - 无边框，图标+文字，距右边缘12px */}
+          <div className="relative" style={{ marginRight: '-4px' }}>
+            <button
+              onClick={() => setShowFeedback(!showFeedback)}
+              className="flex items-center gap-1 h-[24px] text-[13px] text-[#1C6EFF] hover:text-[#4FA1FF] active:text-[#1458CC] transition-colors cursor-pointer bg-transparent border-none outline-none"
+            >
+              <img src="/feedback-icon.svg" alt="反馈" className="w-[14px] h-[14px]" />
+              建议反馈
+            </button>
+            {showFeedback && (
+              <FeedbackPopover
+                pageName={title}
+                onClose={() => setShowFeedback(false)}
+              />
+            )}
+          </div>
+        </div>
 
         {/* 描述文案 - 滚动时隐藏 */}
         <div className={cn(
