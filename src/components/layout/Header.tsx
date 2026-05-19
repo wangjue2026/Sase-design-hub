@@ -254,7 +254,7 @@ export default function Header({ activeNav, onNavChange, pageName = '' }: Header
             className={cn(
               'h-8 px-4 text-[13px] font-medium rounded-[2px] transition-colors',
               isHome
-                ? 'bg-white/15 text-white hover:bg-white/25 active:bg-white/10'
+                ? 'bg-white/15 text-[#2F3540] hover:bg-white/25 active:bg-white/10'
                 : 'bg-[#EDF1F7] text-[#2F3540] hover:bg-[#D3D7DE] active:bg-[#B8BCC4]'
             )}
           >
