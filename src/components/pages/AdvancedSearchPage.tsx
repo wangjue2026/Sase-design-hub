@@ -922,7 +922,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                       activeConditionId === condition.id ? "border-[#1C6EFF]" : "border-[#D3D7DE]"
                     )}
                   >
-                    <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}:</span>
+                    <span className="px-2 text-[#2F3540] whitespace-nowrap">{condition.fieldLabel}</span>
                     {condition.operator && (
                       <span
                         onClick={(e) => {
