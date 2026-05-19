@@ -12,6 +12,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
   const [hoverRating, setHoverRating] = useState(0);
   const [suggestion, setSuggestion] = useState('');
   const [name, setName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   // 点击外部关闭
@@ -68,6 +69,8 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
   };
 
   const handleConfirm = () => {
+    setSubmitted(true);
+    if (rating === 0 || !suggestion.trim()) return;
     // TODO: 提交反馈数据到后端
     console.log('Feedback submitted:', { pageName, rating, suggestion, name });
     onClose();
@@ -87,7 +90,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         {/* 1. 满意度评价 */}
         <div>
           <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2">
-            您对&quot;{pageName}&quot;的整体满意度是？
+            您对&quot;{pageName}&quot;的整体满意度是？<span className="text-[#CF171D] ml-[2px]">*</span>
           </p>
           <div className="flex items-center gap-[4px]">
             {[1, 2, 3, 4, 5].map((star) => {
@@ -139,12 +142,15 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
               </span>
             )}
           </div>
+          {submitted && rating === 0 && (
+            <p className="text-[12px] text-[#CF171D] leading-[20px] mt-1">请选择满意度评分</p>
+          )}
         </div>
 
         {/* 2. 优化建议 */}
         <div>
           <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2">
-            对该规范有什么优化建议吗？
+            对该规范有什么优化建议吗？<span className="text-[#CF171D] ml-[2px]">*</span>
           </p>
           <textarea
             value={suggestion}
@@ -152,6 +158,9 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
             placeholder="请输入您的优化建议..."
             className="w-full h-[80px] px-3 py-2 text-[13px] text-[#2F3540] leading-[21px] bg-[#F7F9FC] border border-[#D3D7DE] rounded-[2px] resize-none outline-none focus:border-[#1C6EFF] focus:shadow-[0_0_0_2px_rgba(28,110,255,0.1)] placeholder:text-[#A1A7B3]"
           />
+          {submitted && !suggestion.trim() && (
+            <p className="text-[12px] text-[#CF171D] leading-[20px] mt-1">请输入优化建议</p>
+          )}
         </div>
 
         {/* 3. 姓名 */}
