@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
 
 interface FeedbackPopoverProps {
   pageName: string;
@@ -51,6 +50,13 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
 
   const displayRating = hoverRating || rating;
 
+  // 获取某颗星的填充比例：0 / 0.5 / 1
+  const getStarFill = (star: number): number => {
+    if (displayRating >= star) return 1;
+    if (displayRating >= star - 0.5) return 0.5;
+    return 0;
+  };
+
   const handleStarClick = (star: number, isHalf: boolean) => {
     const value = isHalf ? star - 0.5 : star;
     setRating(value);
@@ -83,39 +89,53 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
           <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2">
             您对&quot;{pageName}&quot;的整体满意度是？
           </p>
-          <div className="flex items-center gap-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <div key={star} className="relative w-[28px] h-[28px] cursor-pointer">
-                {/* 左半星 */}
-                <div
-                  className="absolute inset-0 w-1/2 overflow-hidden"
-                  onMouseEnter={() => handleStarHover(star, true)}
-                  onMouseLeave={() => setHoverRating(0)}
-                  onClick={() => handleStarClick(star, true)}
-                >
-                  <StarIcon
-                    filled={displayRating >= star - 0.5}
-                    size={28}
+          <div className="flex items-center gap-[4px]">
+            {[1, 2, 3, 4, 5].map((star) => {
+              const fill = getStarFill(star);
+              return (
+                <div key={star} className="relative w-[28px] h-[28px] cursor-pointer">
+                  {/* 左半星点击区域 */}
+                  <div
+                    className="absolute inset-0 w-1/2 z-10"
+                    onMouseEnter={() => handleStarHover(star, true)}
+                    onMouseLeave={() => setHoverRating(0)}
+                    onClick={() => handleStarClick(star, true)}
                   />
-                </div>
-                {/* 右半星 */}
-                <div
-                  className="absolute inset-0 w-1/2 overflow-hidden"
-                  style={{ left: '50%' }}
-                  onMouseEnter={() => handleStarHover(star, false)}
-                  onMouseLeave={() => setHoverRating(0)}
-                  onClick={() => handleStarClick(star, false)}
-                >
-                  <StarIcon
-                    filled={displayRating >= star}
-                    size={28}
+                  {/* 右半星点击区域 */}
+                  <div
+                    className="absolute inset-0 w-1/2 z-10"
+                    style={{ left: '50%' }}
+                    onMouseEnter={() => handleStarHover(star, false)}
+                    onMouseLeave={() => setHoverRating(0)}
+                    onClick={() => handleStarClick(star, false)}
                   />
+                  {/* 星星视觉：灰色底 + 金色clipPath填充 */}
+                  <svg width="28" height="28" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <clipPath id={`star-clip-${star}`}>
+                        <rect x="0" y="0" width={24 * fill} height="24" />
+                      </clipPath>
+                    </defs>
+                    {/* 灰色底星 */}
+                    <path
+                      d="M12 2L14.9 8.6L22 9.3L16.8 14L18.2 21L12 17.3L5.8 21L7.2 14L2 9.3L9.1 8.6L12 2Z"
+                      fill="#D3D7DE"
+                    />
+                    {/* 金色填充（按比例裁剪） */}
+                    {fill > 0 && (
+                      <path
+                        d="M12 2L14.9 8.6L22 9.3L16.8 14L18.2 21L12 17.3L5.8 21L7.2 14L2 9.3L9.1 8.6L12 2Z"
+                        fill="#F5A623"
+                        clipPath={`url(#star-clip-${star})`}
+                      />
+                    )}
+                  </svg>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {displayRating > 0 && (
               <span className="ml-2 text-[12px] text-[#6F7785] leading-[20px]">
-                {getRatingLabel(displayRating)}
+                {displayRating}分 {getRatingLabel(displayRating)}
               </span>
             )}
           </div>
@@ -163,20 +183,5 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         </div>
       </div>
     </div>
-  );
-}
-
-/** 星星图标组件 */
-function StarIcon({ filled, size }: { filled: boolean; size: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={filled ? '#F5A623' : '#D3D7DE'}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M12 2L14.9 8.6L22 9.3L16.8 14L18.2 21L12 17.3L5.8 21L7.2 14L2 9.3L9.1 8.6L12 2Z" />
-    </svg>
   );
 }
