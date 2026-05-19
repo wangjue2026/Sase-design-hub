@@ -493,7 +493,7 @@ const generateMatchingData = (conditions: FilterCondition[], count: number = 5):
     if (!row.operationType) row.operationType = '系统登录';
     if (!row.result) row.result = results[i % results.length];
 
-    data.push(row as typeof LOG_DATA[number]);
+    data.push(row as unknown as typeof LOG_DATA[number]);
   }
   return data;
 };
