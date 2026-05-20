@@ -17,10 +17,13 @@ interface DesignGuideViewerProps {
  * 设计指南查看器
  * 优先从 API 加载自定义上传的 SVG 内容，若无则 fallback 到默认静态 SVG 或 children
  * 监听 design-guide-updated 事件自动刷新
+ *
+ * 渲染策略：先立即展示默认内容（children/defaultSrc），API 返回后若存在自定义 SVG 则替换。
+ * 避免加载期间页面空白。
  */
 export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计指南', children }: DesignGuideViewerProps) {
   const [customSvg, setCustomSvg] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [checked, setChecked] = useState(false);
 
   const fetchCustomGuide = useCallback(async () => {
     try {
@@ -36,7 +39,7 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
     } catch {
       setCustomSvg(null);
     } finally {
-      setLoading(false);
+      setChecked(true);
     }
   }, [pageName]);
 
@@ -55,26 +58,19 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
     return () => window.removeEventListener('design-guide-updated', handleUpdate);
   }, [pageName, fetchCustomGuide]);
 
-  if (loading) {
-    return (
-      <div className="w-full flex items-center justify-center py-8">
-        <span className="text-[#6F7785] text-sm">加载中...</span>
-      </div>
-    );
-  }
-
-  if (customSvg) {
+  // API 已返回且存在自定义 SVG → 使用自定义内容
+  if (checked && customSvg) {
     return (
       <div className="w-full overflow-hidden" dangerouslySetInnerHTML={{ __html: customSvg }} />
     );
   }
 
-  // 如果有 children（富 HTML 默认内容），优先使用
+  // 默认内容（children 优先于 defaultSrc）
+  // 无论 API 是否返回，都立即展示默认内容，避免页面空白
   if (children) {
     return <>{children}</>;
   }
 
-  // 否则使用默认 SVG 图片
   if (defaultSrc) {
     return (
       <div className="w-full overflow-hidden">
