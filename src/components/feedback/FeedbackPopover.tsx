@@ -123,7 +123,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         <div className="px-5 py-8 flex flex-col items-center">
           {/* 成功图标 */}
           <div className="mb-4">
-            <img src="/feedback-success.svg" alt="反馈成功" className="w-[184px] h-[81px]" />
+            <img src="/feedback-success.svg" alt="反馈成功" className="w-[200px] h-auto" />
           </div>
           {/* 标题 */}
           <p className="text-[16px] font-semibold text-[#2F3540] leading-[24px] mb-2">建议反馈成功</p>
