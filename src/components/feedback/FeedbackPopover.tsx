@@ -68,11 +68,22 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
     setHoverRating(value);
   };
 
-  const handleConfirm = () => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleConfirm = async () => {
     setSubmitted(true);
     if (rating === 0 || !suggestion.trim()) return;
-    // TODO: 提交反馈数据到后端
-    console.log('Feedback submitted:', { pageName, rating, suggestion, name });
+    setSubmitting(true);
+    try {
+      await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pageName, rating, suggestion, name }),
+      });
+    } catch {
+      // 静默失败
+    }
+    setSubmitting(false);
     onClose();
   };
 

@@ -15,6 +15,7 @@ import { DeviceSingleSelectorPage } from '@/components/pages/DeviceSingleSelecto
 import { UserSelectorPage } from '@/components/pages/UserSelectorPage';
 import { TableOperationPage } from '@/components/pages/TableOperationPage';
 import { UI_COMPONENT_MENU_ITEMS, EXPERIENCE_GUIDE_MENU_ITEMS } from '@/config/menu/menu-config';
+import UserFeedbackPage from '@/components/pages/UserFeedbackPage';
 
 // UI组件 key → 页面组件映射
 const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
@@ -27,6 +28,7 @@ const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
 
 export default function AtrustLayout() {
   const [activeNav, setActiveNav] = useState('home');
+  const [showFeedbackPage, setShowFeedbackPage] = useState(false);
 
   // UI组件 侧边栏状态
   const [activeComponentKey, setActiveComponentKey] = useState('comp-advanced-search');
@@ -37,7 +39,7 @@ export default function AtrustLayout() {
   const [lastExpKey, setLastExpKey] = useState('exp-vision');
 
   // 是否显示侧边栏
-  const showSider = activeNav === 'ui-component' || activeNav === 'experience-guide';
+  const showSider = !showFeedbackPage && (activeNav === 'ui-component' || activeNav === 'experience-guide');
 
   // 侧边栏配置
   const siderConfig = useMemo(() => {
@@ -60,6 +62,7 @@ export default function AtrustLayout() {
 
   // 处理一级导航切换（支持传入navKey和可选的sideKey）
   const handleNavChange = useCallback((key: string | { navKey: string; sideKey?: string }) => {
+    setShowFeedbackPage(false); // 导航切换时关闭反馈页
     if (typeof key === 'object') {
       setActiveNav(key.navKey);
       if (key.sideKey) {
@@ -89,6 +92,9 @@ export default function AtrustLayout() {
 
   // 渲染主内容区
   const mainContent = useMemo(() => {
+    if (showFeedbackPage) {
+      return <UserFeedbackPage />;
+    }
     switch (activeNav) {
       case 'home':
         return <HomePage onNavigate={handleNavChange} />;
@@ -105,12 +111,12 @@ export default function AtrustLayout() {
       default:
         return <HomePage onNavigate={handleNavChange} />;
     }
-  }, [activeNav, lastComponentKey, lastExpKey, handleNavChange]);
+  }, [activeNav, lastComponentKey, lastExpKey, handleNavChange, showFeedbackPage]);
 
   return (
     <div className="h-screen flex flex-col bg-[#F3F4F6]">
       {/* 顶部导航栏 */}
-      <Header activeNav={activeNav} onNavChange={handleNavChange} pageName={activeNav === 'home' ? '首页' : activeNav === 'experience-guide' ? '体验指南' : activeNav === 'business-rule' ? '业务规范' : activeNav === 'ui-component' ? 'UI组件' : activeNav === 'tools-resource' ? '工具与资源' : 'SASE Design Hub'} />
+      <Header activeNav={showFeedbackPage ? '' : activeNav} onNavChange={handleNavChange} pageName={showFeedbackPage ? '用户反馈' : activeNav === 'home' ? '首页' : activeNav === 'experience-guide' ? '体验指南' : activeNav === 'business-rule' ? '业务规范' : activeNav === 'ui-component' ? 'UI组件' : activeNav === 'tools-resource' ? '工具与资源' : 'SASE Design Hub'} onFeedbackPage={() => setShowFeedbackPage(true)} />
 
       {/* 主内容区 */}
       <div className="flex-1 flex overflow-hidden">
@@ -126,7 +132,7 @@ export default function AtrustLayout() {
 
         {/* 内容区域 */}
         <main className="flex-1 overflow-hidden">
-          <div className={showSider && activeNav === 'ui-component' ? 'h-full p-4' : 'h-full'}>
+          <div className={showSider || showFeedbackPage ? 'h-full p-4' : 'h-full'}>
             {mainContent}
           </div>
         </main>
