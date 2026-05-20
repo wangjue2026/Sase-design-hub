@@ -39,7 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 监听登录/登出事件
   useEffect(() => {
-    const handleAuthChange = () => checkSession();
+    const handleAuthChange = () => {
+      checkSession();
+    };
     window.addEventListener('auth-state-changed', handleAuthChange);
     return () => window.removeEventListener('auth-state-changed', handleAuthChange);
   }, [checkSession]);
