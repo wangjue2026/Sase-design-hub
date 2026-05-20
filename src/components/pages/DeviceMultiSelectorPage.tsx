@@ -5,6 +5,7 @@ import { PageHeader } from '../layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
 import { DeviceMultiSelectorDemo } from './DeviceMultiSelectorModal';
+import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
 
 const pageTabs = [
   { value: 'demo', label: '体验 DEMO' },
@@ -16,13 +17,7 @@ const pageTabs = [
 function DesignGuideContent() {
   return (
     <div className="overflow-auto">
-      <div className="w-full overflow-hidden">
-        <img 
-          src="/device-multi-selector-guide.svg" 
-          alt="设备选择器（多选）设计指南"
-          className="w-full h-auto"
-        />
-      </div>
+      <DesignGuideViewer pageName="设备选择器（多选）" defaultSrc="/device-multi-selector-guide.svg" alt="设备选择器（多选）设计指南" />
     </div>
   );
 }

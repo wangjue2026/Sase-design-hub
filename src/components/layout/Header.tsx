@@ -59,6 +59,10 @@ export default function Header({ activeNav, onNavChange, pageName = '', onFeedba
     checkSession();
   }, []);
 
+  // 通知父组件登录状态变化
+  useEffect(() => {
+  }, [user]);
+
   // 点击外部关闭下拉框
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PageHeader } from '../layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
+import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
 
 const pageTabs = [
   { value: 'demo', label: '体验 DEMO', disabled: true },
@@ -14,15 +15,7 @@ const pageTabs = [
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="overflow-auto">
-      <div className="w-full overflow-hidden">
-        <img 
-          src="/table-operation-guide.svg" 
-          alt="表格操作设计指南"
-          className="w-full h-auto"
-        />
-      </div>
-    </div>
+    <DesignGuideViewer pageName="表格操作" defaultSrc="/table-operation-guide.svg" alt="表格操作设计指南" />
   );
 }
 

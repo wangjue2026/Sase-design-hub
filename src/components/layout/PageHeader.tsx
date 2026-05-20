@@ -16,16 +16,34 @@ export interface PageHeaderProps {
   tabs: TabItem[];
   activeTab: string;
   onTabChange: (value: string) => void;
+  isLoggedIn?: boolean;
 }
 
 // 通用页头组件 - 标题 + 描述 + 圆角Tab布局，滚动时隐藏描述并显示底部分隔线
-export function PageHeader({ title, description, tabs, activeTab, onTabChange }: PageHeaderProps) {
+export function PageHeader({ title, description, tabs, activeTab, onTabChange, isLoggedIn: isLoggedInProp }: PageHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement | null>(null);
+  
+  // 登录状态（优先使用prop，否则自行检查）
+  const [isLoggedInLocal, setIsLoggedInLocal] = useState(false);
+  const isLoggedIn = isLoggedInProp ?? isLoggedInLocal;
+
+  // 如果未传入isLoggedIn prop，自行检查session
+  useEffect(() => {
+    if (isLoggedInProp !== undefined) return;
+    fetch('/api/auth/session')
+      .then(res => res.json())
+      .then(data => setIsLoggedInLocal(!!data.authenticated))
+      .catch(() => {});
+  }, [isLoggedInProp]);
 
   // 反馈浮层状态
   const [showFeedback, setShowFeedback] = useState(false);
+  // 上传状态
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -61,6 +79,43 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
     return () => observer.disconnect();
   }, []);
 
+  // 处理SVG文件上传
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // 验证文件类型
+    if (!file.name.endsWith('.svg') && file.type !== 'image/svg+xml') {
+      alert('请上传 SVG 格式的文件');
+      e.target.value = '';
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const svgContent = await file.text();
+      const res = await fetch('/api/design-guide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pageName: title, svgContent }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setUploadSuccess(true);
+        setTimeout(() => setUploadSuccess(false), 2000);
+        // 通知页面组件刷新设计指南
+        window.dispatchEvent(new CustomEvent('design-guide-updated', { detail: { pageName: title } }));
+      } else {
+        alert('上传失败：' + (data.error || '未知错误'));
+      }
+    } catch {
+      alert('上传失败，请重试');
+    } finally {
+      setIsUploading(false);
+      e.target.value = '';
+    }
+  };
+
   // 过滤掉disabled的tab（没有内容的tab不显示）
   const visibleTabs = tabs.filter(tab => !tab.disabled);
 
@@ -74,27 +129,56 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
           isScrolled && "shadow-[0_1px_0_0_#E1E5EB]"
         )}
       >
-        {/* 标题行 - 标题左对齐，反馈按钮右对齐 */}
+        {/* 标题行 - 标题左对齐，操作按钮右对齐 */}
         <div className="flex items-center justify-between">
           <h1 className="text-[16px] font-semibold text-[#2F3540] leading-[24px]">
             {title}
           </h1>
 
-          {/* 建议反馈按钮 - 无边框，图标+文字，距右边缘12px */}
-          <div className="relative" style={{ marginRight: '-4px' }}>
-            <button
-              onClick={() => setShowFeedback(!showFeedback)}
-              className="flex items-center gap-1 h-[24px] text-[13px] text-[#1C6EFF] hover:text-[#4FA1FF] active:text-[#1458CC] transition-colors cursor-pointer bg-transparent border-none outline-none"
-            >
-              <img src="/feedback-icon.svg" alt="反馈" className="w-[14px] h-[14px]" />
-              建议反馈
-            </button>
-            {showFeedback && (
-              <FeedbackPopover
-                pageName={title}
-                onClose={() => setShowFeedback(false)}
-              />
+          {/* 右侧操作按钮区 */}
+          <div className="flex items-center gap-3" style={{ marginRight: '-4px' }}>
+            {/* 更新设计指南按钮 - 仅登录后显示 */}
+            {isLoggedIn && (
+              <div className="relative">
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className={cn(
+                    "flex items-center gap-1 h-[24px] text-[13px] transition-colors cursor-pointer bg-transparent border-none outline-none",
+                    uploadSuccess
+                      ? "text-[#12A679]"
+                      : "text-[#1C6EFF] hover:text-[#4FA1FF] active:text-[#1458CC]"
+                  )}
+                >
+                  <img src="/upload-icon.svg" alt="上传" className="w-[14px] h-[14px]" />
+                  {isUploading ? '上传中...' : uploadSuccess ? '更新成功' : '更新设计指南'}
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".svg,image/svg+xml"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </div>
             )}
+
+            {/* 建议反馈按钮 - 无边框，图标+文字 */}
+            <div className="relative">
+              <button
+                onClick={() => setShowFeedback(!showFeedback)}
+                className="flex items-center gap-1 h-[24px] text-[13px] text-[#1C6EFF] hover:text-[#4FA1FF] active:text-[#1458CC] transition-colors cursor-pointer bg-transparent border-none outline-none"
+              >
+                <img src="/feedback-icon.svg" alt="反馈" className="w-[14px] h-[14px]" />
+                建议反馈
+              </button>
+              {showFeedback && (
+                <FeedbackPopover
+                  pageName={title}
+                  onClose={() => setShowFeedback(false)}
+                />
+              )}
+            </div>
           </div>
         </div>
 

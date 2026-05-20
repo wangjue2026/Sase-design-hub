@@ -16,6 +16,7 @@ import {
   CheckSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -500,15 +501,7 @@ const generateMatchingData = (conditions: FilterCondition[], count: number = 5):
 
 // 设计指南内容
 function DesignGuideContent() {
-  return (
-    <div className="w-full overflow-hidden">
-      <img 
-        src="/advanced-search-guide.svg" 
-        alt="高级搜索设计指南"
-        className="w-full h-auto"
-      />
-    </div>
-  );
+  return <DesignGuideViewer pageName="高级搜索" defaultSrc="/advanced-search-guide.svg" alt="高级搜索设计指南" />;
 }
 
 // 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs

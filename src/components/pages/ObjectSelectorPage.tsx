@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
 import { Users, Folder, Check, Search, BookOpen, Monitor, TrendingUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ const PAGE_TABS = [
 // 设计指南内容
 function DesignGuideContent() {
   return (
+    <DesignGuideViewer pageName="对象选择器">
     <div className="space-y-6">
       <div className="bg-[#F7F9FC] rounded-[2px] p-4">
         <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件概述</h3>
@@ -94,6 +96,7 @@ function DesignGuideContent() {
         </div>
       </div>
     </div>
+    </DesignGuideViewer>
   );
 }
 

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PageHeader } from '../layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
+import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
 
 const pageTabs = [
   { value: 'demo', label: '体验 DEMO', disabled: true },
@@ -14,13 +15,7 @@ const pageTabs = [
 // 设计指南内容
 function DesignGuideContent() {
   return (
-    <div className="w-full overflow-hidden">
-      <img 
-        src="/device-single-selector-guide.svg" 
-        alt="设备选择器（单选）设计指南"
-        className="w-full h-auto"
-      />
-    </div>
+    <DesignGuideViewer pageName="设备选择器（单选）" defaultSrc="/device-single-selector-guide.svg" alt="设备选择器（单选）设计指南" />
   );
 }
 
