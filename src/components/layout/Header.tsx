@@ -77,8 +77,8 @@ export default function Header({ activeNav, onNavChange, pageName = '' }: Header
     [onNavChange]
   );
 
-  const handleLoginSuccess = (username: string) => {
-    setUser({ username });
+  const handleLoginSuccess = (userInfo: { username: string; displayName?: string }) => {
+    setUser({ username: userInfo.username, displayName: userInfo.displayName });
     setShowLoginDialog(false);
   };
 
@@ -267,7 +267,7 @@ export default function Header({ activeNav, onNavChange, pageName = '' }: Header
       <LoginDialog
         open={showLoginDialog}
         onClose={() => setShowLoginDialog(false)}
-        onSuccess={handleLoginSuccess}
+        onLoginSuccess={handleLoginSuccess}
       />
 
       {/* 退出确认弹窗 */}
