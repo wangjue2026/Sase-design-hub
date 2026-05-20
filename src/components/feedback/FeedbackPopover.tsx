@@ -126,7 +126,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
             <img src="/feedback-success.svg" alt="反馈成功" className="w-[200px] h-auto" />
           </div>
           {/* 标题 */}
-          <p className="text-[16px] font-semibold text-[#2F3540] leading-[24px] mb-2">建议反馈成功</p>
+          <p className="text-[16px] font-semibold text-[#2F3540] leading-[24px] mb-2">感谢您的反馈</p>
           {/* 描述 */}
           <p className="text-[13px] text-[#6F7785] leading-[21px] text-center mb-6">
             您的每一次反馈，都在推动SASE体验更进一步。<br />感谢同行，共创卓越。

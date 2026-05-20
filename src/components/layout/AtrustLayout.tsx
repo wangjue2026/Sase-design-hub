@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import Header from './Header';
 import Sider from './Sider';
+import { AuthProvider } from './AuthContext';
 
 // 页面组件直接导入
 import HomePage from '@/components/pages/HomePage';
@@ -114,29 +115,31 @@ export default function AtrustLayout() {
   }, [activeNav, lastComponentKey, lastExpKey, handleNavChange, showFeedbackPage]);
 
   return (
-    <div className="h-screen flex flex-col bg-[#F3F4F6]">
-      {/* 顶部导航栏 */}
-      <Header activeNav={showFeedbackPage ? '' : activeNav} onNavChange={handleNavChange} pageName={showFeedbackPage ? '用户反馈' : activeNav === 'home' ? '首页' : activeNav === 'experience-guide' ? '体验指南' : activeNav === 'business-rule' ? '业务规范' : activeNav === 'ui-component' ? 'UI组件' : activeNav === 'tools-resource' ? '工具与资源' : 'SASE Design Hub'} onFeedbackPage={() => setShowFeedbackPage(true)} />
+    <AuthProvider>
+      <div className="h-screen flex flex-col bg-[#F3F4F6]">
+        {/* 顶部导航栏 */}
+        <Header activeNav={showFeedbackPage ? '' : activeNav} onNavChange={handleNavChange} pageName={showFeedbackPage ? '用户反馈' : activeNav === 'home' ? '首页' : activeNav === 'experience-guide' ? '体验指南' : activeNav === 'business-rule' ? '业务规范' : activeNav === 'ui-component' ? 'UI组件' : activeNav === 'tools-resource' ? '工具与资源' : 'SASE Design Hub'} onFeedbackPage={() => setShowFeedbackPage(true)} />
 
-      {/* 主内容区 */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* 侧边栏 */}
-        {showSider && siderConfig && (
-          <Sider
-            activeKey={siderConfig.activeKey}
-            onMenuSelect={handleSiderSelect}
-            title={siderConfig.title}
-            items={siderConfig.items}
-          />
-        )}
+        {/* 主内容区 */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* 侧边栏 */}
+          {showSider && siderConfig && (
+            <Sider
+              activeKey={siderConfig.activeKey}
+              onMenuSelect={handleSiderSelect}
+              title={siderConfig.title}
+              items={siderConfig.items}
+            />
+          )}
 
-        {/* 内容区域 */}
-        <main className="flex-1 overflow-hidden">
-          <div className={showSider || showFeedbackPage ? 'h-full p-4' : 'h-full'}>
-            {mainContent}
-          </div>
-        </main>
+          {/* 内容区域 */}
+          <main className="flex-1 overflow-hidden">
+            <div className={showSider || showFeedbackPage ? 'h-full p-4' : 'h-full'}>
+              {mainContent}
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </AuthProvider>
   );
 }

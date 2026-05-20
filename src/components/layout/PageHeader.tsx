@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import FeedbackPopover from '@/components/feedback/FeedbackPopover';
+import { useAuth } from './AuthContext';
 
 export interface TabItem {
   value: string;
@@ -25,31 +26,9 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange, i
   const sentinelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement | null>(null);
   
-  // 登录状态（优先使用prop，否则自行检查）
-  const [isLoggedInLocal, setIsLoggedInLocal] = useState(false);
-  const isLoggedIn = isLoggedInProp ?? isLoggedInLocal;
-
-  // 检查session的函数
-  const checkSession = useCallback(() => {
-    fetch('/api/auth/session')
-      .then(res => res.json())
-      .then(data => setIsLoggedInLocal(!!data.authenticated))
-      .catch(() => {});
-  }, []);
-
-  // 如果未传入isLoggedIn prop，自行检查session
-  useEffect(() => {
-    if (isLoggedInProp !== undefined) return;
-    checkSession();
-  }, [isLoggedInProp, checkSession]);
-
-  // 监听登录/登出事件，重新检查session
-  useEffect(() => {
-    if (isLoggedInProp !== undefined) return;
-    const handleAuthChange = () => checkSession();
-    window.addEventListener('auth-state-changed', handleAuthChange);
-    return () => window.removeEventListener('auth-state-changed', handleAuthChange);
-  }, [isLoggedInProp, checkSession]);
+  // 登录状态：优先使用 prop，否则使用 AuthContext
+  const { isLoggedIn: isLoggedInContext } = useAuth();
+  const isLoggedIn = isLoggedInProp ?? isLoggedInContext;
 
   // 反馈浮层状态
   const [showFeedback, setShowFeedback] = useState(false);
