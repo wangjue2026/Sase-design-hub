@@ -69,6 +69,31 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
   };
 
   const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [countdown, setCountdown] = useState(4);
+
+  const handleClose = () => {
+    setSuccess(false);
+    setCountdown(4);
+    onClose();
+  };
+
+  // 成功状态倒计时
+  useEffect(() => {
+    if (!success) return;
+    const interval = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          handleClose();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [success]);
 
   const handleConfirm = async () => {
     setSubmitted(true);
@@ -80,11 +105,12 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pageName, rating, suggestion, name }),
       });
+      setSuccess(true);
+      setCountdown(4);
     } catch {
       // 静默失败
     }
     setSubmitting(false);
-    onClose();
   };
 
   return (
@@ -92,6 +118,34 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
       ref={popoverRef}
       className="absolute right-0 top-full mt-2 w-[360px] bg-white rounded-[2px] shadow-[0_4px_16px_rgba(30,35,43,0.14)] z-50"
     >
+      {/* 成功状态 */}
+      {success ? (
+        <div className="px-5 py-8 flex flex-col items-center">
+          {/* 成功图标 */}
+          <div className="w-[64px] h-[64px] mb-4">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="30" fill="#E8F5E9" />
+              <circle cx="32" cy="32" r="28" fill="#C8E6C9" />
+              <circle cx="32" cy="32" r="24" fill="#12A679" />
+              <path d="M22 32L29 39L42 26" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          {/* 标题 */}
+          <p className="text-[16px] font-semibold text-[#2F3540] leading-[24px] mb-2">建议反馈成功</p>
+          {/* 描述 */}
+          <p className="text-[13px] text-[#6F7785] leading-[21px] text-center mb-6">
+            您的每一次反馈，都在推动SASE体验更进一步。<br />感谢同行，共创卓越。
+          </p>
+          {/* 关闭按钮 */}
+          <button
+            onClick={handleClose}
+            className="h-[32px] w-[140px] text-[13px] text-[#6F7785] bg-white border border-[#D3D7DE] rounded-[2px] hover:bg-[#F7F9FC] transition-colors"
+          >
+            关闭（{countdown}s）
+          </button>
+        </div>
+      ) : (
+      <>
       {/* 头部 */}
       <div className="px-5 pt-5 pb-3">
         <h3 className="text-[16px] font-semibold text-[#2F3540] leading-[24px]">建议反馈</h3>
@@ -202,6 +256,8 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
           </button>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }
