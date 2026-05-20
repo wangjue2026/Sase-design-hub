@@ -85,6 +85,8 @@ export default function Header({ activeNav, onNavChange, pageName = '', onFeedba
   const handleLoginSuccess = (userInfo: { username: string; displayName?: string }) => {
     setUser({ username: userInfo.username, displayName: userInfo.displayName });
     setShowLoginDialog(false);
+    // 通知其他组件登录状态变化
+    window.dispatchEvent(new CustomEvent('auth-state-changed'));
   };
 
   const handleLogout = async () => {
@@ -96,6 +98,8 @@ export default function Header({ activeNav, onNavChange, pageName = '', onFeedba
     setUser(null);
     setShowLogoutConfirm(false);
     setShowUserDropdown(false);
+    // 通知其他组件登录状态变化
+    window.dispatchEvent(new CustomEvent('auth-state-changed'));
   };
 
   // 导航项排序：首页 → 体验指南 → UI组件 → 其他禁用项

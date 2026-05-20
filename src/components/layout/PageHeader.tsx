@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 import FeedbackPopover from '@/components/feedback/FeedbackPopover';
 
@@ -29,14 +29,27 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange, i
   const [isLoggedInLocal, setIsLoggedInLocal] = useState(false);
   const isLoggedIn = isLoggedInProp ?? isLoggedInLocal;
 
-  // 如果未传入isLoggedIn prop，自行检查session
-  useEffect(() => {
-    if (isLoggedInProp !== undefined) return;
+  // 检查session的函数
+  const checkSession = useCallback(() => {
     fetch('/api/auth/session')
       .then(res => res.json())
       .then(data => setIsLoggedInLocal(!!data.authenticated))
       .catch(() => {});
-  }, [isLoggedInProp]);
+  }, []);
+
+  // 如果未传入isLoggedIn prop，自行检查session
+  useEffect(() => {
+    if (isLoggedInProp !== undefined) return;
+    checkSession();
+  }, [isLoggedInProp, checkSession]);
+
+  // 监听登录/登出事件，重新检查session
+  useEffect(() => {
+    if (isLoggedInProp !== undefined) return;
+    const handleAuthChange = () => checkSession();
+    window.addEventListener('auth-state-changed', handleAuthChange);
+    return () => window.removeEventListener('auth-state-changed', handleAuthChange);
+  }, [isLoggedInProp, checkSession]);
 
   // 反馈浮层状态
   const [showFeedback, setShowFeedback] = useState(false);
