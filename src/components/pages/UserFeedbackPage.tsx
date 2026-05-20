@@ -131,7 +131,14 @@ export default function UserFeedbackPage() {
                         <RatingDisplay rating={item.rating} />
                       </td>
                       <td className="px-3 py-2.5 text-[#2F3540] leading-[20px] border-b border-[#EDF1F7] max-w-[300px]">
-                        <div className="truncate" title={item.suggestion}>{item.suggestion}</div>
+                        <div className="truncate cursor-default relative group/suggestion">
+                          {item.suggestion}
+                          <div className="absolute left-0 top-full mt-1 z-50 hidden group-hover/suggestion:block">
+                            <div className="bg-[#2F3540] text-white text-[12px] leading-[20px] rounded-[2px] px-3 py-2 max-w-[360px] whitespace-normal break-all shadow-[0_4px_16px_rgba(30,35,43,0.14)]">
+                              {item.suggestion}
+                            </div>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-3 py-2.5 text-[#2F3540] leading-[20px] border-b border-[#EDF1F7]">{item.name || '-'}</td>
                     </tr>
