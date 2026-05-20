@@ -1,17 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-// Hardcoded user accounts
-const USERS: Record<string, { password: string; displayName: string }> = {
-  yyhao: { password: 'yyhao', displayName: '杨友皓' },
-  wangjue: { password: 'wangjue123', displayName: '王珏' },
-};
-
-// Simple session store (in-memory, resets on server restart)
-const sessions: Record<string, { username: string; displayName: string; createdAt: number }> = {};
-
-function generateToken(): string {
-  return Math.random().toString(36).substring(2) + Date.now().toString(36);
-}
+import { encodeSession } from '../sessions';
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,6 +13,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Hardcoded user accounts
+    const USERS: Record<string, { password: string; displayName: string }> = {
+      yyhao: { password: 'yyhao', displayName: '杨友皓' },
+      wangjue: { password: 'wangjue123', displayName: '王珏' },
+    };
+
     const user = USERS[username];
     if (!user || user.password !== password) {
       return NextResponse.json(
@@ -33,19 +27,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const token = generateToken();
-    sessions[token] = {
+    // Encode session data into the cookie token
+    const token = encodeSession({
       username,
       displayName: user.displayName,
       createdAt: Date.now(),
-    };
+    });
 
     const response = NextResponse.json({
       success: true,
       user: { username, displayName: user.displayName },
     });
 
-    // Set cookie with httpOnly for security
+    // Set cookie - token contains session data (base64 encoded)
     response.cookies.set('auth_token', token, {
       httpOnly: true,
       secure: process.env.COZE_PROJECT_ENV === 'PROD',
@@ -62,6 +56,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-// Export sessions for other routes to access
-export { sessions };
