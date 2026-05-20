@@ -122,13 +122,8 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
       {success ? (
         <div className="px-5 py-8 flex flex-col items-center">
           {/* 成功图标 */}
-          <div className="w-[64px] h-[64px] mb-4">
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="32" r="30" fill="#E8F5E9" />
-              <circle cx="32" cy="32" r="28" fill="#C8E6C9" />
-              <circle cx="32" cy="32" r="24" fill="#12A679" />
-              <path d="M22 32L29 39L42 26" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <div className="mb-4">
+            <img src="/feedback-success.svg" alt="反馈成功" className="w-[184px] h-[81px]" />
           </div>
           {/* 标题 */}
           <p className="text-[16px] font-semibold text-[#2F3540] leading-[24px] mb-2">建议反馈成功</p>
