@@ -47,7 +47,7 @@ function RatingDisplay({ rating }: { rating: number }) {
   );
 }
 
-// 优化建议浮层
+// 优化建议浮层 - 最多展示3行，超出则省略号+hover浮层
 function SuggestionCell({ suggestion }: { suggestion: string }) {
   const [show, setShow] = useState(false);
   const cellRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,15 @@ function SuggestionCell({ suggestion }: { suggestion: string }) {
     <>
       <div
         ref={cellRef}
-        className="truncate cursor-default"
+        className="cursor-default"
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          lineHeight: '20px',
+        }}
         onMouseEnter={handleEnter}
         onMouseLeave={() => setShow(false)}
       >
@@ -171,7 +179,7 @@ export default function UserFeedbackPage() {
                       <td className="px-3 py-2.5 border-b border-[#EDF1F7]">
                         <RatingDisplay rating={item.rating} />
                       </td>
-                      <td className="px-3 py-2.5 text-[#2F3540] leading-[20px] border-b border-[#EDF1F7] max-w-[300px]">
+                      <td className="px-3 py-2.5 text-[#2F3540] text-[13px] leading-[20px] border-b border-[#EDF1F7]">
                         <SuggestionCell suggestion={item.suggestion} />
                       </td>
                       <td className="px-3 py-2.5 text-[#2F3540] leading-[20px] border-b border-[#EDF1F7]">{item.name || '-'}</td>
