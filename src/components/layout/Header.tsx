@@ -243,10 +243,6 @@ export default function Header({ activeNav, onNavChange, pageName = '', onFeedba
                   }}
                   className="w-full px-4 py-2.5 text-[13px] text-[#2F3540] text-left hover:bg-[#F7F9FC] transition-colors flex items-center gap-2"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H5.17L4 17.17V4H20V16Z" fill="#6F7785"/>
-                    <path d="M12 10H6V12H12V10ZM18 7H6V9H18V7ZM18 13H14V15H18V13Z" fill="#6F7785"/>
-                  </svg>
                   用户反馈
                 </button>
                 <div className="my-1 border-t border-[#EDF1F7]" />
