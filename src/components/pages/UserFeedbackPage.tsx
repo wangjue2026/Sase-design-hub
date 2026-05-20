@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 
 interface FeedbackItem {
@@ -43,6 +44,46 @@ function RatingDisplay({ rating }: { rating: number }) {
       </div>
       <span className="text-[12px] text-[#6F7785] leading-[20px] ml-1">{rating}分</span>
     </div>
+  );
+}
+
+// 优化建议浮层
+function SuggestionCell({ suggestion }: { suggestion: string }) {
+  const [show, setShow] = useState(false);
+  const cellRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+
+  const handleEnter = () => {
+    if (!cellRef.current) return;
+    const rect = cellRef.current.getBoundingClientRect();
+    setPos({ left: rect.left, top: rect.bottom + 4 });
+    setShow(true);
+  };
+
+  return (
+    <>
+      <div
+        ref={cellRef}
+        className="truncate cursor-default"
+        onMouseEnter={handleEnter}
+        onMouseLeave={() => setShow(false)}
+      >
+        {suggestion}
+      </div>
+      {show && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed z-[9999]"
+          style={{ left: pos.left, top: pos.top }}
+          onMouseEnter={handleEnter}
+          onMouseLeave={() => setShow(false)}
+        >
+          <div className="bg-[#2F3540] text-white text-[12px] leading-[20px] rounded-[2px] px-3 py-2 max-w-[360px] whitespace-normal break-all shadow-[0_4px_16px_rgba(30,35,43,0.14)]">
+            {suggestion}
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
   );
 }
 
@@ -131,14 +172,7 @@ export default function UserFeedbackPage() {
                         <RatingDisplay rating={item.rating} />
                       </td>
                       <td className="px-3 py-2.5 text-[#2F3540] leading-[20px] border-b border-[#EDF1F7] max-w-[300px]">
-                        <div className="truncate cursor-default relative group/suggestion">
-                          {item.suggestion}
-                          <div className="absolute left-0 top-full mt-1 z-50 hidden group-hover/suggestion:block">
-                            <div className="bg-[#2F3540] text-white text-[12px] leading-[20px] rounded-[2px] px-3 py-2 max-w-[360px] whitespace-normal break-all shadow-[0_4px_16px_rgba(30,35,43,0.14)]">
-                              {item.suggestion}
-                            </div>
-                          </div>
-                        </div>
+                        <SuggestionCell suggestion={item.suggestion} />
                       </td>
                       <td className="px-3 py-2.5 text-[#2F3540] leading-[20px] border-b border-[#EDF1F7]">{item.name || '-'}</td>
                     </tr>
