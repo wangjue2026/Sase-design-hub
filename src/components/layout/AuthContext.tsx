@@ -5,49 +5,58 @@ import { createContext, useContext, useState, useEffect, useCallback, ReactNode 
 interface AuthContextType {
   isLoggedIn: boolean;
   userInfo: { username: string; displayName?: string } | null;
-  checkSession: () => void;
+  login: (user: { username: string; displayName?: string }) => void;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
   isLoggedIn: false,
   userInfo: null,
-  checkSession: () => {},
+  login: () => {},
+  logout: () => {},
 });
 
 export function useAuth() {
   return useContext(AuthContext);
 }
 
+// localStorage key
+const AUTH_KEY = 'sase_auth_user';
+
+function readAuthFromStorage(): { username: string; displayName?: string } | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userInfo, setUserInfo] = useState<{ username: string; displayName?: string } | null>(null);
 
-  const checkSession = useCallback(() => {
-    fetch('/api/auth/session')
-      .then(res => res.json())
-      .then(data => {
-        setIsLoggedIn(!!data.authenticated);
-        setUserInfo(data.user || null);
-      })
-      .catch(() => {});
+  // mount 时从 localStorage 读取
+  useEffect(() => {
+    const stored = readAuthFromStorage();
+    if (stored) {
+      setUserInfo(stored);
+    }
   }, []);
 
-  // mount 时检查一次
-  useEffect(() => {
-    checkSession();
-  }, [checkSession]);
+  const login = useCallback((user: { username: string; displayName?: string }) => {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+    setUserInfo(user);
+  }, []);
 
-  // 监听登录/登出事件
-  useEffect(() => {
-    const handleAuthChange = () => {
-      checkSession();
-    };
-    window.addEventListener('auth-state-changed', handleAuthChange);
-    return () => window.removeEventListener('auth-state-changed', handleAuthChange);
-  }, [checkSession]);
+  const logout = useCallback(() => {
+    localStorage.removeItem(AUTH_KEY);
+    setUserInfo(null);
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, userInfo, checkSession }}>
+    <AuthContext.Provider value={{ isLoggedIn: !!userInfo, userInfo, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

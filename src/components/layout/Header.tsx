@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { TOP_NAV_ITEMS } from '@/config/menu/menu-config';
 import LoginDialog from '@/components/auth/LoginDialog';
 import ConfirmDialog from '@/components/auth/ConfirmDialog';
+import { useAuth } from './AuthContext';
 
 
 // 一级导航图标映射
@@ -20,11 +21,6 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 // 禁用的导航项
 const DISABLED_NAV_KEYS = ['business-rule', 'tools-resource'];
 
-interface UserInfo {
-  username: string;
-  displayName?: string;
-}
-
 interface HeaderProps {
   activeNav: string;
   onNavChange: (key: string) => void;
@@ -34,34 +30,12 @@ interface HeaderProps {
 
 export default function Header({ activeNav, onNavChange, pageName = '', onFeedbackPage }: HeaderProps) {
   const [searchValue, setSearchValue] = useState('');
-  const [user, setUser] = useState<UserInfo | null>(null);
+  const { isLoggedIn, userInfo: user, login, logout } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const isHome = activeNav === 'home';
-
-  // 检查登录状态
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const res = await fetch('/api/auth/session');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.authenticated && data.user) {
-            setUser({ username: data.user.username, displayName: data.user.displayName });
-          }
-        }
-      } catch {
-        // 忽略错误
-      }
-    };
-    checkSession();
-  }, []);
-
-  // 通知父组件登录状态变化
-  useEffect(() => {
-  }, [user]);
 
   // 点击外部关闭下拉框
   useEffect(() => {
@@ -82,11 +56,9 @@ export default function Header({ activeNav, onNavChange, pageName = '', onFeedba
     [onNavChange]
   );
 
-  const handleLoginSuccess = (userInfo: { username: string; displayName?: string }) => {
-    setUser({ username: userInfo.username, displayName: userInfo.displayName });
+  const handleLoginSuccess = (info: { username: string; displayName?: string }) => {
+    login({ username: info.username, displayName: info.displayName });
     setShowLoginDialog(false);
-    // 通知其他组件登录状态变化
-    window.dispatchEvent(new CustomEvent('auth-state-changed'));
   };
 
   const handleLogout = async () => {
@@ -95,11 +67,9 @@ export default function Header({ activeNav, onNavChange, pageName = '', onFeedba
     } catch {
       // 忽略错误
     }
-    setUser(null);
+    logout();
     setShowLogoutConfirm(false);
     setShowUserDropdown(false);
-    // 通知其他组件登录状态变化
-    window.dispatchEvent(new CustomEvent('auth-state-changed'));
   };
 
   // 导航项排序：首页 → 体验指南 → UI组件 → 其他禁用项

@@ -17,40 +17,16 @@ export interface PageHeaderProps {
   tabs: TabItem[];
   activeTab: string;
   onTabChange: (value: string) => void;
-  isLoggedIn?: boolean;
 }
 
 // 通用页头组件 - 标题 + 描述 + 圆角Tab布局，滚动时隐藏描述并显示底部分隔线
-export function PageHeader({ title, description, tabs, activeTab, onTabChange, isLoggedIn: isLoggedInProp }: PageHeaderProps) {
+export function PageHeader({ title, description, tabs, activeTab, onTabChange }: PageHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement | null>(null);
-  
-  // 登录状态：优先使用 prop，否则自行检查
-  const { isLoggedIn: isLoggedInContext, checkSession: contextCheckSession } = useAuth();
-  const [isLoggedInLocal, setIsLoggedInLocal] = useState(false);
-  const isLoggedIn = isLoggedInProp ?? isLoggedInContext ?? isLoggedInLocal;
 
-  // 监听 auth-state-changed 事件，重新检查登录状态
-  useEffect(() => {
-    const handleAuthChange = async () => {
-      try {
-        const res = await fetch('/api/auth/session');
-        const data = await res.json();
-        setIsLoggedInLocal(!!data.authenticated);
-      } catch {}
-    };
-    // mount 时检查一次
-    handleAuthChange();
-    // 监听登录/登出事件
-    window.addEventListener('auth-state-changed', handleAuthChange);
-    // 也监听 focus 事件（用户从其他标签页回来时重查）
-    window.addEventListener('focus', handleAuthChange);
-    return () => {
-      window.removeEventListener('auth-state-changed', handleAuthChange);
-      window.removeEventListener('focus', handleAuthChange);
-    };
-  }, []);
+  // 直接从 AuthContext 获取登录状态（基于 localStorage，不需要 API 调用）
+  const { isLoggedIn } = useAuth();
 
   // 反馈浮层状态
   const [showFeedback, setShowFeedback] = useState(false);
