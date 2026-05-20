@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getSupabaseClient } from '@/storage/database/supabase-client';
 
-// 内存存储反馈数据（服务器重启后清空）
-interface FeedbackItem {
+interface FeedbackRecord {
   id: number;
-  pageName: string;
-  rating: number;
+  page_name: string;
+  rating: string; // numeric type from DB comes as string
   suggestion: string;
-  name: string;
-  createdAt: string;
+  name: string | null;
+  created_at: string;
 }
-
-const feedbackList: FeedbackItem[] = [];
-let nextId = 1;
 
 // POST: 保存反馈
 export async function POST(request: NextRequest) {
@@ -26,13 +23,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const item: FeedbackItem = {
-      id: nextId++,
-      pageName,
-      rating,
-      suggestion,
-      name: name || '',
-      createdAt: new Date().toLocaleString('zh-CN', {
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('feedback')
+      .insert({
+        page_name: pageName,
+        rating: String(rating),
+        suggestion,
+        name: name || '',
+      })
+      .select('id')
+      .single();
+
+    if (error) throw new Error(`保存反馈失败: ${error.message}`);
+
+    return NextResponse.json({ success: true, id: data.id });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : '保存反馈失败';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+// GET: 获取反馈列表
+export async function GET() {
+  try {
+    const client = getSupabaseClient();
+
+    // 获取列表，按时间倒序
+    const { data, error } = await client
+      .from('feedback')
+      .select('id, page_name, rating, suggestion, name, created_at')
+      .order('created_at', { ascending: false })
+      .limit(1000);
+
+    if (error) throw new Error(`查询列表失败: ${error.message}`);
+
+    const list = ((data || []) as FeedbackRecord[]).map((item) => ({
+      id: item.id,
+      pageName: item.page_name,
+      rating: parseFloat(item.rating),
+      suggestion: item.suggestion,
+      name: item.name || '',
+      createdAt: new Date(item.created_at).toLocaleString('zh-CN', {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
@@ -41,20 +73,11 @@ export async function POST(request: NextRequest) {
         second: '2-digit',
         hour12: false,
       }).replace(/\//g, '-'),
-    };
+    }));
 
-    feedbackList.unshift(item); // 最新的在前
-
-    return NextResponse.json({ success: true, id: item.id });
-  } catch {
-    return NextResponse.json(
-      { error: '保存反馈失败' },
-      { status: 500 }
-    );
+    return NextResponse.json({ list, total: list.length });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : '查询反馈失败';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-}
-
-// GET: 获取反馈列表
-export async function GET() {
-  return NextResponse.json({ list: feedbackList, total: feedbackList.length });
 }
