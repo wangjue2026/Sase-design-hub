@@ -97,7 +97,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
 
   const handleConfirm = async () => {
     setSubmitted(true);
-    if (rating === 0 || !suggestion.trim()) return;
+    if (rating === 0 || !suggestion.trim() || !name.trim()) return;
     setSubmitting(true);
     try {
       await fetch('/api/feedback', {
@@ -225,7 +225,7 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
 
         {/* 3. 姓名 */}
         <div>
-          <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2">您的姓名</p>
+          <p className="text-[13px] text-[#2F3540] leading-[21px] mb-2"><span className="text-[#CF171D] mr-0.5">*</span>您的姓名</p>
           <input
             type="text"
             value={name}
@@ -233,6 +233,9 @@ export default function FeedbackPopover({ pageName, onClose }: FeedbackPopoverPr
             placeholder="设计师进一步与您沟通"
             className="w-full h-[32px] px-3 text-[13px] text-[#2F3540] leading-[32px] bg-[#F7F9FC] border border-[#D3D7DE] rounded-[2px] outline-none focus:border-[#1C6EFF] focus:shadow-[0_0_0_2px_rgba(28,110,255,0.1)] placeholder:text-[#A1A7B3]"
           />
+          {submitted && !name.trim() && (
+            <p className="text-[12px] text-[#CF171D] mt-1">请填写姓名</p>
+          )}
         </div>
 
         {/* 按钮 */}
