@@ -18,12 +18,12 @@ interface DesignGuideViewerProps {
  * 优先从 API 加载自定义上传的 SVG 内容，若无则 fallback 到默认静态 SVG 或 children
  * 监听 design-guide-updated 事件自动刷新
  *
- * 渲染策略：先立即展示默认内容（children/defaultSrc），API 返回后若存在自定义 SVG 则替换。
- * 避免加载期间页面空白。
+ * 渲染策略：先等待 API 返回，若有自定义 SVG 则直接展示（不闪烁默认内容）；
+ * 若无自定义内容再展示默认内容。加载中显示骨架占位。
  */
 export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计指南', children }: DesignGuideViewerProps) {
   const [customSvg, setCustomSvg] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const fetchCustomGuide = useCallback(async () => {
     try {
@@ -39,7 +39,7 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
     } catch {
       setCustomSvg(null);
     } finally {
-      setChecked(true);
+      setLoading(false);
     }
   }, [pageName]);
 
@@ -51,6 +51,7 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
     const handleUpdate = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail?.pageName === pageName) {
+        setLoading(true);
         fetchCustomGuide();
       }
     };
@@ -58,27 +59,43 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
     return () => window.removeEventListener('design-guide-updated', handleUpdate);
   }, [pageName, fetchCustomGuide]);
 
-  // API 已返回且存在自定义 SVG → 使用自定义内容
-  if (checked && customSvg) {
+  // 加载中：显示骨架占位，避免空白
+  if (loading) {
     return (
-      <div className="w-full overflow-hidden flex justify-center" dangerouslySetInnerHTML={{ __html: customSvg }} />
+      <div className="w-full flex justify-center">
+        <div className="w-full max-w-[1200px] h-[300px] rounded bg-[#EDF1F7] animate-pulse" />
+      </div>
     );
   }
 
-  // 默认内容（children 优先于 defaultSrc）
-  // 无论 API 是否返回，都立即展示默认内容，避免页面空白
+  // API 已返回且存在自定义 SVG → 使用自定义内容，居中展示
+  if (customSvg) {
+    return (
+      <div className="w-full flex justify-center">
+        <div className="w-full max-w-[1200px] overflow-hidden" dangerouslySetInnerHTML={{ __html: customSvg }} />
+      </div>
+    );
+  }
+
+  // 默认内容（children 优先于 defaultSrc），居中展示
   if (children) {
-    return <>{children}</>;
+    return (
+      <div className="w-full flex justify-center">
+        <div className="w-full max-w-[1200px]">{children}</div>
+      </div>
+    );
   }
 
   if (defaultSrc) {
     return (
-      <div className="w-full overflow-hidden">
-        <img
-          src={defaultSrc}
-          alt={alt}
-          className="w-full h-auto"
-        />
+      <div className="w-full flex justify-center">
+        <div className="w-full max-w-[1200px] overflow-hidden">
+          <img
+            src={defaultSrc}
+            alt={alt}
+            className="w-full h-auto"
+          />
+        </div>
       </div>
     );
   }
