@@ -52,9 +52,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid SVG content' }, { status: 400 });
     }
 
-    // Size limit: 2MB
-    if (svgContent.length > 2 * 1024 * 1024) {
-      return NextResponse.json({ error: 'SVG content too large (max 2MB)' }, { status: 400 });
+    // Size limit: 20MB
+    if (svgContent.length > 20 * 1024 * 1024) {
+      return NextResponse.json({ error: 'SVG content too large (max 20MB)' }, { status: 400 });
     }
 
     const client = getSupabaseClient();
