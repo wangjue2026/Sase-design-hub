@@ -81,6 +81,13 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
       return;
     }
 
+    // 验证文件大小（20MB）
+    if (file.size > 20 * 1024 * 1024) {
+      alert('文件大小不能超过 20MB');
+      e.target.value = '';
+      return;
+    }
+
     setIsUploading(true);
     try {
       const svgContent = await file.text();
