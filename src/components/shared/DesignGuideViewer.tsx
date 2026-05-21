@@ -61,7 +61,7 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
   // API 已返回且存在自定义 SVG → 使用自定义内容
   if (checked && customSvg) {
     return (
-      <div className="w-full overflow-hidden" dangerouslySetInnerHTML={{ __html: customSvg }} />
+      <div className="w-full overflow-hidden flex justify-center" dangerouslySetInnerHTML={{ __html: customSvg }} />
     );
   }
 
