@@ -4,20 +4,26 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: '零信任控制中心',
-    template: '%s | 零信任控制中心',
+    default: 'SASE Design Hub',
+    template: '%s | SASE Design Hub',
   },
-  description: '零信任控制中心 - 企业级零信任安全接入管理平台',
+  description: 'SASE零信任用户体验设计规范平台',
   keywords: [
+    'SASE',
     '零信任',
+    '设计规范',
+    '用户体验',
     '安全接入',
-    '身份认证',
-    '访问控制',
     '企业安全',
-    '网络安全',
   ],
-  authors: [{ name: 'aTrust Team' }],
-  generator: 'aTrust',
+  authors: [{ name: 'SASE Design Team' }],
+  generator: 'SASE Design Hub',
+  openGraph: {
+    title: 'SASE Design Hub',
+    description: 'SASE零信任用户体验设计规范平台',
+    siteName: 'SASE Design Hub',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
