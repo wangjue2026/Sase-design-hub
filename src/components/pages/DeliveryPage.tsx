@@ -1,7 +1,6 @@
 'use client';
 
 import { Rocket, CheckCircle2, Target, FileCheck, ShieldCheck, Layers, ClipboardCheck, ArrowRightCircle } from 'lucide-react';
-import { PageHeader } from '@/components/layout/PageHeader';
 
 // 设计策略数据
 const designStrategies = [
@@ -44,9 +43,7 @@ const scenarioTargets = [
 export default function DeliveryPage() {
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-auto">
-        <PageHeader title="交付上架" />
-        <div className="p-4">
+      <div className="flex-1 overflow-auto p-3">
           <div className="bg-white rounded-[2px] p-6">
             <div className="space-y-8">
               {/* 01. 标题栏 */}
@@ -119,7 +116,6 @@ export default function DeliveryPage() {
               </div>
             </div>
           </div>
-        </div>
       </div>
     </div>
   );

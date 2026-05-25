@@ -17,10 +17,12 @@ export interface PageHeaderProps {
   tabs?: TabItem[];
   activeTab?: string;
   onTabChange?: (value: string) => void;
+  /** 是否显示建议反馈和更新设计指南按钮，默认 true。体验指南下的页面传 false */
+  showFeedback?: boolean;
 }
 
 // 通用页头组件 - 标题 + 描述 + 圆角Tab布局，滚动时隐藏描述并显示底部分隔线
-export function PageHeader({ title, description, tabs, activeTab, onTabChange }: PageHeaderProps) {
+export function PageHeader({ title, description, tabs, activeTab, onTabChange, showFeedback = true }: PageHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement | null>(null);
@@ -29,7 +31,7 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
   const { isLoggedIn } = useAuth();
 
   // 反馈浮层状态
-  const [showFeedback, setShowFeedback] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 上传状态
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
@@ -133,6 +135,7 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
           </h1>
 
           {/* 右侧操作按钮区 */}
+          {showFeedback && (
           <div className="flex items-center gap-4" style={{ marginRight: '-4px' }}>
             {/* 更新设计指南按钮 - 仅登录后显示 */}
             {isLoggedIn && (
@@ -163,20 +166,21 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
             {/* 建议反馈按钮 - 无边框，图标+文字 */}
             <div className="relative">
               <button
-                onClick={() => setShowFeedback(!showFeedback)}
+                onClick={() => setFeedbackOpen(!feedbackOpen)}
                 className="flex items-center gap-1 h-[24px] text-[13px] text-[#1C6EFF] hover:text-[#4FA1FF] active:text-[#1458CC] transition-colors cursor-pointer bg-transparent border-none outline-none"
               >
                 <img src="/feedback-icon.svg" alt="反馈" className="w-[14px] h-[14px]" />
                 建议反馈
               </button>
-              {showFeedback && (
+              {feedbackOpen && (
                 <FeedbackPopover
                   pageName={title}
-                  onClose={() => setShowFeedback(false)}
+                  onClose={() => setFeedbackOpen(false)}
                 />
               )}
             </div>
           </div>
+          )}
         </div>
 
         {/* 描述文案 - 滚动时隐藏 */}
