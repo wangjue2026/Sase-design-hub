@@ -14,9 +14,9 @@ export interface TabItem {
 export interface PageHeaderProps {
   title: string;
   description?: string;
-  tabs: TabItem[];
-  activeTab: string;
-  onTabChange: (value: string) => void;
+  tabs?: TabItem[];
+  activeTab?: string;
+  onTabChange?: (value: string) => void;
 }
 
 // 通用页头组件 - 标题 + 描述 + 圆角Tab布局，滚动时隐藏描述并显示底部分隔线
@@ -114,7 +114,7 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange }:
   };
 
   // 过滤掉disabled的tab（没有内容的tab不显示）
-  const visibleTabs = tabs.filter(tab => !tab.disabled);
+  const visibleTabs = (tabs || []).filter(tab => !tab.disabled);
 
   return (
     <>
