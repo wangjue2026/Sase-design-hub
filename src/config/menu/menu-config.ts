@@ -82,7 +82,6 @@ const experienceGuideItems: MenuItem[] = [
   {
     key: 'exp-delivery',
     label: '交付上架',
-    disabled: true,
   },
   {
     key: 'exp-data-stats',
