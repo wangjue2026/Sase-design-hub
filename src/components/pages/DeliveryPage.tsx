@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Package, CheckCircle, Clock, XCircle, Upload, FileText, Settings, Plus, Eye, Edit, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Rocket, CheckCircle2, Target, FileCheck, ShieldCheck, Layers, ClipboardCheck, ArrowRightCircle } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
@@ -16,413 +14,119 @@ const PAGE_TABS = [
   { value: 'advantage', label: '优势对比', disabled: true },
 ];
 
-// 设计指南内容
+// 设计策略数据
+const designStrategies = [
+  {
+    title: '前置化预检',
+    icon: FileCheck,
+    description: '在用户发起上架流程前，主动呈现准入条件与必填项清单，避免因信息缺失导致反复驳回。通过预检机制减少无效提交，提升首次通过率。',
+  },
+  {
+    title: '流程可视化',
+    icon: Layers,
+    description: '完整展示上架流程的每个阶段与当前进度，让用户始终清楚"我在哪里、接下来做什么"。减少用户因流程不透明产生的焦虑和等待感。',
+  },
+  {
+    title: '异常即反馈',
+    icon: ShieldCheck,
+    description: '任何审核驳回、配置异常、发布失败等状况，第一时间以明确原因和可操作建议告知用户，而非静默等待。让用户能快速定位问题并采取行动。',
+  },
+];
+
+// 典型子场景体验目标
+const scenarioTargets = [
+  {
+    label: '首次上架部署',
+    icon: Rocket,
+    target: '引导式填报，5分钟内完成首次上架申请，零学习成本。',
+  },
+  {
+    label: '版本更新发布',
+    icon: ClipboardCheck,
+    target: '一键复用历史配置，3步完成版本迭代发布，降低重复操作成本。',
+  },
+  {
+    label: '审核驳回处理',
+    icon: ArrowRightCircle,
+    target: '驳回原因精准定位至具体字段，支持一键修改重新提交，杜绝反复沟通。',
+  },
+];
+
 function DesignGuideContent() {
   return (
     <DesignGuideViewer pageName="交付上架">
-    <div className="space-y-6">
-      <div className="bg-[#F7F9FC] rounded-[2px] p-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">组件概述</h3>
-        <p className="text-[13px] text-[#6F7785] leading-6">
-          交付上架是用于管理产品或服务上架流程的模块，支持从创建、审核到发布的完整生命周期管理。
-          确保产品质量和一致性，提升交付效率。
-        </p>
-      </div>
+      <div className="space-y-8">
+        {/* 01. 标题栏 */}
+        <div className="bg-gradient-to-r from-[#E6F2FF] to-[#EEF6FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#1C6EFF] flex items-center justify-center shrink-0">
+            <Rocket className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-[18px] font-semibold text-[#1A1A1A]">01. 交付上架</h2>
+            <p className="text-[13px] text-[#4D4D4D] mt-0.5">Delivery & Publishing</p>
+          </div>
+        </div>
 
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">上架流程</h3>
-        
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-[#E8F4FF] flex items-center justify-center mb-2">
-              <FileText className="w-6 h-6 text-[#1C6EFF]" />
-            </div>
-            <span className="text-[12px] text-[#2F3540]">资料准备</span>
+        {/* 必须符合的设计策略 */}
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <CheckCircle2 className="w-4 h-4 text-[#8C919A]" />
+            <h3 className="text-[14px] font-semibold text-[#2F3540]">必须符合的设计策略</h3>
           </div>
-          <div className="flex-1 h-[2px] bg-[#E1E5EB] mx-4" />
-          <div className="flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-[#E8F4FF] flex items-center justify-center mb-2">
-              <Settings className="w-6 h-6 text-[#1C6EFF]" />
-            </div>
-            <span className="text-[12px] text-[#2F3540]">配置审核</span>
+
+          <div className="grid grid-cols-3 gap-4">
+            {designStrategies.map((strategy) => {
+              const Icon = strategy.icon;
+              return (
+                <div
+                  key={strategy.title}
+                  className="bg-white border border-[#E8EBF0] rounded-[2px] overflow-hidden"
+                >
+                  <div className="w-[3px] h-full bg-[#1C6EFF] absolute left-0 top-0 bottom-0" />
+                  <div className="relative pl-4 pr-4 py-5">
+                    <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#1C6EFF]" />
+                    <div className="flex items-center gap-2 mb-3">
+                      <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                      <h4 className="text-[14px] font-semibold text-[#1A1A1A]">{strategy.title}</h4>
+                    </div>
+                    <p className="text-[13px] text-[#4D4D4D] leading-[22px]">{strategy.description}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <div className="flex-1 h-[2px] bg-[#E1E5EB] mx-4" />
-          <div className="flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-[#E8F4FF] flex items-center justify-center mb-2">
-              <CheckCircle className="w-6 h-6 text-[#1C6EFF]" />
-            </div>
-            <span className="text-[12px] text-[#2F3540]">测试验证</span>
+        </div>
+
+        {/* 典型子场景体验目标 */}
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <Target className="w-4 h-4 text-[#8C919A]" />
+            <h3 className="text-[14px] font-semibold text-[#2F3540]">典型子场景体验目标</h3>
           </div>
-          <div className="flex-1 h-[2px] bg-[#E1E5EB] mx-4" />
-          <div className="flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-[#12A679] flex items-center justify-center mb-2">
-              <Upload className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-[12px] text-[#2F3540]">正式发布</span>
+
+          <div className="space-y-3">
+            {scenarioTargets.map((scenario) => {
+              const Icon = scenario.icon;
+              return (
+                <div
+                  key={scenario.label}
+                  className="bg-[#F7F9FC] rounded-[2px] px-5 py-4 flex items-center gap-4"
+                >
+                  <div className="bg-white rounded-[2px] px-3 py-1.5 shrink-0 flex items-center gap-2">
+                    <Icon className="w-3.5 h-3.5 text-[#1C6EFF]" />
+                    <span className="text-[13px] font-medium text-[#2F3540] whitespace-nowrap">{scenario.label}</span>
+                  </div>
+                  <div className="flex items-start gap-1">
+                    <span className="text-[13px] text-[#6F7785] shrink-0">体验目标：</span>
+                    <span className="text-[13px] text-[#2F3540]">{scenario.target}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
-
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">核心功能</h3>
-        
-        <div className="space-y-3">
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">1</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">产品管理</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">产品的增删改查、版本管理</p>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">2</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">审核流程</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">多级审核、驳回修改</p>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">3</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">版本控制</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">版本记录、灰度发布、回滚</p>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#1C6EFF] text-white text-[12px] font-medium shrink-0">4</span>
-            <div>
-              <p className="text-[13px] font-medium text-[#2F3540]">发布管理</p>
-              <p className="text-[12px] text-[#6F7785] mt-1">定时发布、批量发布、环境管理</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     </DesignGuideViewer>
-  );
-}
-
-// 体验DEMO内容
-function DemoContent() {
-  const [filterStatus, setFilterStatus] = useState('all');
-
-  // 产品数据
-  const products = [
-    { 
-      id: '1', 
-      name: '企业安全网关', 
-      version: 'v2.3.1',
-      category: '网络安全',
-      status: 'published',
-      author: '张三',
-      updateTime: '2026-03-20 14:30:00',
-      description: '企业级网络安全防护产品'
-    },
-    { 
-      id: '2', 
-      name: '数据加密系统', 
-      version: 'v1.5.0',
-      category: '数据安全',
-      status: 'pending',
-      author: '李四',
-      updateTime: '2026-03-22 10:00:00',
-      description: '端到端数据加密解决方案'
-    },
-    { 
-      id: '3', 
-      name: '身份认证中心', 
-      version: 'v3.0.2',
-      category: '身份安全',
-      status: 'draft',
-      author: '王五',
-      updateTime: '2026-03-23 09:15:00',
-      description: '统一身份认证与授权管理'
-    },
-    { 
-      id: '4', 
-      name: '日志审计平台', 
-      version: 'v2.1.0',
-      category: '安全合规',
-      status: 'rejected',
-      author: '赵六',
-      updateTime: '2026-03-21 16:45:00',
-      description: '全方位日志采集与分析'
-    },
-    { 
-      id: '5', 
-      name: '威胁检测引擎', 
-      version: 'v1.2.5',
-      category: '威胁防护',
-      status: 'published',
-      author: '钱七',
-      updateTime: '2026-03-19 11:20:00',
-      description: 'AI驱动的威胁智能检测'
-    },
-  ];
-
-  const filteredProducts = filterStatus === 'all'
-    ? products
-    : products.filter(p => p.status === filterStatus);
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'published':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#E8FFF4] text-[#12A679] text-[11px] rounded-[2px]">
-            <CheckCircle className="w-3 h-3" />
-            已发布
-          </span>
-        );
-      case 'pending':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFF4E5] text-[#E8A317] text-[11px] rounded-[2px]">
-            <Clock className="w-3 h-3" />
-            待审核
-          </span>
-        );
-      case 'draft':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#F7F9FC] text-[#6F7785] text-[11px] rounded-[2px]">
-            <FileText className="w-3 h-3" />
-            草稿
-          </span>
-        );
-      case 'rejected':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFE8E8] text-[#CF171D] text-[11px] rounded-[2px]">
-            <XCircle className="w-3 h-3" />
-            已驳回
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      {/* 操作栏 */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button 
-            size="sm" 
-            variant={filterStatus === 'all' ? 'default' : 'outline'}
-            className={cn(
-              "h-8 text-[12px]",
-              filterStatus === 'all' ? "bg-[#1C6EFF]" : ""
-            )}
-            onClick={() => setFilterStatus('all')}
-          >
-            全部 ({products.length})
-          </Button>
-          <Button 
-            size="sm" 
-            variant={filterStatus === 'published' ? 'default' : 'outline'}
-            className={cn(
-              "h-8 text-[12px]",
-              filterStatus === 'published' ? "bg-[#1C6EFF]" : ""
-            )}
-            onClick={() => setFilterStatus('published')}
-          >
-            已发布 ({products.filter(p => p.status === 'published').length})
-          </Button>
-          <Button 
-            size="sm" 
-            variant={filterStatus === 'pending' ? 'default' : 'outline'}
-            className={cn(
-              "h-8 text-[12px]",
-              filterStatus === 'pending' ? "bg-[#1C6EFF]" : ""
-            )}
-            onClick={() => setFilterStatus('pending')}
-          >
-            待审核 ({products.filter(p => p.status === 'pending').length})
-          </Button>
-          <Button 
-            size="sm" 
-            variant={filterStatus === 'draft' ? 'default' : 'outline'}
-            className={cn(
-              "h-8 text-[12px]",
-              filterStatus === 'draft' ? "bg-[#1C6EFF]" : ""
-            )}
-            onClick={() => setFilterStatus('draft')}
-          >
-            草稿 ({products.filter(p => p.status === 'draft').length})
-          </Button>
-        </div>
-        <Button size="sm" className="h-8 text-[12px] bg-[#1C6EFF] hover:bg-[#4FA1FF]">
-          <Plus className="w-4 h-4 mr-1" />
-          新增产品
-        </Button>
-      </div>
-
-      {/* 产品列表 */}
-      <div className="border border-[#E1E5EB] rounded-[2px]">
-        <div className="overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-[#EDF1F7]">
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">产品信息</th>
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">分类</th>
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">版本</th>
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">状态</th>
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">更新时间</th>
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">操作人</th>
-                <th className="px-4 py-2.5 text-[11px] font-medium text-[#454C59] text-left">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E1E5EB]">
-              {filteredProducts.map(product => (
-                <tr key={product.id} className="hover:bg-[#FAFBFC] transition-colors">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-[2px] bg-[#E8F4FF] flex items-center justify-center shrink-0">
-                        <Package className="w-5 h-5 text-[#1C6EFF]" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-[#2F3540] truncate">{product.name}</p>
-                        <p className="text-[11px] text-[#6F7785] truncate mt-0.5">{product.description}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-[12px] text-[#6F7785]">{product.category}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-[12px] text-[#2F3540]">{product.version}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    {getStatusBadge(product.status)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-[12px] text-[#6F7785]">{product.updateTime}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-[12px] text-[#6F7785]">{product.author}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <button className="p-1 hover:bg-[#F7F9FC] rounded-[2px] transition-colors" title="查看">
-                        <Eye className="w-4 h-4 text-[#6F7785]" />
-                      </button>
-                      <button className="p-1 hover:bg-[#F7F9FC] rounded-[2px] transition-colors" title="编辑">
-                        <Edit className="w-4 h-4 text-[#6F7785]" />
-                      </button>
-                      <button className="p-1 hover:bg-[#FFE8E8] rounded-[2px] transition-colors" title="删除">
-                        <Trash2 className="w-4 h-4 text-[#CF171D]" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-        {filteredProducts.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 text-[#D3D7DE] mx-auto mb-3" />
-            <p className="text-[13px] text-[#6F7785]">暂无产品数据</p>
-          </div>
-        )}
-      </div>
-
-      {/* 分页 */}
-      <div className="flex items-center justify-between">
-        <span className="text-[12px] text-[#6F7785]">共 {filteredProducts.length} 条</span>
-        <div className="flex items-center gap-2">
-          <button className="w-8 h-8 flex items-center justify-center border border-[#D3D7DE] rounded-[2px] text-[#A1A7B3] cursor-not-allowed">
-            <span className="text-[12px]">上一页</span>
-          </button>
-          <button className="w-8 h-8 flex items-center justify-center bg-[#1C6EFF] text-white rounded-[2px] text-[12px]">
-            1
-          </button>
-          <button className="w-8 h-8 flex items-center justify-center border border-[#D3D7DE] rounded-[2px] text-[#A1A7B3] cursor-not-allowed">
-            <span className="text-[12px]">下一页</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 优势对比内容
-function AdvantageContent() {
-  return (
-    <div className="space-y-6">
-      <div className="bg-[#F7F9FC] rounded-[2px] p-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540] mb-3">交付上架优势</h3>
-        <p className="text-[13px] text-[#6F7785] leading-6">
-          提供一站式的产品交付管理方案，覆盖从创建到发布的完整生命周期，提升交付效率和质量。
-        </p>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">能力对比</h3>
-        <div className="border border-[#E1E5EB] rounded-[2px] overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-[#EDF1F7]">
-                <th className="px-4 py-3 text-[12px] font-medium text-[#454C59] text-left">功能特性</th>
-                <th className="px-4 py-3 text-[12px] font-medium text-[#454C59] text-left">本方案</th>
-                <th className="px-4 py-3 text-[12px] font-medium text-[#454C59] text-left">传统方案</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E1E5EB]">
-              <tr>
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">流程自动化</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">全流程自动化流转</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">手动传递文档</td>
-              </tr>
-              <tr className="bg-[#FAFBFC]">
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">版本管理</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持版本回滚、灰度发布</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">仅简单记录</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">审核机制</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">多级审核、驳回修改</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">单一审核节点</td>
-              </tr>
-              <tr className="bg-[#FAFBFC]">
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">发布策略</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">支持定时、批量、灰度</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">仅手动发布</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 text-[12px] text-[#2F3540]">审计追溯</td>
-                <td className="px-4 py-3 text-[12px] text-[#12A679]">完整操作日志</td>
-                <td className="px-4 py-3 text-[12px] text-[#6F7785]">难以追溯</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-[14px] font-semibold text-[#2F3540]">应用场景</h3>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">SaaS 产品发布</h4>
-            <p className="text-[12px] text-[#6F7785]">多租户产品快速上架与更新</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">内部工具发布</h4>
-            <p className="text-[12px] text-[#6F7785]">企业内部工具的统一管理</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">合作伙伴</h4>
-            <p className="text-[12px] text-[#6F7785]">生态产品接入与审核</p>
-          </div>
-          <div className="border border-[#E1E5EB] rounded-[2px] p-4">
-            <h4 className="text-[13px] font-medium text-[#2F3540] mb-2">应用市场</h4>
-            <p className="text-[12px] text-[#6F7785]">第三方应用的上架与管理</p>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -432,7 +136,6 @@ export function DeliveryPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* 整体可滚动，PageHeader sticky */}
       <div className="flex-1 overflow-auto">
         <PageHeader
           title="交付上架"
@@ -440,17 +143,13 @@ export function DeliveryPage() {
           activeTab={activeTab}
           onTabChange={setActiveTab}
         />
-        
-        {/* 内容区 */}
         <div className="p-4">
-          <div className="bg-white rounded-[2px] p-4">
+          <div className="bg-white rounded-[2px] p-6">
             {isLoading ? (
               <ContentLoading />
             ) : (
               <>
                 {activeTab === 'design-guide' && <DesignGuideContent />}
-                {activeTab === 'demo' && <DemoContent />}
-                {activeTab === 'advantage' && <AdvantageContent />}
               </>
             )}
           </div>
