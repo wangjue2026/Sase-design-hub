@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import DeliveryPage from './DeliveryPage';
 
 // ── 体验关键词数据 ──────────────────────────────────────────────
 const ADMIN_KEYWORDS = [
@@ -17,7 +18,11 @@ const EMPLOYEE_KEYWORDS = [
 
 // ── 页面组件 ─────────────────────────────────────────────────────
 export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { activeKey?: string }) {
-  // 根据侧边栏选中项渲染不同内容
+  // 交付上架页面
+  if (activeKey === 'exp-delivery') {
+    return <DeliveryPage />;
+  }
+  // 其他未开发的体验指南页面
   if (activeKey !== 'exp-vision') {
     return (
       <div className="h-full flex items-center justify-center relative">
