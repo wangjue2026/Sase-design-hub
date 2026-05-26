@@ -39,7 +39,7 @@ export default function Sider({ activeKey, onMenuSelect, title = '目录', items
 
   return (
     <aside
-      className="h-full bg-white flex flex-col shrink-0 transition-all duration-200 overflow-hidden relative border-r border-[#E8ECF1]"
+      className="h-full bg-white flex flex-col shrink-0 transition-all duration-200 overflow-hidden relative z-10 border-r border-[#E8ECF1]"
       style={{ width }}
       onMouseEnter={() => collapsed && setHoverExpanded(true)}
       onMouseLeave={() => collapsed && setHoverExpanded(false)}
