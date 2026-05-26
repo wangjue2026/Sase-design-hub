@@ -70,11 +70,11 @@ export default function DeliveryPage() {
           <div className="max-w-[1120px] mx-auto rounded-[2px] overflow-hidden">
             <div className="space-y-8">
               {/* 01. 标题栏 */}
-              <div className="relative overflow-hidden bg-gradient-to-r from-[#D6E8FF] to-[#EEF6FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
+              <div className="relative overflow-hidden bg-gradient-to-r from-[#E0DAFE] to-[#F3F0FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
                 {/* 装饰元素 */}
-                <div className="absolute right-[-20px] top-[-20px] w-[120px] h-[120px] rounded-full bg-[#1C6EFF]/[0.06] blur-[40px]" />
-                <div className="absolute right-[40px] bottom-[-30px] w-[80px] h-[80px] rounded-full bg-[#4F46E5]/[0.05] blur-[30px]" />
-                <div className="w-10 h-10 rounded-lg bg-[#1C6EFF] flex items-center justify-center shrink-0">
+                <div className="absolute right-[-20px] top-[-20px] w-[120px] h-[120px] rounded-full bg-[#7C5CFC]/[0.06] blur-[40px]" />
+                <div className="absolute right-[40px] bottom-[-30px] w-[80px] h-[80px] rounded-full bg-[#5B3FD4]/[0.05] blur-[30px]" />
+                <div className="w-10 h-10 rounded-lg bg-[#7C5CFC] flex items-center justify-center shrink-0">
                   <Rocket className="w-5 h-5 text-white" />
                 </div>
                 <div>
@@ -96,16 +96,14 @@ export default function DeliveryPage() {
                     return (
                       <div
                         key={strategy.title}
-                        className="relative overflow-hidden rounded-[2px] bg-gradient-to-br from-white to-[#F8FAFF] border border-[#E8EBF0]"
+                        className="relative overflow-hidden rounded-[2px] bg-gradient-to-br from-white to-[#F8F5FF] border border-[#E8EBF0]"
                       >
-                        {/* 左侧渐变装饰条 */}
-                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-[#1C6EFF] to-[#6C8FFF]" />
                         {/* 右下角装饰光晕 */}
-                        <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#1C6EFF]/[0.04] blur-[20px]" />
-                        <div className="relative pl-4 pr-4 py-5">
+                        <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#7C5CFC]/[0.06] blur-[20px]" />
+                        <div className="relative px-4 py-5">
                           <div className="flex items-center gap-2 mb-3">
-                            <div className="w-7 h-7 rounded-md bg-[#EEF4FF] flex items-center justify-center">
-                              <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                            <div className="w-7 h-7 rounded-md bg-[#F3F0FF] flex items-center justify-center">
+                              <Icon className="w-4 h-4 text-[#7C5CFC]" />
                             </div>
                             <h4 className="text-[14px] font-semibold text-[#1A1A1A]">{strategy.title}</h4>
                           </div>
