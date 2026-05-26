@@ -90,7 +90,6 @@ const experienceGuideItems: MenuItem[] = [
   {
     key: 'exp-daily-config',
     label: '日常配置管理',
-    disabled: true,
   },
   {
     key: 'exp-analysis',
