@@ -163,11 +163,60 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
         <div className="absolute top-[30%] right-[8%] w-2 h-2 rounded-full border border-[#1C6EFF]/10" />
         <div className="absolute top-[68%] right-[30%] w-1.5 h-1.5 rounded-full bg-[#059669]/8" />
       </div>
-      {/* ── Hero 区域 ─────────────────────────────────────── */}
-      <section className="relative z-10">
-        <div className="relative max-w-[1120px] mx-auto px-8 pt-16 pb-14">
+      {/* ── Hero Banner 区域 ─────────────────────────────────────── */}
+      <section className="relative z-10 overflow-hidden">
+        {/* 背景渐变 - 柔和蓝紫低饱和度 */}
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #D4E0F9 0%, #C8D4F4 20%, #D0D8F6 40%, #DDD8F4 60%, #E4DDF4 80%, #EDE6F8 100%)' }} />
+        
+        {/* 网点底纹 */}
+        <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle, #6B7FA8 0.6px, transparent 0.6px)', backgroundSize: '20px 20px' }} />
+
+        {/* 左上角雷达扫描虚线图形 */}
+        <svg className="absolute -top-8 -left-8 w-48 h-48 opacity-[0.12]" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="90" stroke="#5B6E8A" strokeWidth="0.6" strokeDasharray="4 6" />
+          <circle cx="100" cy="100" r="65" stroke="#5B6E8A" strokeWidth="0.5" strokeDasharray="3 5" />
+          <circle cx="100" cy="100" r="40" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 4" />
+          <circle cx="100" cy="100" r="15" stroke="#5B6E8A" strokeWidth="0.4" />
+          <line x1="100" y1="5" x2="100" y2="195" stroke="#5B6E8A" strokeWidth="0.3" strokeDasharray="6 6" />
+          <line x1="5" y1="100" x2="195" y2="100" stroke="#5B6E8A" strokeWidth="0.3" strokeDasharray="6 6" />
+          <line x1="30" y1="30" x2="170" y2="170" stroke="#5B6E8A" strokeWidth="0.25" strokeDasharray="5 8" />
+          <line x1="170" y1="30" x2="30" y2="170" stroke="#5B6E8A" strokeWidth="0.25" strokeDasharray="5 8" />
+        </svg>
+
+        {/* 右侧六边形虚线框 */}
+        <svg className="absolute top-6 right-12 w-36 h-40 opacity-[0.12]" viewBox="0 0 160 180" fill="none">
+          <polygon points="80,8 148,48 148,132 80,172 12,132 12,48" stroke="#7B6BA5" strokeWidth="0.7" strokeDasharray="5 4" />
+          <polygon points="80,35 120,58 120,122 80,145 40,122 40,58" stroke="#7B6BA5" strokeWidth="0.5" strokeDasharray="3 4" />
+          <circle cx="80" cy="8" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
+          <circle cx="148" cy="48" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
+          <circle cx="148" cy="132" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
+          <circle cx="80" cy="172" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
+          <circle cx="12" cy="132" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
+          <circle cx="12" cy="48" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
+        </svg>
+
+        {/* 中下部的折线连接图形 */}
+        <svg className="absolute bottom-8 left-[30%] w-60 h-24 opacity-[0.10]" viewBox="0 0 260 100" fill="none">
+          <polyline points="10,80 50,30 90,55 130,20 170,45 210,15 250,50" stroke="#5B6E8A" strokeWidth="0.8" />
+          <circle cx="10" cy="80" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="50" cy="30" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="90" cy="55" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="130" cy="20" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="170" cy="45" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="210" cy="15" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="250" cy="50" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <line x1="50" y1="30" x2="90" y2="55" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
+          <line x1="130" y1="20" x2="170" y2="45" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
+        </svg>
+
+        {/* 柔和光晕 */}
+        <div className="absolute top-[-20%] right-[10%] w-[400px] h-[400px] rounded-full opacity-[0.15]" style={{ background: 'radial-gradient(circle, #A0B4F0 0%, transparent 70%)' }} />
+        <div className="absolute bottom-[-10%] left-[5%] w-[300px] h-[300px] rounded-full opacity-[0.10]" style={{ background: 'radial-gradient(circle, #C0B8E8 0%, transparent 70%)' }} />
+
+        {/* 内容 */}
+        <div className="relative max-w-[1120px] mx-auto px-8 pt-14 pb-12">
           {/* 标签 */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/70 backdrop-blur-sm border border-[#1C6EFF]/15 mb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/60 backdrop-blur-sm border border-white/40 mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF]" />
             <span className="text-[12px] text-[#1C6EFF] font-medium tracking-wide">SASE 零信任体验愿景</span>
           </div>
@@ -177,6 +226,10 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
             简单专业，自然办公
           </h1>
 
+          {/* 描述文案 */}
+          <p className="mt-4 text-[14px] text-[#4B5563] leading-[1.8] max-w-[680px]">
+            体验愿景是SASE产品设计的"北极星"。我们在严密的安全防护与极致的操作体验之间寻找最优解，兼顾IT运维的高效与全员办公的顺畅。
+          </p>
         </div>
       </section>
 
