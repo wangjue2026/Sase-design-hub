@@ -139,15 +139,22 @@ export default function DeliveryPage() {
                         {/* 右上角装饰圆弧 */}
                         <div className="absolute -right-3 -top-3 w-16 h-16 rounded-full border border-[#1C6EFF]/[0.06]" />
 
-                        {/* 场景名称 + 体验目标 */}
-                        <div className="relative px-5 pt-4 pb-3">
+                        {/* 场景名称 */}
+                        <div className="relative px-5 pt-4 pb-0">
                           <div className="flex items-center gap-2 mb-3">
                             <div className="w-7 h-7 rounded-md bg-[#EEF4FF] flex items-center justify-center">
                               <Icon className="w-4 h-4 text-[#1C6EFF]" />
                             </div>
                             <span className="text-[14px] font-semibold text-[#2F3540]">{scenario.label}</span>
                           </div>
-                          <p className="text-[13px] text-[#4D4D4D] leading-[22px]">{scenario.target}</p>
+                        </div>
+
+                        {/* 体验目标 */}
+                        <div className="relative px-5 pb-3">
+                          <span className="text-[12px] text-[#8C919A] font-medium mb-1.5 block">体验目标</span>
+                          <div className="rounded-[2px] bg-[#F0F5FF] px-3 py-2">
+                            <p className="text-[13px] text-[#2F3540] leading-[22px]">{scenario.target}</p>
+                          </div>
                         </div>
 
                         {/* 体验目标解读 */}
