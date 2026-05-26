@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import DeliveryPage from './DeliveryPage';
+import DataStatsPage from './DataStatsPage';
 
 // ── 体验关键词数据 ──────────────────────────────────────────────
 const ADMIN_KEYWORDS = [
@@ -21,6 +22,10 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   // 交付上架页面
   if (activeKey === 'exp-delivery') {
     return <DeliveryPage />;
+  }
+  // 数据统计运营页面
+  if (activeKey === 'exp-data-stats') {
+    return <DataStatsPage />;
   }
   // 其他未开发的体验指南页面
   if (activeKey !== 'exp-vision') {

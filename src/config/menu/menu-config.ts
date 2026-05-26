@@ -86,7 +86,6 @@ const experienceGuideItems: MenuItem[] = [
   {
     key: 'exp-data-stats',
     label: '数据统计运营',
-    disabled: true,
   },
   {
     key: 'exp-daily-config',
