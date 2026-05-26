@@ -44,44 +44,43 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
 
   return (
-    <div className="h-full overflow-y-auto relative" style={{ background: 'linear-gradient(160deg, #D4E0F9 0%, #DFE6F4 15%, #E8ECF8 30%, #EEF0F8 50%, #F5F6FA 70%, #FAFAFC 85%, #FFFFFF 100%)' }}>
-      {/* 点阵装饰 - 覆盖整个滚动区域 */}
-      {/* Dot grid pattern */}
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.12]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.5px, transparent 0.5px)', backgroundSize: '26px 26px' }} />
-      {/* Radial glow - top left purple */}
-      <div className="pointer-events-none absolute -top-20 -left-20 w-[500px] h-[500px] z-0 opacity-[0.15]" style={{ background: 'radial-gradient(circle, #8B5CF6 0%, transparent 70%)' }} />
-      {/* Radial glow - center right blue */}
-      <div className="pointer-events-none absolute top-[20%] -right-32 w-[400px] h-[400px] z-0 opacity-[0.12]" style={{ background: 'radial-gradient(circle, #1C6EFF 0%, transparent 70%)' }} />
-      {/* Radial glow - bottom center indigo */}
-      <div className="pointer-events-none absolute -bottom-20 left-[30%] w-[600px] h-[300px] z-0 opacity-[0.10]" style={{ background: 'radial-gradient(ellipse, #6366F1 0%, transparent 70%)' }} />
-      {/* Radial glow - top right cyan */}
-      <div className="pointer-events-none absolute top-10 right-[20%] w-[300px] h-[300px] z-0 opacity-[0.08]" style={{ background: 'radial-gradient(circle, #06B6D4 0%, transparent 70%)' }} />
-      {/* 装饰光晕 - absolute定位，仅覆盖内容区 */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        {/* Gradient backgrounds */}
-        <div className="absolute top-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#1C6EFF]/[0.06] blur-[120px]" />
-        <div className="absolute top-[40vh] left-[-5%] w-[400px] h-[400px] rounded-full bg-[#4F46E5]/[0.05] blur-[100px]" />
-        <div className="absolute top-[50vh] right-[5%] w-[300px] h-[300px] rounded-full bg-[#059669]/[0.04] blur-[90px]" />
-        <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/30 via-transparent to-[#DBEAFE]/20" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(124,58,237,0.04)_0%,transparent_50%)]" />
+    <div className="h-full overflow-y-auto relative">
+      {/* 固定背景 - 使用首页背景样式，滚动时不移动 */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Rich Gradient Background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#E0E7FF] via-[#EEF2FF] via-40% to-[#F0FDFA]" />
+        <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/40 via-transparent to-[#DBEAFE]/30" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(28,110,255,0.06)_0%,transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(124,58,237,0.05)_0%,transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,rgba(5,150,105,0.04)_0%,transparent_50%)]" />
 
-        {/* Dot grid pattern */}
-        <div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+        {/* Large Decorative Blobs */}
+        <div className="absolute top-[-15%] left-[-10%] w-[600px] h-[600px] rounded-full bg-[#1C6EFF]/[0.07] blur-[120px]" />
+        <div className="absolute top-[5%] right-[-12%] w-[500px] h-[500px] rounded-full bg-[#7C3AED]/[0.06] blur-[100px]" />
+        <div className="absolute bottom-[-5%] left-[25%] w-[450px] h-[450px] rounded-full bg-[#059669]/[0.05] blur-[110px]" />
+        <div className="absolute top-[40%] right-[10%] w-[300px] h-[300px] rounded-full bg-[#F59E0B]/[0.04] blur-[90px]" />
 
-        {/* Top-left: concentric circles crosshair */}
-        <svg className="absolute top-[3%] left-[2%] w-28 h-28 opacity-[0.18]" viewBox="0 0 100 100" fill="none">
-          <circle cx="50" cy="50" r="40" stroke="#1C6EFF" strokeWidth="0.5" strokeDasharray="3 3" />
-          <circle cx="50" cy="50" r="28" stroke="#1C6EFF" strokeWidth="0.4" strokeDasharray="2 4" />
-          <circle cx="50" cy="50" r="16" stroke="#1C6EFF" strokeWidth="0.3" />
-          <circle cx="50" cy="50" r="3" fill="#1C6EFF" fillOpacity="0.3" />
-          <line x1="50" y1="5" x2="50" y2="95" stroke="#1C6EFF" strokeWidth="0.3" strokeDasharray="4 4" />
-          <line x1="5" y1="50" x2="95" y2="50" stroke="#1C6EFF" strokeWidth="0.3" strokeDasharray="4 4" />
+        {/* Subtle Dot Grid */}
+        <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(circle, #1C6EFF 0.6px, transparent 0.6px)', backgroundSize: '28px 28px' }} />
+
+        {/* Top-left: large concentric circles with crosshairs */}
+        <svg className="absolute top-[5%] left-[2%] w-48 h-48 opacity-[0.18]" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="95" stroke="#1C6EFF" strokeWidth="0.8" />
+          <circle cx="100" cy="100" r="72" stroke="#1C6EFF" strokeWidth="0.8" />
+          <circle cx="100" cy="100" r="49" stroke="#1C6EFF" strokeWidth="0.8" />
+          <circle cx="100" cy="100" r="26" stroke="#1C6EFF" strokeWidth="0.8" />
+          <circle cx="100" cy="100" r="8" fill="#1C6EFF" fillOpacity="0.3" />
+          <line x1="100" y1="0" x2="100" y2="200" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="0" y1="100" x2="200" y2="100" stroke="#1C6EFF" strokeWidth="0.5" />
+          <line x1="20" y1="20" x2="180" y2="180" stroke="#1C6EFF" strokeWidth="0.3" />
+          <line x1="180" y1="20" x2="20" y2="180" stroke="#1C6EFF" strokeWidth="0.3" />
         </svg>
 
-        {/* Top-right: hexagon cluster */}
-        <svg className="absolute top-[2%] right-[3%] w-44 h-40 opacity-[0.16]" viewBox="0 0 180 160" fill="none">
-          <polygon points="90,10 155,47 155,122 90,160 25,122 25,47" stroke="#7C3AED" strokeWidth="0.6" strokeDasharray="4 3" />
+        {/* Top-right: hexagonal cluster with connections */}
+        <svg className="absolute top-[3%] right-[3%] w-44 h-44 opacity-[0.18]" viewBox="0 0 180 180" fill="none">
+          <polygon points="90,10 155,47 155,122 90,160 25,122 25,47" stroke="#7C3AED" strokeWidth="0.8" />
+          <polygon points="90,35 130,55 130,105 90,125 50,105 50,55" stroke="#7C3AED" strokeWidth="0.8" />
+          <polygon points="90,55 110,66 110,94 90,105 70,94 70,66" stroke="#7C3AED" strokeWidth="0.8" />
           <circle cx="90" cy="10" r="3" fill="#7C3AED" fillOpacity="0.3" />
           <circle cx="155" cy="47" r="3" fill="#7C3AED" fillOpacity="0.3" />
           <circle cx="155" cy="122" r="3" fill="#7C3AED" fillOpacity="0.3" />
@@ -104,7 +103,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
           <path d="M60,0 Q100,33 60,67 Q20,100 60,133 Q100,167 60,200" stroke="#1C6EFF" strokeWidth="0.4" />
         </svg>
 
-        {/* Bottom-left: triangular mesh */}
+        {/* Bottom-left: triangular mesh with data nodes */}
         <svg className="absolute bottom-[10%] left-[2%] w-44 h-36 opacity-[0.16]" viewBox="0 0 180 140" fill="none">
           <polygon points="10,130 60,20 110,130" stroke="#059669" strokeWidth="0.8" />
           <polygon points="50,130 100,20 150,130" stroke="#059669" strokeWidth="0.8" />
@@ -136,7 +135,7 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
           <path d="M35,10 Q-15,50 35,90 Q85,130 35,160" stroke="#1C6EFF" strokeWidth="0.8" strokeDasharray="4 4" />
         </svg>
 
-        {/* Top-center: constellation particles */}
+        {/* Top-center: scattered particles / constellation */}
         <svg className="absolute top-[12%] left-[30%] w-60 h-40 opacity-[0.16]" viewBox="0 0 240 160" fill="none">
           <circle cx="30" cy="30" r="2" fill="#1C6EFF" />
           <circle cx="90" cy="50" r="2.5" fill="#1C6EFF" />
@@ -163,73 +162,10 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
         <div className="absolute top-[30%] right-[8%] w-2 h-2 rounded-full border border-[#1C6EFF]/10" />
         <div className="absolute top-[68%] right-[30%] w-1.5 h-1.5 rounded-full bg-[#059669]/8" />
       </div>
+
       {/* ── Hero Banner 区域 ─────────────────────────────────────── */}
-      <section className="relative z-10 overflow-hidden">
-        {/* 背景渐变 - 柔和蓝紫低饱和度 */}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #D4E0F9 0%, #C8D4F4 20%, #D0D8F6 40%, #DDD8F4 60%, #E4DDF4 80%, #EDE6F8 100%)' }} />
-        
-        {/* 网点底纹 */}
-        <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle, #6B7FA8 0.6px, transparent 0.6px)', backgroundSize: '20px 20px' }} />
-
-        {/* 统一装饰图：渐变 + 线框元素 */}
-        <svg className="absolute top-0 right-0 w-[420px] h-full opacity-[0.18]" viewBox="0 0 420 320" fill="none" preserveAspectRatio="xMidYMid slice">
-          {/* 渐变光晕底 */}
-          <defs>
-            <radialGradient id="glow1" cx="70%" cy="40%" r="50%">
-              <stop offset="0%" stopColor="#8B9FFF" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#8B9FFF" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="glow2" cx="40%" cy="70%" r="40%">
-              <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#A78BFA" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="420" height="320" fill="url(#glow1)" />
-          <rect width="420" height="320" fill="url(#glow2)" />
-
-          {/* 同心圆波纹 */}
-          <circle cx="300" cy="160" r="120" stroke="#6B7FA8" strokeWidth="0.6" strokeDasharray="4 6" />
-          <circle cx="300" cy="160" r="90" stroke="#6B7FA8" strokeWidth="0.5" strokeDasharray="3 5" />
-          <circle cx="300" cy="160" r="60" stroke="#6B7FA8" strokeWidth="0.5" strokeDasharray="3 4" />
-          <circle cx="300" cy="160" r="30" stroke="#6B7FA8" strokeWidth="0.4" />
-          <circle cx="300" cy="160" r="3" fill="#6B7FA8" fillOpacity="0.3" />
-
-          {/* 六边形线框 */}
-          <polygon points="200,40 280,85 280,175 200,220 120,175 120,85" stroke="#7B6BA5" strokeWidth="0.7" strokeDasharray="5 4" />
-          <polygon points="200,70 250,98 250,162 200,190 150,162 150,98" stroke="#7B6BA5" strokeWidth="0.5" strokeDasharray="3 4" />
-          <circle cx="200" cy="40" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
-          <circle cx="280" cy="85" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
-          <circle cx="280" cy="175" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
-          <circle cx="200" cy="220" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
-          <circle cx="120" cy="175" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
-          <circle cx="120" cy="85" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
-
-          {/* 折线连接节点 */}
-          <polyline points="30,280 80,240 140,260 200,220 260,245 330,210 390,240" stroke="#5B6E8A" strokeWidth="0.8" />
-          <circle cx="80" cy="240" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="140" cy="260" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="200" cy="220" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="260" cy="245" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="330" cy="210" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-
-          {/* 节点间虚线 */}
-          <line x1="80" y1="240" x2="140" y2="260" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
-          <line x1="200" y1="220" x2="260" y2="245" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
-          <line x1="260" y1="245" x2="330" y2="210" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
-
-          {/* 浮动小圆点 */}
-          <circle cx="50" cy="60" r="1.5" fill="#1C6EFF" fillOpacity="0.3" />
-          <circle cx="380" cy="50" r="2" fill="#7B6BA5" fillOpacity="0.25" />
-          <circle cx="350" cy="290" r="1.5" fill="#5B6E8A" fillOpacity="0.3" />
-          <circle cx="60" cy="200" r="2" fill="#1C6EFF" fillOpacity="0.2" />
-        </svg>
-
-        {/* 柔和光晕 */}
-        <div className="absolute top-[-20%] right-[10%] w-[400px] h-[400px] rounded-full opacity-[0.15]" style={{ background: 'radial-gradient(circle, #A0B4F0 0%, transparent 70%)' }} />
-        <div className="absolute bottom-[-10%] left-[5%] w-[300px] h-[300px] rounded-full opacity-[0.10]" style={{ background: 'radial-gradient(circle, #C0B8E8 0%, transparent 70%)' }} />
-
-        {/* 内容 */}
-        <div className="relative max-w-[1120px] mx-auto px-8 pt-14 pb-12">
+      <section className="relative z-10">
+        <div className="max-w-[1120px] mx-auto px-8 pt-14 pb-12">
           {/* 标签 */}
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-white/60 backdrop-blur-sm border border-white/40 mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1C6EFF]" />
