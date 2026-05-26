@@ -214,7 +214,7 @@ export default function DeliveryPage() {
                     return (
                       <div
                         key={strategy.title}
-                        className="relative overflow-hidden rounded-[2px] bg-gradient-to-br from-white to-[#F8F5FF] border border-[#E8EBF0]"
+                        className="relative overflow-hidden rounded-[2px] bg-white border border-[#E8EBF0]"
                       >
                         {/* 右下角装饰光晕 */}
                         <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#7C5CFC]/[0.06] blur-[20px]" />
@@ -246,10 +246,8 @@ export default function DeliveryPage() {
                     return (
                       <div
                         key={scenario.label}
-                        className="relative overflow-hidden rounded-[2px] bg-gradient-to-br from-white to-[#F8FAFF] border border-[#E8EBF0]"
+                        className="relative overflow-hidden rounded-[2px] bg-white border border-[#E8EBF0]"
                       >
-                        {/* 左侧渐变装饰条 */}
-                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-[#1C6EFF] to-[#6C8FFF]" />
                         {/* 右下角装饰光晕 */}
                         <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-[#1C6EFF]/[0.03] blur-[25px]" />
                         {/* 右上角装饰圆弧 */}
