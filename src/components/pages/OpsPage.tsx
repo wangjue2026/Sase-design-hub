@@ -57,7 +57,7 @@ const subScenarios = [
 
 export default function OpsPage() {
   return (
-    <div className="relative min-h-full">
+    <div className="flex flex-col h-full">
       {/* 固定背景 - 复用体验愿景背景 */}
       <div className="fixed inset-0 z-0 overflow-hidden">
         {/* 主渐变底色 */}
@@ -91,7 +91,8 @@ export default function OpsPage() {
       </div>
 
       {/* 内容层 */}
-      <div className="relative z-10 p-3 max-w-[1120px] mx-auto">
+      <div className="relative z-10 flex-1 overflow-auto p-3">
+      <div className="max-w-[1120px] mx-auto">
         {/* 标题栏 */}
         <div className="relative overflow-hidden rounded-[2px] bg-white/80 backdrop-blur-sm border border-[#E8EBF0] p-5 mb-4">
           <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: 'linear-gradient(to bottom, #7C5CFC, #A78BFA)' }} />
@@ -179,6 +180,7 @@ export default function OpsPage() {
             })}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

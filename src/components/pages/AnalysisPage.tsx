@@ -47,7 +47,7 @@ const scenarioTargets = [
 
 export default function AnalysisPage() {
   return (
-    <div className="relative min-h-screen">
+    <div className="flex flex-col h-full relative">
       {/* 固定背景 */}
       <div className="fixed inset-0 z-0 pointer-events-none" style={{
         background: `
@@ -60,7 +60,8 @@ export default function AnalysisPage() {
       }} />
 
       {/* 内容层 */}
-      <div className="relative z-10 p-3 max-w-[1120px] mx-auto">
+      <div className="flex-1 overflow-auto p-3 relative z-10">
+        <div className="max-w-[1120px] mx-auto">
         {/* 标题栏 */}
         <div className="mb-6 bg-white/80 backdrop-blur-sm border border-[#E8EBF0] rounded-[2px] px-6 py-4 flex items-center gap-3 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-[3px] h-full bg-gradient-to-b from-[#7C5CFC] to-[#A78BFA]" />
@@ -142,6 +143,7 @@ export default function AnalysisPage() {
             ))}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
