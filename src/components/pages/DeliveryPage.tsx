@@ -188,12 +188,13 @@ export default function DeliveryPage() {
           <div className="max-w-[1120px] mx-auto rounded-[2px] overflow-hidden">
             <div className="space-y-8">
               {/* 01. 标题栏 */}
-              <div className="relative overflow-hidden bg-gradient-to-r from-[#E0DAFE] to-[#F3F0FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
+              <div className="relative overflow-hidden bg-white/80 backdrop-blur-sm rounded-[2px] px-5 py-4 flex items-center gap-3">
                 {/* 装饰元素 */}
-                <div className="absolute right-[-20px] top-[-20px] w-[120px] h-[120px] rounded-full bg-[#7C5CFC]/[0.06] blur-[40px]" />
-                <div className="absolute right-[40px] bottom-[-30px] w-[80px] h-[80px] rounded-full bg-[#5B3FD4]/[0.05] blur-[30px]" />
-                <div className="w-10 h-10 rounded-lg bg-[#7C5CFC] flex items-center justify-center shrink-0">
-                  <Rocket className="w-5 h-5 text-white" />
+                <div className="absolute right-[-20px] top-[-20px] w-[120px] h-[120px] rounded-full bg-[#7C5CFC]/[0.03] blur-[40px]" />
+                <div className="absolute right-[40px] bottom-[-30px] w-[80px] h-[80px] rounded-full bg-[#5B3FD4]/[0.02] blur-[30px]" />
+                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-[#7C5CFC] to-[#A78BFA]/50 rounded-l-[2px]" />
+                <div className="w-9 h-9 rounded-lg bg-[#7C5CFC]/[0.08] flex items-center justify-center shrink-0">
+                  <Rocket className="w-5 h-5 text-[#7C5CFC]" />
                 </div>
                 <div>
                   <h2 className="text-[18px] font-semibold text-[#1A1A1A]">01. 交付上架</h2>
