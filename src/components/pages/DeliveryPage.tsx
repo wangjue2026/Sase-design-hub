@@ -124,18 +124,18 @@ export default function DeliveryPage() {
                         key={scenario.label}
                         className="bg-[#F7F9FC] rounded-[2px] overflow-hidden"
                       >
-                        {/* 顶部：场景标签 + 体验目标 */}
-                        <div className="px-5 pt-4 pb-4 flex items-start gap-4">
-                          <div className="bg-white rounded-[2px] px-3 py-1.5 shrink-0 flex items-center gap-2">
+                        {/* 场景名称 */}
+                        <div className="px-5 pt-4 pb-0 flex items-center gap-2">
+                          <div className="bg-white rounded-[2px] px-3 py-1.5 inline-flex items-center gap-2">
                             <Icon className="w-3.5 h-3.5 text-[#1C6EFF]" />
                             <span className="text-[13px] font-medium text-[#2F3540] whitespace-nowrap">{scenario.label}</span>
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start gap-1">
-                              <span className="text-[13px] text-[#6F7785] shrink-0">体验目标：</span>
-                              <span className="text-[13px] text-[#2F3540] leading-[22px]">{scenario.target}</span>
-                            </div>
-                          </div>
+                        </div>
+
+                        {/* 体验目标 */}
+                        <div className="px-5 pt-3 pb-4">
+                          <span className="text-[12px] text-[#8C919A] font-medium">体验目标</span>
+                          <p className="mt-1.5 text-[13px] text-[#2F3540] leading-[22px]">{scenario.target}</p>
                         </div>
 
                         {/* 底部：体验目标解读 */}
