@@ -206,7 +206,7 @@ export function PageHeader({ title, description, tabs, activeTab, onTabChange, s
               return (
                 <button
                   key={tab.value}
-                  onClick={() => onTabChange(tab.value)}
+                  onClick={() => onTabChange?.(tab.value)}
                   className={cn(
                     "px-3 py-1 text-[12px] leading-[20px] rounded-[4px] transition-colors",
                     isActive
