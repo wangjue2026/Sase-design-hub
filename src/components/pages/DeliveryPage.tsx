@@ -79,7 +79,7 @@ export default function DeliveryPage() {
                 </div>
                 <div>
                   <h2 className="text-[18px] font-semibold text-[#1A1A1A]">01. 交付上架</h2>
-                  <p className="text-[13px] text-[#4D4D4D] mt-0.5">Delivery & Publishing</p>
+                  <p className="text-[13px] text-[#4D4D4D] mt-0.5">Initial deployment and configuration</p>
                 </div>
               </div>
 
