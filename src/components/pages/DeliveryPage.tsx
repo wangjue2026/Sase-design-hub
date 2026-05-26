@@ -1,6 +1,6 @@
 'use client';
 
-import { Rocket, CheckCircle2, Target, FileCheck, ShieldCheck, Layers, ClipboardCheck, ArrowRightCircle } from 'lucide-react';
+import { Rocket, CheckCircle2, Target, FileCheck, ShieldCheck, Layers, PackagePlus } from 'lucide-react';
 
 // 设计策略数据
 const designStrategies = [
@@ -26,17 +26,40 @@ const scenarioTargets = [
   {
     label: '首次上架部署',
     icon: Rocket,
-    target: '引导式填报，5分钟内完成首次上架申请，零学习成本。',
+    target: '管理员在单一部署向导内，跟随每步内嵌的情境化说明即可独立完成全部基础配置，无需离开界面查阅帮助文档，一次交付即就绪。',
+    interpretations: [
+      {
+        keyword: '简单高效',
+        desc: '随步骤出现的即时说明替代了从帮助文档中自学，将配置学习成本降至零，新手也能快速且独立地完成交付。',
+      },
+      {
+        keyword: '专业统一',
+        desc: '向导保障网络、授权、集群、分析中心对接等全部上线必配项按序完整覆盖，避免人工跳页导致的遗漏，确保初次部署即符合规范。',
+      },
+      {
+        keyword: '自然丝滑',
+        desc: '情境化指引与当前步骤内容严密对应，管理员的注意力始终聚焦于眼前任务，配置过程连贯无断点，直觉顺畅。',
+      },
+    ],
   },
   {
-    label: '版本更新发布',
-    icon: ClipboardCheck,
-    target: '一键复用历史配置，3步完成版本迭代发布，降低重复操作成本。',
-  },
-  {
-    label: '审核驳回处理',
-    icon: ArrowRightCircle,
-    target: '驳回原因精准定位至具体字段，支持一键修改重新提交，杜绝反复沟通。',
+    label: '增购部署',
+    icon: PackagePlus,
+    target: '管理员导入增购授权后，系统立即呈现针对该增购模块的专属配置引导，无需从菜单中自行寻找入口或猜测步骤，即可依序完成部署。',
+    interpretations: [
+      {
+        keyword: '简单高效',
+        desc: '导入授权即刻触发下一步引导，消除"去哪配、配什么"的寻路与决策成本，以最短路径完成增购模块上线。',
+      },
+      {
+        keyword: '专业统一',
+        desc: '增购配置的引导逻辑与平台一贯的部署体验保持一致，管理员的已有认知可复用，不同扩容场景下的操作方式统一且专业。',
+      },
+      {
+        keyword: '自然丝滑',
+        desc: '从导入到配置完成的路径无缝衔接，符合"先触发、后引导"的操作直觉，流程自然连贯，无认知断点。',
+      },
+    ],
   },
 ];
 
@@ -93,21 +116,45 @@ export default function DeliveryPage() {
                   <h3 className="text-[14px] font-semibold text-[#2F3540]">典型子场景体验目标</h3>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {scenarioTargets.map((scenario) => {
                     const Icon = scenario.icon;
                     return (
                       <div
                         key={scenario.label}
-                        className="bg-[#F7F9FC] rounded-[2px] px-5 py-4 flex items-center gap-4"
+                        className="bg-[#F7F9FC] rounded-[2px] overflow-hidden"
                       >
-                        <div className="bg-white rounded-[2px] px-3 py-1.5 shrink-0 flex items-center gap-2">
-                          <Icon className="w-3.5 h-3.5 text-[#1C6EFF]" />
-                          <span className="text-[13px] font-medium text-[#2F3540] whitespace-nowrap">{scenario.label}</span>
+                        {/* 顶部：场景标签 + 体验目标 */}
+                        <div className="px-5 pt-4 pb-4 flex items-start gap-4">
+                          <div className="bg-white rounded-[2px] px-3 py-1.5 shrink-0 flex items-center gap-2">
+                            <Icon className="w-3.5 h-3.5 text-[#1C6EFF]" />
+                            <span className="text-[13px] font-medium text-[#2F3540] whitespace-nowrap">{scenario.label}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start gap-1">
+                              <span className="text-[13px] text-[#6F7785] shrink-0">体验目标：</span>
+                              <span className="text-[13px] text-[#2F3540] leading-[22px]">{scenario.target}</span>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex items-start gap-1">
-                          <span className="text-[13px] text-[#6F7785] shrink-0">体验目标：</span>
-                          <span className="text-[13px] text-[#2F3540]">{scenario.target}</span>
+
+                        {/* 底部：体验目标解读 */}
+                        <div className="px-5 pb-4">
+                          <div className="bg-white rounded-[2px] border border-[#EDF1F7] overflow-hidden">
+                            <div className="px-4 py-2.5 border-b border-[#EDF1F7] bg-[#FAFBFD]">
+                              <span className="text-[12px] font-medium text-[#8C919A]">体验目标解读</span>
+                            </div>
+                            <div className="divide-y divide-[#EDF1F7]">
+                              {scenario.interpretations.map((item) => (
+                                <div key={item.keyword} className="px-4 py-3 flex items-start gap-3">
+                                  <span className="shrink-0 inline-flex items-center justify-center px-2 py-0.5 rounded-[2px] bg-[#EEF4FF] text-[12px] font-semibold text-[#1C6EFF] leading-[20px] whitespace-nowrap">
+                                    {item.keyword}
+                                  </span>
+                                  <p className="text-[12px] text-[#4D4D4D] leading-[20px]">{item.desc}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     );
