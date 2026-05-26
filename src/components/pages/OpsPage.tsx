@@ -57,9 +57,9 @@ const subScenarios = [
 
 export default function OpsPage() {
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full relative">
       {/* 固定背景 - 复用体验愿景背景 */}
-      <div className="fixed inset-0 z-0 overflow-hidden">
+      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
         {/* 主渐变底色 */}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #F5F7FB 0%, #F8F9FC 50%, #FAFBFD 100%)' }} />
         {/* 叠加径向渐变 */}

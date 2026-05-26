@@ -134,7 +134,7 @@ export default function AtrustLayout() {
 
           {/* 内容区域 */}
           <main className="flex-1 overflow-hidden">
-            <div className={showSider || showFeedbackPage ? 'h-full p-4' : 'h-full'}>
+            <div className={showSider || showFeedbackPage ? 'h-full overflow-auto p-4' : 'h-full overflow-auto'}>
               {mainContent}
             </div>
           </main>
