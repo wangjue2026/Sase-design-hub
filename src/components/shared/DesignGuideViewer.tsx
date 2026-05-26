@@ -62,40 +62,36 @@ export default function DesignGuideViewer({ pageName, defaultSrc, alt = '设计�
   // 加载中：显示骨架占位，避免空白
   if (loading) {
     return (
-      <div className="w-full flex justify-center">
-        <div className="w-full max-w-[1200px] h-[300px] rounded bg-[#EDF1F7] animate-pulse" />
+      <div className="w-full -mt-4 -mx-4">
+        <div className="w-full h-[300px] bg-[#EDF1F7] animate-pulse" />
       </div>
     );
   }
 
-  // API 已返回且存在自定义 SVG → 使用自定义内容，居中展示
+  // API 已返回且存在自定义 SVG → 使用自定义内容，置顶展示
   if (customSvg) {
     return (
-      <div className="w-full flex justify-center">
-        <div className="w-full max-w-[1200px] overflow-hidden" dangerouslySetInnerHTML={{ __html: customSvg }} />
-      </div>
+      <div className="w-full -mt-4 -mx-4" dangerouslySetInnerHTML={{ __html: customSvg }} />
     );
   }
 
-  // 默认内容（children 优先于 defaultSrc），居中展示
+  // 默认内容（children 优先于 defaultSrc），置顶展示
   if (children) {
     return (
-      <div className="w-full flex justify-center">
-        <div className="w-full max-w-[1200px]">{children}</div>
+      <div className="w-full -mt-4 -mx-4">
+        {children}
       </div>
     );
   }
 
   if (defaultSrc) {
     return (
-      <div className="w-full flex justify-center">
-        <div className="w-full max-w-[1200px] overflow-hidden">
-          <img
-            src={defaultSrc}
-            alt={alt}
-            className="w-full h-auto"
-          />
-        </div>
+      <div className="w-full -mt-4 -mx-4">
+        <img
+          src={defaultSrc}
+          alt={alt}
+          className="w-full h-auto"
+        />
       </div>
     );
   }
