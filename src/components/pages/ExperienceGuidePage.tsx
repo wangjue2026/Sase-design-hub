@@ -171,42 +171,57 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
         {/* 网点底纹 */}
         <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle, #6B7FA8 0.6px, transparent 0.6px)', backgroundSize: '20px 20px' }} />
 
-        {/* 左上角雷达扫描虚线图形 */}
-        <svg className="absolute -top-8 -left-8 w-48 h-48 opacity-[0.12]" viewBox="0 0 200 200" fill="none">
-          <circle cx="100" cy="100" r="90" stroke="#5B6E8A" strokeWidth="0.6" strokeDasharray="4 6" />
-          <circle cx="100" cy="100" r="65" stroke="#5B6E8A" strokeWidth="0.5" strokeDasharray="3 5" />
-          <circle cx="100" cy="100" r="40" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 4" />
-          <circle cx="100" cy="100" r="15" stroke="#5B6E8A" strokeWidth="0.4" />
-          <line x1="100" y1="5" x2="100" y2="195" stroke="#5B6E8A" strokeWidth="0.3" strokeDasharray="6 6" />
-          <line x1="5" y1="100" x2="195" y2="100" stroke="#5B6E8A" strokeWidth="0.3" strokeDasharray="6 6" />
-          <line x1="30" y1="30" x2="170" y2="170" stroke="#5B6E8A" strokeWidth="0.25" strokeDasharray="5 8" />
-          <line x1="170" y1="30" x2="30" y2="170" stroke="#5B6E8A" strokeWidth="0.25" strokeDasharray="5 8" />
-        </svg>
+        {/* 统一装饰图：渐变 + 线框元素 */}
+        <svg className="absolute top-0 right-0 w-[420px] h-full opacity-[0.18]" viewBox="0 0 420 320" fill="none" preserveAspectRatio="xMidYMid slice">
+          {/* 渐变光晕底 */}
+          <defs>
+            <radialGradient id="glow1" cx="70%" cy="40%" r="50%">
+              <stop offset="0%" stopColor="#8B9FFF" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#8B9FFF" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="glow2" cx="40%" cy="70%" r="40%">
+              <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#A78BFA" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="420" height="320" fill="url(#glow1)" />
+          <rect width="420" height="320" fill="url(#glow2)" />
 
-        {/* 右侧六边形虚线框 */}
-        <svg className="absolute top-6 right-12 w-36 h-40 opacity-[0.12]" viewBox="0 0 160 180" fill="none">
-          <polygon points="80,8 148,48 148,132 80,172 12,132 12,48" stroke="#7B6BA5" strokeWidth="0.7" strokeDasharray="5 4" />
-          <polygon points="80,35 120,58 120,122 80,145 40,122 40,58" stroke="#7B6BA5" strokeWidth="0.5" strokeDasharray="3 4" />
-          <circle cx="80" cy="8" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
-          <circle cx="148" cy="48" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
-          <circle cx="148" cy="132" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
-          <circle cx="80" cy="172" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
-          <circle cx="12" cy="132" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
-          <circle cx="12" cy="48" r="2.5" fill="#7B6BA5" fillOpacity="0.3" />
-        </svg>
+          {/* 同心圆波纹 */}
+          <circle cx="300" cy="160" r="120" stroke="#6B7FA8" strokeWidth="0.6" strokeDasharray="4 6" />
+          <circle cx="300" cy="160" r="90" stroke="#6B7FA8" strokeWidth="0.5" strokeDasharray="3 5" />
+          <circle cx="300" cy="160" r="60" stroke="#6B7FA8" strokeWidth="0.5" strokeDasharray="3 4" />
+          <circle cx="300" cy="160" r="30" stroke="#6B7FA8" strokeWidth="0.4" />
+          <circle cx="300" cy="160" r="3" fill="#6B7FA8" fillOpacity="0.3" />
 
-        {/* 中下部的折线连接图形 */}
-        <svg className="absolute bottom-8 left-[30%] w-60 h-24 opacity-[0.10]" viewBox="0 0 260 100" fill="none">
-          <polyline points="10,80 50,30 90,55 130,20 170,45 210,15 250,50" stroke="#5B6E8A" strokeWidth="0.8" />
-          <circle cx="10" cy="80" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="50" cy="30" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="90" cy="55" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="130" cy="20" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="170" cy="45" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="210" cy="15" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <circle cx="250" cy="50" r="3" fill="#5B6E8A" fillOpacity="0.25" />
-          <line x1="50" y1="30" x2="90" y2="55" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
-          <line x1="130" y1="20" x2="170" y2="45" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
+          {/* 六边形线框 */}
+          <polygon points="200,40 280,85 280,175 200,220 120,175 120,85" stroke="#7B6BA5" strokeWidth="0.7" strokeDasharray="5 4" />
+          <polygon points="200,70 250,98 250,162 200,190 150,162 150,98" stroke="#7B6BA5" strokeWidth="0.5" strokeDasharray="3 4" />
+          <circle cx="200" cy="40" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
+          <circle cx="280" cy="85" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
+          <circle cx="280" cy="175" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
+          <circle cx="200" cy="220" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
+          <circle cx="120" cy="175" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
+          <circle cx="120" cy="85" r="2.5" fill="#7B6BA5" fillOpacity="0.35" />
+
+          {/* 折线连接节点 */}
+          <polyline points="30,280 80,240 140,260 200,220 260,245 330,210 390,240" stroke="#5B6E8A" strokeWidth="0.8" />
+          <circle cx="80" cy="240" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="140" cy="260" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="200" cy="220" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="260" cy="245" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+          <circle cx="330" cy="210" r="3" fill="#5B6E8A" fillOpacity="0.25" />
+
+          {/* 节点间虚线 */}
+          <line x1="80" y1="240" x2="140" y2="260" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
+          <line x1="200" y1="220" x2="260" y2="245" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
+          <line x1="260" y1="245" x2="330" y2="210" stroke="#5B6E8A" strokeWidth="0.4" strokeDasharray="2 3" />
+
+          {/* 浮动小圆点 */}
+          <circle cx="50" cy="60" r="1.5" fill="#1C6EFF" fillOpacity="0.3" />
+          <circle cx="380" cy="50" r="2" fill="#7B6BA5" fillOpacity="0.25" />
+          <circle cx="350" cy="290" r="1.5" fill="#5B6E8A" fillOpacity="0.3" />
+          <circle cx="60" cy="200" r="2" fill="#1C6EFF" fillOpacity="0.2" />
         </svg>
 
         {/* 柔和光晕 */}
