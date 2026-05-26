@@ -4,6 +4,7 @@ import Image from 'next/image';
 import DeliveryPage from './DeliveryPage';
 import DataStatsPage from './DataStatsPage';
 import DailyConfigPage from './DailyConfigPage';
+import AnalysisPage from './AnalysisPage';
 
 // ── 体验关键词数据 ──────────────────────────────────────────────
 const ADMIN_KEYWORDS = [
@@ -30,6 +31,9 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
   if (activeKey === 'exp-daily-config') {
     return <DailyConfigPage />;
+  }
+  if (activeKey === 'exp-analysis') {
+    return <AnalysisPage />;
   }
   // 其他未开发的体验指南页面
   if (activeKey !== 'exp-vision') {

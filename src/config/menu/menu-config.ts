@@ -94,7 +94,6 @@ const experienceGuideItems: MenuItem[] = [
   {
     key: 'exp-analysis',
     label: '研判分析',
-    disabled: true,
   },
   {
     key: 'exp-ops',
