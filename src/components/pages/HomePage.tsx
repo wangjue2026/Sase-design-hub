@@ -52,7 +52,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   ];
 
   return (
-    <div className="min-h-full relative overflow-hidden">
+    <div className="min-h-full relative overflow-hidden flex flex-col justify-center">
       {/* Rich Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#E0E7FF] via-[#EEF2FF] via-40% to-[#F0FDFA]" />
       <div className="absolute inset-0 bg-gradient-to-tl from-[#EDE9FE]/40 via-transparent to-[#DBEAFE]/30" />
@@ -181,7 +181,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       )}>
         {/* Hero Section */}
-        <div className="max-w-4xl mx-auto pt-20 pb-14 px-6 text-center">
+        <div className="max-w-4xl mx-auto pt-8 pb-14 px-6 text-center">
           {/* Badge */}
           {/* Title */}
           <div className="mb-5">
