@@ -98,7 +98,6 @@ const experienceGuideItems: MenuItem[] = [
   {
     key: 'exp-ops',
     label: '系统运维',
-    disabled: true,
   },
 ];
 

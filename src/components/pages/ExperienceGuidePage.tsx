@@ -5,6 +5,7 @@ import DeliveryPage from './DeliveryPage';
 import DataStatsPage from './DataStatsPage';
 import DailyConfigPage from './DailyConfigPage';
 import AnalysisPage from './AnalysisPage';
+import OpsPage from './OpsPage';
 
 // ── 体验关键词数据 ──────────────────────────────────────────────
 const ADMIN_KEYWORDS = [
@@ -34,6 +35,9 @@ export default function ExperienceGuidePage({ activeKey = 'exp-vision' }: { acti
   }
   if (activeKey === 'exp-analysis') {
     return <AnalysisPage />;
+  }
+  if (activeKey === 'exp-ops') {
+    return <OpsPage />;
   }
   // 其他未开发的体验指南页面
   if (activeKey !== 'exp-vision') {
