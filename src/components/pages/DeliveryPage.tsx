@@ -67,10 +67,13 @@ export default function DeliveryPage() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-auto p-3">
-          <div className="bg-white rounded-[2px] p-6">
+          <div className="rounded-[2px] overflow-hidden">
             <div className="space-y-8">
               {/* 01. 标题栏 */}
-              <div className="bg-gradient-to-r from-[#E6F2FF] to-[#EEF6FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
+              <div className="relative overflow-hidden bg-gradient-to-r from-[#D6E8FF] to-[#EEF6FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
+                {/* 装饰元素 */}
+                <div className="absolute right-[-20px] top-[-20px] w-[120px] h-[120px] rounded-full bg-[#1C6EFF]/[0.06] blur-[40px]" />
+                <div className="absolute right-[40px] bottom-[-30px] w-[80px] h-[80px] rounded-full bg-[#4F46E5]/[0.05] blur-[30px]" />
                 <div className="w-10 h-10 rounded-lg bg-[#1C6EFF] flex items-center justify-center shrink-0">
                   <Rocket className="w-5 h-5 text-white" />
                 </div>
@@ -93,12 +96,17 @@ export default function DeliveryPage() {
                     return (
                       <div
                         key={strategy.title}
-                        className="bg-white border border-[#E8EBF0] rounded-[2px] overflow-hidden"
+                        className="relative overflow-hidden rounded-[2px] bg-gradient-to-br from-white to-[#F8FAFF] border border-[#E8EBF0]"
                       >
+                        {/* 左侧渐变装饰条 */}
+                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-[#1C6EFF] to-[#6C8FFF]" />
+                        {/* 右下角装饰光晕 */}
+                        <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#1C6EFF]/[0.04] blur-[20px]" />
                         <div className="relative pl-4 pr-4 py-5">
-                          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#1C6EFF]" />
                           <div className="flex items-center gap-2 mb-3">
-                            <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                            <div className="w-7 h-7 rounded-md bg-[#EEF4FF] flex items-center justify-center">
+                              <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                            </div>
                             <h4 className="text-[14px] font-semibold text-[#1A1A1A]">{strategy.title}</h4>
                           </div>
                           <p className="text-[13px] text-[#4D4D4D] leading-[22px]">{strategy.description}</p>
@@ -122,19 +130,28 @@ export default function DeliveryPage() {
                     return (
                       <div
                         key={scenario.label}
-                        className="bg-white border border-[#E8EBF0] rounded-[2px] overflow-hidden"
+                        className="relative overflow-hidden rounded-[2px] bg-gradient-to-br from-white to-[#F8FAFF] border border-[#E8EBF0]"
                       >
+                        {/* 左侧渐变装饰条 */}
+                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-[#1C6EFF] to-[#6C8FFF]" />
+                        {/* 右下角装饰光晕 */}
+                        <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-[#1C6EFF]/[0.03] blur-[25px]" />
+                        {/* 右上角装饰圆弧 */}
+                        <div className="absolute -right-3 -top-3 w-16 h-16 rounded-full border border-[#1C6EFF]/[0.06]" />
+
                         {/* 场景名称 + 体验目标 */}
-                        <div className="px-5 pt-4 pb-3">
+                        <div className="relative px-5 pt-4 pb-3">
                           <div className="flex items-center gap-2 mb-3">
-                            <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                            <div className="w-7 h-7 rounded-md bg-[#EEF4FF] flex items-center justify-center">
+                              <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                            </div>
                             <span className="text-[14px] font-semibold text-[#2F3540]">{scenario.label}</span>
                           </div>
                           <p className="text-[13px] text-[#4D4D4D] leading-[22px]">{scenario.target}</p>
                         </div>
 
                         {/* 体验目标解读 */}
-                        <div className="px-5 pb-4 pt-1">
+                        <div className="relative px-5 pb-4 pt-1">
                           <span className="text-[12px] text-[#8C919A] font-medium">体验目标解读</span>
                           <div className="mt-2 space-y-2.5">
                             {scenario.interpretations.map((item) => (
