@@ -116,44 +116,35 @@ export default function DeliveryPage() {
                   <h3 className="text-[14px] font-semibold text-[#2F3540]">典型子场景体验目标</h3>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {scenarioTargets.map((scenario) => {
                     const Icon = scenario.icon;
                     return (
                       <div
                         key={scenario.label}
-                        className="bg-[#F7F9FC] rounded-[2px] overflow-hidden"
+                        className="bg-white border border-[#E8EBF0] rounded-[2px] overflow-hidden"
                       >
-                        {/* 场景名称 */}
-                        <div className="px-5 pt-4 pb-0 flex items-center gap-2">
-                          <div className="bg-white rounded-[2px] px-3 py-1.5 inline-flex items-center gap-2">
-                            <Icon className="w-3.5 h-3.5 text-[#1C6EFF]" />
-                            <span className="text-[13px] font-medium text-[#2F3540] whitespace-nowrap">{scenario.label}</span>
+                        {/* 场景名称 + 体验目标 */}
+                        <div className="px-5 pt-4 pb-3">
+                          <div className="flex items-center gap-2 mb-3">
+                            <Icon className="w-4 h-4 text-[#1C6EFF]" />
+                            <span className="text-[14px] font-semibold text-[#2F3540]">{scenario.label}</span>
                           </div>
+                          <p className="text-[13px] text-[#4D4D4D] leading-[22px]">{scenario.target}</p>
                         </div>
 
-                        {/* 体验目标 */}
-                        <div className="px-5 pt-3 pb-4">
-                          <span className="text-[12px] text-[#8C919A] font-medium">体验目标</span>
-                          <p className="mt-1.5 text-[13px] text-[#2F3540] leading-[22px]">{scenario.target}</p>
-                        </div>
-
-                        {/* 底部：体验目标解读 */}
-                        <div className="px-5 pb-4">
-                          <div className="bg-white rounded-[2px] border border-[#EDF1F7] overflow-hidden">
-                            <div className="px-4 py-2.5 border-b border-[#EDF1F7] bg-[#FAFBFD]">
-                              <span className="text-[12px] font-medium text-[#8C919A]">体验目标解读</span>
-                            </div>
-                            <div className="divide-y divide-[#EDF1F7]">
-                              {scenario.interpretations.map((item) => (
-                                <div key={item.keyword} className="px-4 py-3 flex items-start gap-3">
-                                  <span className="shrink-0 inline-flex items-center justify-center px-2 py-0.5 rounded-[2px] bg-[#EEF4FF] text-[12px] font-semibold text-[#1C6EFF] leading-[20px] whitespace-nowrap">
-                                    {item.keyword}
-                                  </span>
-                                  <p className="text-[12px] text-[#4D4D4D] leading-[20px]">{item.desc}</p>
-                                </div>
-                              ))}
-                            </div>
+                        {/* 体验目标解读 */}
+                        <div className="px-5 pb-4 pt-1">
+                          <span className="text-[12px] text-[#8C919A] font-medium">体验目标解读</span>
+                          <div className="mt-2 space-y-2.5">
+                            {scenario.interpretations.map((item) => (
+                              <div key={item.keyword} className="flex items-start gap-2.5">
+                                <span className="shrink-0 inline-flex items-center justify-center px-2 py-0.5 rounded-[2px] bg-[#EEF4FF] text-[12px] font-semibold text-[#1C6EFF] leading-[20px] whitespace-nowrap">
+                                  {item.keyword}
+                                </span>
+                                <p className="text-[12px] text-[#6F7785] leading-[20px]">{item.desc}</p>
+                              </div>
+                            ))}
                           </div>
                         </div>
                       </div>
