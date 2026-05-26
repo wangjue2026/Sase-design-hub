@@ -67,7 +67,7 @@ export default function DeliveryPage() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-auto p-3">
-          <div className="rounded-[2px] overflow-hidden">
+          <div className="max-w-[1120px] mx-auto rounded-[2px] overflow-hidden">
             <div className="space-y-8">
               {/* 01. 标题栏 */}
               <div className="relative overflow-hidden bg-gradient-to-r from-[#D6E8FF] to-[#EEF6FF] rounded-[2px] px-5 py-4 flex items-center gap-3">
