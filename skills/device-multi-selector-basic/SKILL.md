@@ -17,6 +17,19 @@ description: 设备多选-基础版组件技能，包含穿梭框式设备选择
 
 AI 工具应根据本文档完整还原该组件的布局、样式、交互逻辑。
 
+### 默认产出要求
+
+AI 工具使用此 Skill 时，**默认**应在页面上创建一个配置项，结构如下：
+
+1. **配置项标题**：「设备」（字号 14px，字重 600，颜色 #2F3540）
+2. **配置框**：一个 32px 高的输入框样式容器，内含：
+   - 未选择时：显示 placeholder「请选择」（颜色 #A1A7B3）
+   - 已选择时：显示已选设备数量标签（浅蓝底色 #EDF1F7，文字 #1C6EFF，2px 圆角）
+   - 右侧：列表图标（List icon，颜色 #6F7785）
+   - 边框：#D3D7DE，hover 时 #1C6EFF
+3. **点击配置框**：弹出设备多选弹窗
+4. **弹窗确认后**：配置框显示已选设备标签，下方展示选中结果摘要（浅灰底色 #F7F9FC，2px 圆角）
+
 ---
 
 ## 1. 组件整体结构
@@ -583,32 +596,76 @@ interface DeviceItem {
 
 ```typescript
 const DEVICES: DeviceItem[] = [
-  // 未分类
   { id: 'dev1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: '/未分类', status: 'online' },
-  { id: 'dev2', name: 'unc-device-2', type: null, group: 'uncategorized', groupName: '/未分类', status: 'offline' },
-  { id: 'dev3', name: 'unc-device-3', type: null, group: 'uncategorized', groupName: '/未分类', status: 'pending' },
-
-  // 上海
-  { id: 'dev6', name: 'sh-device-6', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
-  { id: 'dev7', name: 'sh-device-7', type: null, group: 'shanghai', groupName: '/上海', status: 'fault' },
-  { id: 'dev8', name: 'sh-device-8', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
-
-  // 广东/深圳（含主备关系）
+  { id: 'dev2', name: 'sh-device-2', type: null, group: 'shanghai', groupName: '/上海', status: 'offline' },
+  { id: 'dev3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online' },
   { id: 'dev4', name: 'sz-device-4', type: '主', group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
   { id: 'dev5', name: 'sz-device-5', type: '备', group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online', masterId: 'dev4' },
-
-  // 广东/广州（含主备关系）
+  { id: 'dev6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: '/广东/东莞办事处', status: 'pending' },
+  { id: 'dev7', name: 'gx-device-7', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
+  { id: 'dev8', name: 'unc-device-8', type: null, group: 'uncategorized', groupName: '/未分类', status: 'offline' },
   { id: 'dev9', name: 'gz-device-9', type: '主', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online' },
-  { id: 'dev10', name: 'gz-device-10', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'offline' },
+  { id: 'dev10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev11', name: 'gd-device-11', type: null, group: 'guangdong', groupName: '/广东', status: 'offline' },
+  { id: 'dev12', name: 'gx-device-12', type: null, group: 'guangxi', groupName: '/广西', status: 'pending' },
   { id: 'dev13', name: 'gz-device-13', type: '备', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online', masterId: 'dev9' },
-
-  // 广东/东莞（含主备关系）
-  { id: 'dev65', name: 'dg-device-65', type: '主', group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online' },
+  { id: 'dev14', name: 'sh-device-14', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev15', name: 'unc-device-15', type: null, group: 'uncategorized', groupName: '/未分类', status: 'fault' },
+  { id: 'dev16', name: 'dg-device-16', type: '主', group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online' },
+  { id: 'dev17', name: 'sz-device-17', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'offline' },
+  { id: 'dev18', name: 'gx-device-18', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
+  { id: 'dev19', name: 'gd-device-19', type: null, group: 'guangdong', groupName: '/广东', status: 'online' },
+  { id: 'dev20', name: 'sh-device-20', type: '主', group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev21', name: 'gz-device-21', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'pending' },
+  { id: 'dev22', name: 'unc-device-22', type: null, group: 'uncategorized', groupName: '/未分类', status: 'online' },
+  { id: 'dev23', name: 'sz-device-23', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
+  { id: 'dev24', name: 'dg-device-24', type: '备', group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online', masterId: 'dev16' },
+  { id: 'dev25', name: 'gx-device-25', type: null, group: 'guangxi', groupName: '/广西', status: 'offline' },
+  { id: 'dev26', name: 'gd-device-26', type: null, group: 'guangdong', groupName: '/广东', status: 'online' },
+  { id: 'dev27', name: 'sh-device-27', type: null, group: 'shanghai', groupName: '/上海', status: 'fault' },
+  { id: 'dev28', name: 'gz-device-28', type: '主', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online' },
+  { id: 'dev29', name: 'unc-device-29', type: null, group: 'uncategorized', groupName: '/未分类', status: 'offline' },
+  { id: 'dev30', name: 'sz-device-30', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'pending' },
+  { id: 'dev31', name: 'dg-device-31', type: null, group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online' },
+  { id: 'dev32', name: 'gx-device-32', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
+  { id: 'dev33', name: 'gd-device-33', type: '主', group: 'guangdong', groupName: '/广东', status: 'online' },
+  { id: 'dev34', name: 'sh-device-34', type: '备', group: 'shanghai', groupName: '/上海', status: 'online', masterId: 'dev20' },
+  { id: 'dev35', name: 'gz-device-35', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'offline' },
+  { id: 'dev36', name: 'unc-device-36', type: null, group: 'uncategorized', groupName: '/未分类', status: 'online' },
+  { id: 'dev37', name: 'sz-device-37', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
+  { id: 'dev38', name: 'dg-device-38', type: null, group: 'dongguan', groupName: '/广东/东莞办事处', status: 'pending' },
+  { id: 'dev39', name: 'gx-device-39', type: null, group: 'guangxi', groupName: '/广西', status: 'fault' },
+  { id: 'dev40', name: 'gd-device-40', type: null, group: 'guangdong', groupName: '/广东', status: 'online' },
+  { id: 'dev41', name: 'sh-device-41', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev42', name: 'gz-device-42', type: '备', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online', masterId: 'dev28' },
+  { id: 'dev43', name: 'unc-device-43', type: null, group: 'uncategorized', groupName: '/未分类', status: 'offline' },
+  { id: 'dev44', name: 'sz-device-44', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
+  { id: 'dev45', name: 'dg-device-45', type: null, group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online' },
+  { id: 'dev46', name: 'gx-device-46', type: '备', group: 'guangxi', groupName: '/广西', status: 'online', masterId: 'dev33' },
+  { id: 'dev47', name: 'gd-device-47', type: null, group: 'guangdong', groupName: '/广东', status: 'pending' },
+  { id: 'dev48', name: 'sh-device-48', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev49', name: 'gz-device-49', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'offline' },
+  { id: 'dev50', name: 'unc-device-50', type: null, group: 'uncategorized', groupName: '/未分类', status: 'online' },
+  { id: 'dev51', name: 'sz-device-51', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'fault' },
   { id: 'dev52', name: 'dg-device-52', type: '备', group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online', masterId: 'dev65' },
-
-  // 广西
-  { id: 'dev66', name: 'gx-device-66', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
-  { id: 'dev67', name: 'gx-device-67', type: null, group: 'guangxi', groupName: '/广西', status: 'pending' },
+  { id: 'dev53', name: 'gx-device-53', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
+  { id: 'dev54', name: 'gd-device-54', type: null, group: 'guangdong', groupName: '/广东', status: 'online' },
+  { id: 'dev55', name: 'sh-device-55', type: '主', group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev56', name: 'gz-device-56', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'pending' },
+  { id: 'dev57', name: 'unc-device-57', type: null, group: 'uncategorized', groupName: '/未分类', status: 'offline' },
+  { id: 'dev58', name: 'sz-device-58', type: null, group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
+  { id: 'dev59', name: 'dg-device-59', type: null, group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online' },
+  { id: 'dev60', name: 'gx-device-60', type: null, group: 'guangxi', groupName: '/广西', status: 'offline' },
+  { id: 'dev61', name: 'gd-device-61', type: null, group: 'guangdong', groupName: '/广东', status: 'online' },
+  { id: 'dev62', name: 'sh-device-62', type: null, group: 'shanghai', groupName: '/上海', status: 'pending' },
+  { id: 'dev63', name: 'gz-device-63', type: '备', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online', masterId: 'dev55' },
+  { id: 'dev64', name: 'unc-device-64', type: null, group: 'uncategorized', groupName: '/未分类', status: 'online' },
+  { id: 'dev65', name: 'sz-device-65', type: '主', group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
+  { id: 'dev66', name: 'dg-device-66', type: null, group: 'dongguan', groupName: '/广东/东莞办事处', status: 'fault' },
+  { id: 'dev67', name: 'gx-device-67', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
+  { id: 'dev68', name: 'gd-device-68', type: null, group: 'guangdong', groupName: '/广东', status: 'offline' },
+  { id: 'dev69', name: 'sh-device-69', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev70', name: 'gz-device-70', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online' },
 ];
 ```
 

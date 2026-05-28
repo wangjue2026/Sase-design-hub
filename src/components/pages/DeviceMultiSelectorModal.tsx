@@ -1338,7 +1338,7 @@ export function DeviceMultiSelectorModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
+        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[4px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
         showCloseButton={false}
       >
         {/* ===== 标题栏 56px ===== */}
@@ -1374,9 +1374,9 @@ export function DeviceMultiSelectorModal({
                     placeholder="搜索设备名称/分组"
                     value={searchKeyword}
                     onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
-                    className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
+                    className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
                   />
-                  <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#A1A7B3] absolute right-3 top-1/2 -translate-y-1/2" />
                 </div>
               ) : (
                 /* 高级版：高级搜索框 - 与高级搜索页面一致 */
@@ -1902,7 +1902,7 @@ export function DeviceMultiSelectorModal({
                           <circle cx="32" cy="32" r="6" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
                           <path d="M30 32L31.5 33.5L34 30.5" stroke="#B0B5BD" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
+                        <div className="text-[12px] leading-[20px] text-[#6F7785]">暂无设备数据</div>
                       </div>
                     ) : pagedDevices.map(device => {
                       const isChecked = effectiveSelectedDeviceIds.has(device.id);
@@ -2056,9 +2056,9 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索已选设备"
                   value={selectedSearchKeyword}
                   onChange={e => setSelectedSearchKeyword(e.target.value)}
-                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
+                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
                 />
-                <Search className="w-3 h-3 text-[#8F959E] absolute right-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3 h-3 text-[#A1A7B3] absolute right-2.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
@@ -2085,8 +2085,8 @@ export function DeviceMultiSelectorModal({
                       <rect x="22" y="28" width="20" height="20" rx="2" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
                       <path d="M28 38L31 41L37 35" stroke="#B0B5BD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无已选设备</div>
-                    <div className="text-[12px] leading-[20px] text-[#B0B5BD] mt-1">请在左侧勾选设备或分组</div>
+                    <div className="text-[12px] leading-[20px] text-[#6F7785]">暂无已选设备</div>
+                    <div className="text-[12px] leading-[20px] text-[#A1A7B3] mt-1">请在左侧勾选设备或分组</div>
                   </div>
                 ) : (
                   <ScrollArea className="flex-1 min-h-0 overflow-hidden">
@@ -2280,7 +2280,7 @@ export function DeviceMultiSelectorDemo() {
                   {getDisplayText()}
                 </span>
               ) : (
-                <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+                <span className="text-[12px] leading-[20px] text-[#A1A7B3]">请选择</span>
               )}
               <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
             </div>
@@ -2321,7 +2321,7 @@ export function DeviceMultiSelectorDemo() {
                   {getDisplayText2()}
                 </span>
               ) : (
-                <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+                <span className="text-[12px] leading-[20px] text-[#A1A7B3]">请选择</span>
               )}
               <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
             </div>

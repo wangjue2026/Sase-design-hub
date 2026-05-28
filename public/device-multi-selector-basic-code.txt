@@ -1,36 +1,21 @@
 /**
- * ============================================================
- * 设备多选-基础版 组件代码
- * ============================================================
- * 
+ * 设备多选-基础版 完整源码
+ *
  * 依赖说明：
- * 1. UI 组件库：shadcn/ui（基于 Radix UI）
- *    - @/components/ui/dialog (基于 @radix-ui/react-dialog)
- *    - @/components/ui/checkbox (基于 @radix-ui/react-checkbox)
- *    - @/components/ui/scroll-area (基于 @radix-ui/react-scroll-area)
- *    - @/components/ui/tooltip (基于 @radix-ui/react-tooltip)
- *    安装方式：npx shadcn@latest add dialog checkbox scroll-area tooltip
- * 
- * 2. 样式框架：Tailwind CSS
- * 
- * 3. 图标库：lucide-react
- *    安装方式：pnpm add lucide-react
- * 
- * 4. 工具函数：cn() 来自 clsx + tailwind-merge
- *    实现：import { clsx } from 'clsx'; import { twMerge } from 'tailwind-merge';
- *          export function cn(...inputs) { return twMerge(clsx(inputs)); }
- * 
- * 自定义图标替换：
- * - /icon-device.svg（网关设备图标）→ 请自行绘制一个表示网关设备的图标（16x16px，蓝色，简洁线条风）
- * - /icon-folder.svg（文件夹图标）→ 使用 lucide-react 的 Folder 图标（16x16px）
- * 
- * 底栏按钮顺序（非标准）：
- * - 确定按钮在左，取消按钮在右
- * 
- * 使用方式：
- * 将本文件上传至AI工具后，告诉AI"在 xxx 位置，应用以下设备多选的代码块，制作该配置项。"
- * 
- * ============================================================
+ * - shadcn/ui 组件: Dialog, Checkbox, ScrollArea, Tooltip (位于 src/components/ui/)
+ * - Tailwind CSS 4
+ * - lucide-react 图标: Search, ChevronRight, ChevronLeft, ChevronDown, X, Trash2, Plus, ExternalLink, List
+ *   注意: 图标需从 lucide-react 导入，如 import { Search } from 'lucide-react'
+ * - cn() 工具函数 (位于 src/lib/utils.ts): 用于条件合并 className
+ * - 设备图标: 代码中使用 <img src="/icon-device.svg" />，请自行绘制一个表示"网关设备"的图标替换
+ * - 文件夹图标: 代码中使用 <img src="/icon-folder.svg" />，请自行绘制一个表示"文件夹"的图标替换
+ * - 底栏按钮顺序: 确定(左) 取消(右)，符合 SeerDesign 规范
+ *
+ * 使用说明：
+ * - 在页面中创建一个配置项：标题"设备"（14px/600/#2F3540），配置框32px高
+ * - 未选择时显示"请选择"（#A1A7B3），右侧List图标（#6F7785）
+ * - 已选择时显示设备标签（#EDF1F7底/#1C6EFF字/2px圆角）
+ * - 点击配置框弹出此组件弹窗，确认后回填配置框
  */
 
 'use client';
@@ -63,7 +48,7 @@ import {
 // 灰阶: 背景 #F7F9FC ~ #EDF1F7, 文字 #6F7785 ~ #2F3540
 // 边框: #D3D7DE, 激活 #1C6EFF
 // 状态: 在线 #12A679, 离线 #6F7785, 待接入 #FDAA1D, 故障 #CF171D
-// 圆角: 全局2px (表格除外)
+// 圆角: 全局2px (弹窗4px)
 // 投影: 0 4px 16px rgba(30,35,43,0.14)
 
 // ========== 类型定义 ==========
@@ -89,9 +74,9 @@ interface DeviceItem {
 interface ColumnConfig {
   key: string;
   label: string;
-  width?: string;       // 固定宽度，如 '140px'；不设则 flex-1
-  visible: boolean;     // 默认是否显示
-  type: 'deviceName' | 'status' | 'group' | 'text'; // 渲染类型
+  width?: string;
+  visible: boolean;
+  type: 'deviceName' | 'status' | 'group' | 'text';
 }
 
 // 基础版表格列配置
@@ -298,10 +283,8 @@ function filterTreeByGroupIds(nodes: TreeNode[], matchedIds: Set<string>): TreeN
   const result: TreeNode[] = [];
   for (const node of nodes) {
     if (!matchedIds.has(node.id)) {
-      // 该节点不匹配，跳过
       continue;
     }
-    // 该节点匹配（是匹配分组或其祖先），过滤其子节点
     if (node.children) {
       const filteredChildren = filterTreeByGroupIds(node.children, matchedIds);
       result.push({ ...node, children: filteredChildren });
@@ -402,29 +385,15 @@ function TreeNodeItem({
   const isActive = activeGroupId === node.id;
 
   // ===== SeerDesign 树连线参数 =====
-  // 根节点布局: BASE_OFFSET(12) + switcher(20) + checkbox(16) = 48
-  // 根节点checkbox中心 = 12 + 20 + 8 = 40 → 竖线起点
-  // 子节点: +/-按钮在竖线上(覆盖竖线), 水平连线到checkbox
   const BASE_OFFSET = 12;
   const SWITCHER_W = 20;
   const CHECKBOX_W = 16;
-  const BUTTON_SIZE = 16; // +/- 按钮尺寸
-  const H_BRANCH = 8;     // 水平连线长度(按钮右边缘到checkbox左边缘)
+  const BUTTON_SIZE = 16;
+  const H_BRANCH = 8;
 
-  // 根节点checkbox中心x = 面板padding + switcher + checkbox/2
   const ROOT_LINE_X = BASE_OFFSET + SWITCHER_W + CHECKBOX_W / 2; // = 40
-
-  // 每层缩进量 = 从父级line_x到子级line_x的距离
-  // 子级checkbox中心 = 父级line_x + BUTTON_SIZE/2 + H_BRANCH + CHECKBOX_W/2
-  // 子级line_x = 父级line_x + BUTTON_SIZE/2 + H_BRANCH + CHECKBOX_W/2
-  const INDENT = BUTTON_SIZE / 2 + H_BRANCH + CHECKBOX_W / 2; // = 8 + 8 + 8 = 24
-
-  // 当前节点的竖线x位置（用于子节点的连线）
-  // depth0: ROOT_LINE_X=40, depth1: 40+24=64, depth2: 40+48=88
+  const INDENT = BUTTON_SIZE / 2 + H_BRANCH + CHECKBOX_W / 2; // = 24
   const ownLineX = ROOT_LINE_X + depth * INDENT;
-
-  // 非根节点的paddingLeft = 父级竖线x + BUTTON_SIZE/2 + H_BRANCH
-  // = ownLineX - CHECKBOX_W/2
   const contentPadLeft = isRoot ? BASE_OFFSET : ownLineX - CHECKBOX_W / 2;
 
   // +/- 按钮SVG图标
@@ -455,7 +424,7 @@ function TreeNodeItem({
           }
         }}
       >
-        {/* 激活态左侧2px竖条 - SeerDesign selected */}
+        {/* 激活态左侧2px竖条 */}
         {isActive && (
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1C6EFF]" />
         )}
@@ -584,7 +553,7 @@ function TreeNodeItem({
             />
           )}
 
-        {/* 文件夹图标 - SeerDesign: 16×16 节点图标 */}
+        {/* 文件夹图标 - 请自行绘制一个表示"文件夹"的图标替换 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-folder.svg" alt="" className="w-4 h-4 shrink-0 ml-1" />
 
@@ -604,7 +573,7 @@ function TreeNodeItem({
               depth={depth + 1}
               isLast={index === node.children!.length - 1}
               parentLines={isRoot
-                ? []  // 根节点的子级: 根自身不产生parentLine(竖线由子级自己渲染)
+                ? []
                 : [...parentLines, !isLast]
               }
               effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
@@ -636,12 +605,6 @@ interface DeviceMultiSelectorModalProps {
   onConfirm: (result: SelectionResult) => void;
 }
 
-// 高级筛选条件
-
-// 高级筛选字段配置 - 分组
-
-// 展平的字段列表（兼容现有逻辑）
-
 export function DeviceMultiSelectorModal({
   open,
   onOpenChange,
@@ -653,8 +616,6 @@ export function DeviceMultiSelectorModal({
   const [selectedGroups, setSelectedGroups] = useState<Set<string>>(new Set());
   // 当前高亮的分组（点击树节点筛选表格用）
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
-  // 关键词搜索建议下拉框（输入关键词时出现）
-  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
   // 禁用的分组（父级被选中时子组禁用）
   const [disabledGroups, setDisabledGroups] = useState<Set<string>>(new Set());
   // 展开的树节点
@@ -692,7 +653,6 @@ export function DeviceMultiSelectorModal({
   }, [selectedGroups]);
 
   // 过滤设备（搜索时同时包含主备关联设备）
-  // activeGroupId 筛选：点击树节点时，只展示该组及其子组下的设备
   const filteredDevices = useMemo(() => {
     let result = DEVICES;
 
@@ -720,18 +680,17 @@ export function DeviceMultiSelectorModal({
 
   // 搜索时：计算匹配设备所属的分组ID集合（含祖先分组）
   const searchMatchedGroupIds = useMemo(() => {
-    if (!searchKeyword.trim()) return null; // null表示不过滤
+    if (!searchKeyword.trim()) return null;
     const groupIds = new Set<string>();
     filteredDevices.forEach(d => {
       groupIds.add(d.group);
-      // 添加所有祖先分组
       const ancestors = getAncestorGroupIds(d.group);
       ancestors.forEach(a => groupIds.add(a));
     });
     return groupIds;
   }, [searchKeyword, filteredDevices]);
 
-  // 搜索时：过滤后的树（只展示匹配设备所属的分组及其祖先路径）
+  // 搜索时：过滤后的树
   const filteredTree = useMemo(() => {
     if (!searchMatchedGroupIds) return GROUP_TREE;
     return filterTreeByGroupIds(GROUP_TREE, searchMatchedGroupIds);
@@ -739,9 +698,8 @@ export function DeviceMultiSelectorModal({
 
   // 搜索时：自动展开到匹配的分组节点
   const searchExpandedNodes = useMemo(() => {
-    if (!searchMatchedGroupIds) return null; // null表示不覆盖
+    if (!searchMatchedGroupIds) return null;
     const nodes = new Set(['root']);
-    // 展开所有匹配分组及其祖先
     searchMatchedGroupIds.forEach(gid => {
       nodes.add(gid);
       const ancestors = getAncestorGroupIds(gid);
@@ -765,7 +723,6 @@ export function DeviceMultiSelectorModal({
       if (linkedId) {
         const partner = filteredDevices.find(d => d.id === linkedId);
         if (partner && !processed.has(partner.id)) {
-          // 主设备在前，备设备在后
           if (device.type === '备') {
             result.push({ key: partner.id, devices: [partner, device] });
           } else {
@@ -789,14 +746,7 @@ export function DeviceMultiSelectorModal({
   // 分页计算（按行组分页，保证主备设备不被分页拆开）
   const ROW_GROUPS_PER_PAGE = 10;
   const totalPages = Math.max(1, Math.ceil(filteredRowGroups.length / ROW_GROUPS_PER_PAGE));
-  // 搜索关键字变化时自动重置页码
   const safeCurrentPage = Math.min(currentPage, totalPages);
-
-  // 根据variant决定展示的列
-  const currentColumns = useMemo(() => {
-    }
-    return BASIC_COLUMNS;
-  }, []);
 
   const pagedRowGroups = useMemo(() => {
     const start = (safeCurrentPage - 1) * ROW_GROUPS_PER_PAGE;
@@ -806,7 +756,7 @@ export function DeviceMultiSelectorModal({
     return pagedRowGroups.flatMap(g => g.devices);
   }, [pagedRowGroups]);
 
-  // 生成页码列表（含省略号）
+  // 生成页码列表
   const pageNumbers = useMemo(() => {
     const pages: (number | 'ellipsis')[] = [];
     if (totalPages <= 7) {
@@ -823,7 +773,7 @@ export function DeviceMultiSelectorModal({
     return pages;
   }, [totalPages, safeCurrentPage]);
 
-  // 过滤已选设备（个体选中且不在已选分组下的设备）
+  // 过滤已选设备
   const selectedIndividualDevices = useMemo(() => {
     return DEVICES.filter(d => selectedDevices.has(d.id) && !isDeviceDisabledByGroup(d));
   }, [selectedDevices, isDeviceDisabledByGroup]);
@@ -834,7 +784,6 @@ export function DeviceMultiSelectorModal({
       .map(gid => {
         const node = findTreeNode(GROUP_TREE, gid);
         const name = gid === 'root' ? '全部设备' : (node?.name || gid);
-        // 获取所属分组路径（父级名称）
         const ancestorIds = getAncestorGroupIds(gid);
         const parentPath = ancestorIds.length > 0
           ? '/' + ancestorIds.map(aid => aid === 'root' ? '全部设备' : (findTreeNode(GROUP_TREE, aid)?.name || aid)).reverse().join('/')
@@ -843,7 +792,7 @@ export function DeviceMultiSelectorModal({
       });
   }, [selectedGroups]);
 
-  // 已选区过滤（搜索）
+  // 已选区过滤
   const filteredSelectedItems = useMemo(() => {
     const groups = selectedGroupEntries;
     const devices = selectedIndividualDevices;
@@ -1000,17 +949,6 @@ export function DeviceMultiSelectorModal({
     onOpenChange(false);
   }, [onOpenChange]);
 
-  // 列编辑浮层外部点击关闭
-  useEffect(() => {
-    if (!showColumnEditor) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (columnEditorRef.current && !columnEditorRef.current.contains(e.target as Node)) {
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showColumnEditor]);
-
   // 计算全选状态
   const allDevIds = DEVICES.map(d => d.id);
   const isAllSelected = allDevIds.length > 0 && allDevIds.every(id => effectiveSelectedDeviceIds.has(id));
@@ -1048,16 +986,16 @@ export function DeviceMultiSelectorModal({
     return result;
   }, [filteredSelectedItems.devices]);
 
-  // 计算已选计数（分组+个体设备）
+  // 计算已选计数
   const selectedCount = selectedGroupEntries.length + selectedIndividualDevices.length;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[2px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
+        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[4px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
         showCloseButton={false}
       >
-        {/* ===== 标题栏 56px ===== */}
+        {/* ===== 标题栏 48px ===== */}
         <div className="flex items-center justify-between px-4 h-[48px] shrink-0">
           <DialogTitle className="text-[16px] font-semibold text-[#2F3540] m-0 leading-none">
             选择设备
@@ -1080,131 +1018,23 @@ export function DeviceMultiSelectorModal({
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
             </div>
 
-            {/* 搜索区域 - 在待选区标题下方 */}
+            {/* 搜索区域 - 基础版简单搜索框 */}
             <div className="px-3 pb-3 shrink-0">
-              {variant === 'basic' ? (
-                /* 基础版：简单搜索框 */
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="搜索设备名称/分组"
-                    value={searchKeyword}
-                    onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
-                    className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
-                  />
-                  <Search className="w-4 h-4 text-[#8F959E] absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-              ) : (
-                            <button
-                              className="flex items-center justify-center w-4 h-4 rounded-full hover:bg-[#E8EAED] transition-colors ml-1 mr-0.5 shrink-0"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                              }}
-                            >
-                              <X className="w-2.5 h-2.5 text-[#6F7785]" />
-                            </button>
-                          </div>
-                        );
-                        return tagContent;
-                      })}
-                      {/* 关键字输入 */}
-                      <input
-                        ref={keywordInputRef}
-                        type="text"
-                        className="h-8 px-2 text-[12px] text-[#2F3540] outline-none bg-transparent flex-1 min-w-[200px] placeholder:text-[#A1A7B3]"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const hasText = !!(e.currentTarget as HTMLInputElement).value;
-                          if (hasText) {
-                            setShowSearchSuggestions(true);
-                          } else {
-                            setShowSearchSuggestions(false);
-                          }
-                          setShowOperatorDropdown(false);
-                          setShowValueSelect(false);
-                        }}
-                        onChange={(e) => {
-                          const hasText = !!e.target.value;
-                          if (hasText) {
-                            setShowSearchSuggestions(true);
-                          } else {
-                            setShowSearchSuggestions(false);
-                          }
-                        }}
-                        onFocus={() => {
-                          const hasText = !!(keywordInputRef.current?.value);
-                          if (hasText) {
-                            setShowSearchSuggestions(true);
-                          } else {
-                            setShowSearchSuggestions(false);
-                          }
-                          setShowOperatorDropdown(false);
-                        }}
-                      />
-                      {/* 清空按钮 */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                          }}
-                          className="flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#EDF1F7] shrink-0"
-                          title="清空所有筛选条件"
-                        >
-                          <X className="w-3 h-3 text-[#6F7785]" />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* 运算符下拉框 - 通过Portal渲染到body，避免overflow-hidden裁剪 */}
-                    {showOperatorDropdown && activeConditionId && (() => {
-                      if (!condition || !condition.options) return null;
-                    })()}
-
-                    {/* 关键词搜索建议 - 通过Portal渲染到body */}
-                    )}
-
-                    {/* 高级筛选面板 - 通过Portal渲染到body，避免overflow-hidden裁剪 */}
-                    )}
-                  </div>
-
-                  {/* 蓝色搜索按钮 - 右侧圆角与输入区连接 */}
-                  <button
-                    className="flex items-center justify-center w-8 h-8 bg-[#1C6EFF] hover:bg-[#4FA1FF] transition-colors rounded-r-[2px] shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // 触发搜索
-                    }}
-                  >
-                    <Search className="w-4 h-4 text-white" />
-                  </button>
-
-                  {/* 收藏按钮 */}
-                  <button
-                    className="ml-2 flex items-center justify-center w-8 h-8 border border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white rounded-[2px] shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
-                    title="收藏筛选条件"
-                  >
-                    <Star className="w-4 h-4 text-[#6F7785]" />
-                  </button>
-
-                  {/* 更多下拉按钮 */}
-                  <button
-                    className="ml-2 flex items-center justify-center w-8 h-8 border border-[#D3D7DE] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors bg-white rounded-[2px] shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
-                    title="更多选项"
-                  >
-                    <ChevronDown className="w-4 h-4 text-[#6F7785]" />
-                  </button>
-                </div>
-              )}
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="搜索设备名称/分组"
+                  value={searchKeyword}
+                  onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
+                />
+                <Search className="w-4 h-4 text-[#A1A7B3] absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
             </div>
 
             {/* 左树 + 右表 内容区 */}
             <div className="flex flex-1 min-h-0 border-t border-[#E1E5EB] overflow-hidden">
-              {/* 左侧分组树 180px */}
+              {/* 左侧分组树 260px */}
               <div className="w-[260px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
                   <div className="py-1">
@@ -1229,13 +1059,12 @@ export function DeviceMultiSelectorModal({
                 </ScrollArea>
               </div>
 
-              {/* 右侧设备表格 flex-1 - SeerDesign 表格规范 */}
+              {/* 右侧设备表格 - SeerDesign 表格规范 */}
               <div className="flex-1 min-w-0 flex flex-col">
-                {/* 可横向滚动表格区域 - 仅表头和数据行在此滚动 */}
                 <div className="flex-1 min-h-0 overflow-x-auto">
-                  <div style={{ minWidth: calculateMinWidth() }}>
+                  <div>
                     {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
-                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10" style={{ minWidth: calculateMinWidth() }}>
+                    <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10">
                       {/* 多选框列 - 居中 40px */}
                       <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                         <Checkbox
@@ -1244,32 +1073,25 @@ export function DeviceMultiSelectorModal({
                           className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                           {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
                         />
-                        {/* 表头纵向分割线 16px高 #E1E5EB */}
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                       </div>
-                      {currentColumns.map((col, colIdx) => (
+                      {BASIC_COLUMNS.map((col, colIdx) => (
                         <div
                           key={col.key}
                           className="shrink-0 flex items-center px-3 relative"
                           style={{ width: col.width }}
                         >
                           <span className="text-[12px] leading-[20px] text-[#454C59] font-normal truncate">{col.label}</span>
-                          {colIdx < currentColumns.length - 1 && (
+                          {colIdx < BASIC_COLUMNS.length - 1 && (
                             <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                           )}
                         </div>
                       ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </div>
 
-                    {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540, 单元格间距12px */}
+                    {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540 */}
                     {filteredDevices.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-12">
-                        {/* 空状态插图 - 灰色设备 */}
                         <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
                           <rect x="16" y="18" width="32" height="28" rx="2" fill="#EDF1F7" stroke="#D3D7DE" strokeWidth="1.5" />
                           <rect x="24" y="46" width="16" height="3" rx="1" fill="#D3D7DE" />
@@ -1277,7 +1099,7 @@ export function DeviceMultiSelectorModal({
                           <circle cx="32" cy="32" r="6" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
                           <path d="M30 32L31.5 33.5L34 30.5" stroke="#B0B5BD" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无设备数据</div>
+                        <div className="text-[12px] leading-[20px] text-[#6F7785]">暂无设备数据</div>
                       </div>
                     ) : pagedDevices.map(device => {
                       const isChecked = effectiveSelectedDeviceIds.has(device.id);
@@ -1291,7 +1113,7 @@ export function DeviceMultiSelectorModal({
                             isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
                           }`}
                         >
-                          {/* 多选框列 - 居中 40px */}
+                          {/* 多选框列 */}
                           <div className="w-[40px] shrink-0 flex items-center justify-center">
                             {isDisabledByGroup ? (
                               <Tooltip>
@@ -1317,10 +1139,11 @@ export function DeviceMultiSelectorModal({
                             )}
                           </div>
                           {/* 动态列渲染 */}
-                          {currentColumns.map((col) => {
+                          {BASIC_COLUMNS.map((col) => {
                             if (col.key === 'name') {
                               return (
                                 <div key={col.key} className="shrink-0 flex items-center gap-2 px-3" style={{ width: col.width }}>
+                                  {/* 请自行绘制一个表示"网关设备"的图标替换 */}
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
                                   {isBackup && (
@@ -1348,19 +1171,20 @@ export function DeviceMultiSelectorModal({
                                 </div>
                               );
                             }
+                            return null;
+                          })}
                         </div>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* 分页器 - 在滚动区域外部，固定在底部 */}
+                {/* 分页器 */}
                 <div className="flex items-center justify-between px-3 h-[40px] border-t border-[#E1E5EB] shrink-0 bg-white">
                   <span className="text-[12px] leading-[20px] text-[#6F7785]">
                     共 {filteredDevices.length} 项
                   </span>
                   <div className="flex items-center gap-0.5">
-                    {/* 上一页 */}
                     <button
                       className="w-6 h-6 flex items-center justify-center text-[#6F7785] hover:text-[#2F3540] disabled:text-[#D3D7DE] disabled:cursor-not-allowed rounded-[2px]"
                       disabled={safeCurrentPage <= 1}
@@ -1368,7 +1192,6 @@ export function DeviceMultiSelectorModal({
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    {/* 页码 */}
                     {pageNumbers.map((p, idx) =>
                       p === 'ellipsis' ? (
                         <span key={`ellipsis-${idx}`} className="w-6 h-6 flex items-center justify-center text-[12px] leading-none text-[#6F7785]">...</span>
@@ -1386,7 +1209,6 @@ export function DeviceMultiSelectorModal({
                         </button>
                       )
                     )}
-                    {/* 下一页 */}
                     <button
                       className="w-6 h-6 flex items-center justify-center text-[#6F7785] hover:text-[#2F3540] disabled:text-[#D3D7DE] disabled:cursor-not-allowed rounded-[2px]"
                       disabled={safeCurrentPage >= totalPages}
@@ -1424,15 +1246,15 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索已选设备"
                   value={selectedSearchKeyword}
                   onChange={e => setSelectedSearchKeyword(e.target.value)}
-                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#8F959E] transition-colors text-[#2F3540]"
+                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
                 />
-                <Search className="w-3 h-3 text-[#8F959E] absolute right-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3 h-3 text-[#A1A7B3] absolute right-2.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
             {/* 已选列表 - 表格结构 */}
             <div className="flex-1 min-h-0 flex flex-col border-t border-[#E1E5EB]">
-              {/* 表头 - 始终显示 */}
+              {/* 表头 */}
               <div className="shrink-0 flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] px-3">
                 <span className="flex-1 min-w-0 text-[12px] leading-[20px] text-[#454C59] font-medium">设备名称</span>
                 <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
@@ -1453,8 +1275,8 @@ export function DeviceMultiSelectorModal({
                       <rect x="22" y="28" width="20" height="20" rx="2" fill="white" stroke="#D3D7DE" strokeWidth="1.5" />
                       <path d="M28 38L31 41L37 35" stroke="#B0B5BD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <div className="text-[12px] leading-[20px] text-[#8F959E]">暂无已选设备</div>
-                    <div className="text-[12px] leading-[20px] text-[#B0B5BD] mt-1">请在左侧勾选设备或分组</div>
+                    <div className="text-[12px] leading-[20px] text-[#6F7785]">暂无已选设备</div>
+                    <div className="text-[12px] leading-[20px] text-[#A1A7B3] mt-1">请在左侧勾选设备或分组</div>
                   </div>
                 ) : (
                   <ScrollArea className="flex-1 min-h-0 overflow-hidden">
@@ -1491,7 +1313,7 @@ export function DeviceMultiSelectorModal({
                           <div className="flex-1 min-w-0 flex items-center gap-1.5 relative">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src="/icon-device.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
-                            {/* 备设备：实线灰色L型连线，在设备图标右侧，连接上方和右侧 */}
+                            {/* 备设备L型连线 */}
                             {isBackup && (
                               <span className="relative shrink-0" style={{ width: 8, height: 40 }}>
                                 <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
@@ -1554,18 +1376,8 @@ export function DeviceMultiSelectorDemo() {
     groupIds: string[];
   } | null>(null);
 
-  const [modal2Open, setModal2Open] = useState(false);
-  const [selectedResult2, setSelectedResult2] = useState<{
-    deviceIds: string[];
-    groupIds: string[];
-  } | null>(null);
-
   const handleConfirm = useCallback((result: { deviceIds: string[]; groupIds: string[] }) => {
     setSelectedResult(result);
-  }, []);
-
-  const handleConfirm2 = useCallback((result: { deviceIds: string[]; groupIds: string[] }) => {
-    setSelectedResult2(result);
   }, []);
 
   // 构建显示文本
@@ -1574,14 +1386,12 @@ export function DeviceMultiSelectorDemo() {
     const { deviceIds, groupIds } = selectedResult;
     const items: string[] = [];
 
-    // 先添加分组名
     groupIds.forEach(gid => {
       if (gid === 'root') return;
       const group = findTreeNode(GROUP_TREE, gid);
       if (group) items.push(group.name);
     });
 
-    // 再添加设备名（不展示所属分组）
     deviceIds.forEach(did => {
       const device = DEVICES.find(d => d.id === did);
       if (device) items.push(device.name);
@@ -1592,38 +1402,13 @@ export function DeviceMultiSelectorDemo() {
     return `${items.slice(0, 3).join(', ')}...等${items.length}项`;
   }, [selectedResult]);
 
-  const getDisplayText2 = useCallback(() => {
-    if (!selectedResult2) return '';
-    const { deviceIds, groupIds } = selectedResult2;
-    const items: string[] = [];
-
-    // 先添加分组名
-    groupIds.forEach(gid => {
-      if (gid === 'root') return;
-      const group = findTreeNode(GROUP_TREE, gid);
-      if (group) items.push(group.name);
-    });
-
-    // 再添加设备名（不展示所属分组）
-    deviceIds.forEach(did => {
-      const device = DEVICES.find(d => d.id === did);
-      if (device) items.push(device.name);
-    });
-
-    if (items.length === 0) return '';
-    if (items.length <= 3) return items.join(', ');
-    return `${items.slice(0, 3).join(', ')}...等${items.length}项`;
-  }, [selectedResult2]);
-
   return (
     <div>
-      {/* 第一份：设备多选-基础版 */}
+      {/* 设备多选-基础版 */}
       <div className="mb-8">
-        {/* 标题与描述 */}
         <div className="mb-4">
           <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
           <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">通用的设备多选组件样式，适用于大部分场景。</p>
-          {/* 体验Tips */}
           <div className="mt-3 bg-[#F7F9FC] rounded-[2px] px-3 py-2">
             <span className="text-[12px] leading-[20px] text-[#2F3540] font-semibold">体验Tips：</span>
             <div className="mt-1 space-y-0.5">
@@ -1636,7 +1421,6 @@ export function DeviceMultiSelectorDemo() {
 
         {/* DEMO 外框 */}
         <div className="border-[10px] border-[#EDF1F7] rounded-[4px] p-6 bg-white">
-          {/* 选择器：标签 + 外框 水平排列 */}
           <div className="flex items-center gap-4 w-[400px]">
             <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
             <div
@@ -1648,13 +1432,19 @@ export function DeviceMultiSelectorDemo() {
                   {getDisplayText()}
                 </span>
               ) : (
-                <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
+                <span className="text-[12px] leading-[20px] text-[#A1A7B3]">请选择</span>
               )}
               <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
             </div>
           </div>
         </div>
-
       </div>
 
+      <DeviceMultiSelectorModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        onConfirm={handleConfirm}
+      />
+    </div>
+  );
 }

@@ -40,7 +40,7 @@ function SkillCodeContent() {
           </span>
         </h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          代码块相比技能，能让AI以更少的消耗，更短的时间，更高的精准度制作DEMO。将代码块文档上传后，通过话术&quot;根据该代码块文档，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
+          代码块相比技能，能让AI以更少的消耗，更短的时间，更高的精准度制作DEMO。<br />将代码块文档上传后，通过话术&quot;根据该代码块文档，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
         </p>
         <div className="mt-3 flex gap-4">
           {/* 代码块文档下载卡片 */}
