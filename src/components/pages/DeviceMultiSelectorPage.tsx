@@ -6,7 +6,7 @@ import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
 import { DeviceMultiSelectorDemo } from './DeviceMultiSelectorModal';
 import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
-import { Download } from 'lucide-react';
+import { Download, FileText, Zap } from 'lucide-react';
 
 const pageTabs = [
   { value: 'demo', label: '体验 DEMO' },
@@ -28,35 +28,56 @@ function DesignGuideContent() {
 function SkillCodeContent() {
   return (
     <div className="space-y-4">
-      {/* 1. Skill技能 */}
-      <div className="bg-[#F7F9FC] rounded-[2px] p-4">
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">1. Skill技能</h4>
+      {/* Skill技能 */}
+      <div>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">Skill技能</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          将Skill技能文件发给AI后，告诉AI"在 xxx 位置，应用设备多选skill，制作该配置项。"
+          将Skill技能文件发给AI后，告诉AI&quot;在 xxx 位置，应用设备多选skill，制作该配置项。&quot;
         </p>
-        <div className="mt-3 flex items-center gap-2">
-          <span className="text-[12px] leading-[20px] text-[#6F7785]">Skill文件：</span>
+        <div className="mt-3 flex gap-3">
+          {/* 卡片1：通用AI技能 */}
+          <a
+            href="/device-multi-selector-basic.md"
+            download="device-multi-selector-basic.md"
+            className="flex-1 flex items-start gap-3 p-4 border border-[#D3D7DE] rounded-[2px] bg-white hover:border-[#1C6EFF] hover:shadow-[0_2px_8px_rgba(28,110,255,0.1)] transition-all cursor-pointer no-underline group"
+          >
+            <div className="w-9 h-9 rounded-[2px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4 text-[#1C6EFF]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">通用AI技能</div>
+              <div className="text-[12px] leading-[20px] text-[#6F7785] mt-0.5">.md后缀文件，适合多数AI工具</div>
+            </div>
+            <Download className="w-4 h-4 text-[#8F959E] group-hover:text-[#1C6EFF] shrink-0 mt-0.5 transition-colors" />
+          </a>
+
+          {/* 卡片2：扣子技能 */}
           <a
             href="/device-multi-selector-basic.skill"
             download="device-multi-selector-basic.skill"
-            className="inline-flex items-center gap-1.5 h-[28px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white text-[12px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors cursor-pointer no-underline"
+            className="flex-1 flex items-start gap-3 p-4 border border-[#D3D7DE] rounded-[2px] bg-white hover:border-[#1C6EFF] hover:shadow-[0_2px_8px_rgba(28,110,255,0.1)] transition-all cursor-pointer no-underline group"
           >
-            <Download className="w-3.5 h-3.5" />
-            设备多选
+            <div className="w-9 h-9 rounded-[2px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
+              <Zap className="w-4 h-4 text-[#1C6EFF]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">扣子技能</div>
+              <div className="text-[12px] leading-[20px] text-[#6F7785] mt-0.5">.skill后缀文件，适合扣子使用</div>
+            </div>
+            <Download className="w-4 h-4 text-[#8F959E] group-hover:text-[#1C6EFF] shrink-0 mt-0.5 transition-colors" />
           </a>
         </div>
       </div>
 
-      {/* 2. 代码块 */}
-      <div className="bg-[#F7F9FC] rounded-[2px] p-4">
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">2. 代码块</h4>
+      {/* 代码块 */}
+      <div>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">代码块</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          将以下代码复制后，告诉AI"在 xxx 位置，应用以下设备多选的代码块，制作该配置项。"
+          将以下代码复制后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
         </p>
-        <div className="mt-3">
-          <span className="text-[12px] leading-[20px] text-[#6F7785]">代码块：</span>
-          <div className="mt-1 h-[300px] bg-[#1E232B] rounded-[2px] border border-[#2A303A] p-3 overflow-auto">
-            <pre className="text-[12px] leading-[20px] text-[#8F959E] font-mono">
+        <div className="mt-2">
+          <div className="h-[250px] bg-[#F7F9FC] rounded-[2px] border border-[#E1E5EB] p-3 overflow-auto">
+            <pre className="text-[12px] leading-[20px] text-[#6F7785] font-mono">
               <code>{''}</code>
             </pre>
           </div>
