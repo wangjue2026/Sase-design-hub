@@ -7,15 +7,16 @@
  * - lucide-react 图标: Search, ChevronRight, ChevronLeft, ChevronDown, X, Trash2, Plus, ExternalLink, List
  *   注意: 图标需从 lucide-react 导入，如 import { Search } from 'lucide-react'
  * - cn() 工具函数 (位于 src/lib/utils.ts): 用于条件合并 className
- * - 设备图标: 代码中使用 <img src="/icon-device.svg" />，请自行绘制一个蓝色网关设备图标（16×16px，#1C6EFF，圆角矩形机身+信号指示，实心填充风格）
- * - 文件夹图标: 代码中使用 <img src="/icon-folder.svg" />，请自行绘制一个黄色文件夹图标（16×16px，#FDAA1D，经典文件夹造型+浅黄翻页，实心填充风格，请勿使用Lucide默认线条风格）
+ *   若无 cn()/tailwind-merge，本代码已规避 Tailwind 类冲突，使用内联 style 覆盖活性状态
  * - 底栏按钮顺序: 确定(左) 取消(右)，符合 SeerDesign 规范
  *
  * 使用说明：
- * - 在页面中创建一个配置项：标题"设备"（14px/600/#2F3540），配置框32px高
- * - 未选择时显示"请选择"（#A1A7B3），右侧List图标（#6F7785）
- * - 已选择时显示设备标签（#EDF1F7底/#1C6EFF字/2px圆角）
- * - 点击配置框弹出此组件弹窗，确认后回填配置框
+ * 在页面中创建一个配置项：
+ * - 标题"设备"(14px/600/#2F3540)
+ * - 右侧配置框(h-32px, border-#D3D7DE, rounded-2px)
+ * - 点击配置框触发 DeviceMultiSelectorModal 弹窗
+ * - 确认后结果回填到配置框中
+ * 可直接使用下方 DeviceMultiSelectorDemo 组件作为页面配置项
  */
 
 'use client';
@@ -51,8 +52,33 @@ import {
 // 圆角: 全局2px (弹窗4px)
 // 投影: 0 4px 16px rgba(30,35,43,0.14)
 
-// ========== 类型定义 ==========
+// ========== 内联图标组件（替代外部SVG文件） ==========
+/** 黄色文件夹图标 (16×16px) - SeerDesign: 实心填充风格 */
+function FolderIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M1.5 3.5C1.5 2.67 2.17 2 3 2H6L7.5 3.5H13C13.83 3.5 14.5 4.17 14.5 5V12.5C14.5 13.33 13.83 14 13 14H3C2.17 14 1.5 13.33 1.5 12.5V3.5Z" fill="#FDAA1D" />
+      <path d="M1.5 5.5H14.5V12.5C14.5 13.33 13.83 14 13 14H3C2.17 14 1.5 13.33 1.5 12.5V5.5Z" fill="#FFC24B" />
+    </svg>
+  );
+}
 
+/** 蓝色网关设备图标 (16×16px) - SeerDesign: 实心填充风格 */
+function GatewayIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <rect x="2" y="4" width="12" height="8" rx="1.5" fill="#1C6EFF" />
+      <circle cx="5" cy="8" r="1.2" fill="white" />
+      <circle cx="8" cy="8" r="1.2" fill="white" />
+      <circle cx="11" cy="8" r="1.2" fill="white" />
+      <path d="M5 3V4" stroke="#1C6EFF" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M8 3V4" stroke="#1C6EFF" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M11 3V4" stroke="#1C6EFF" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// ========== 类型定义 ==========
 interface TreeNode {
   id: string;
   name: string;
@@ -70,13 +96,29 @@ interface DeviceItem {
   masterId?: string;
 }
 
-// 表格列配置
 interface ColumnConfig {
   key: string;
   label: string;
-  width?: string;
+  width: string;
   visible: boolean;
   type: 'deviceName' | 'status' | 'group' | 'text';
+}
+
+/** 行分组：主备设备分在一组，确保在表格中始终相邻 */
+interface DeviceRowGroup {
+  key: string;
+  devices: DeviceItem[];
+}
+
+interface SelectedGroupEntry {
+  id: string;
+  name: string;
+  parentPath: string;
+}
+
+interface SelectionResult {
+  deviceIds: string[];
+  groupIds: string[];
 }
 
 // 基础版表格列配置
@@ -86,161 +128,126 @@ const BASIC_COLUMNS: ColumnConfig[] = [
   { key: 'groupName', label: '所属分组', width: '240px', visible: true, type: 'group' },
 ];
 
-// 行分组：主备设备分在一组，确保在表格中始终相邻
-interface DeviceRowGroup {
-  key: string;
-  devices: DeviceItem[];
-}
-
 // ========== 模拟数据 ==========
+// 提示: 设备数据较多，实际项目中建议从接口获取。若AI传输受限，可缩减至每组2-3台设备。
 
 const GROUP_TREE: TreeNode[] = [
   {
-    id: 'root',
-    name: '/',
-    isLeaf: false,
-    children: [
+    id: 'root', name: '全部设备', children: [
       { id: 'uncategorized', name: '未分类', isLeaf: true },
       { id: 'shanghai', name: '上海', isLeaf: true },
       {
-        id: 'guangdong',
-        name: '广东',
-        isLeaf: false,
-        children: [
+        id: 'guangdong', name: '广东', children: [
           { id: 'guangzhou', name: '广州办事处', isLeaf: true },
           { id: 'shenzhen', name: '深圳办事处', isLeaf: true },
           { id: 'dongguan', name: '东莞办事处', isLeaf: true },
-        ],
+        ]
       },
       { id: 'guangxi', name: '广西', isLeaf: true },
-    ],
-  },
+    ]
+  }
 ];
 
-// 根据分组ID获取完整分组路径，如 "广东/广州办事处"
 function getGroupFullPath(groupId: string): string {
-  const path: string[] = [];
-  function find(nodes: TreeNode[], target: string): boolean {
-    for (const node of nodes) {
-      if (node.id === target) {
-        path.push(node.name);
-        return true;
-      }
-      if (node.children && find(node.children, target)) {
-        path.unshift(node.name);
-        return true;
-      }
-    }
-    return false;
-  }
-  find(GROUP_TREE, groupId);
-  // 去掉根节点 "/"
-  return path.filter(p => p !== '/').join('/');
+  if (groupId === 'root') return '/';
+  const ancestors = getAncestorGroupIds(groupId);
+  return '/' + ancestors
+    .map(aid => aid === 'root' ? '全部设备' : (findTreeNode(GROUP_TREE, aid)?.name || aid))
+    .reverse()
+    .join('/');
 }
 
 const DEVICES: DeviceItem[] = [
-  { id: 'dev1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
-  { id: 'dev2', name: 'sh-device-2', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'offline' },
-  { id: 'dev3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
-  { id: 'dev4', name: 'sz-device-4', type: '主', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
-  { id: 'dev5', name: 'sz-device-5', type: '备', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online', masterId: 'dev4' },
-  { id: 'dev6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'pending' },
-  { id: 'dev7', name: 'gx-device-7', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
-  { id: 'dev8', name: 'unc-device-8', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'offline' },
-  { id: 'dev9', name: 'gz-device-9', type: '主', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
-  { id: 'dev10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev11', name: 'gd-device-11', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'offline' },
-  { id: 'dev12', name: 'gx-device-12', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'pending' },
-  { id: 'dev13', name: 'gz-device-13', type: '备', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online', masterId: 'dev9' },
-  { id: 'dev14', name: 'sh-device-14', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev15', name: 'unc-device-15', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'fault' },
-  { id: 'dev16', name: 'dg-device-16', type: '主', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
-  { id: 'dev17', name: 'sz-device-17', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'offline' },
-  { id: 'dev18', name: 'gx-device-18', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
-  { id: 'dev19', name: 'gd-device-19', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'online' },
-  { id: 'dev20', name: 'sh-device-20', type: '主', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev21', name: 'gz-device-21', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'pending' },
-  { id: 'dev22', name: 'unc-device-22', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
-  { id: 'dev23', name: 'sz-device-23', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
-  { id: 'dev24', name: 'dg-device-24', type: '备', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online', masterId: 'dev16' },
-  { id: 'dev25', name: 'gx-device-25', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'offline' },
-  { id: 'dev26', name: 'gd-device-26', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'online' },
-  { id: 'dev27', name: 'sh-device-27', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'fault' },
-  { id: 'dev28', name: 'gz-device-28', type: '主', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
-  { id: 'dev29', name: 'unc-device-29', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'offline' },
-  { id: 'dev30', name: 'sz-device-30', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'pending' },
-  { id: 'dev31', name: 'dg-device-31', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
-  { id: 'dev32', name: 'gx-device-32', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
-  { id: 'dev33', name: 'gd-device-33', type: '主', group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'online' },
-  { id: 'dev34', name: 'sh-device-34', type: '备', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online', masterId: 'dev20' },
-  { id: 'dev35', name: 'gz-device-35', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'offline' },
-  { id: 'dev36', name: 'unc-device-36', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
-  { id: 'dev37', name: 'sz-device-37', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
-  { id: 'dev38', name: 'dg-device-38', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'pending' },
-  { id: 'dev39', name: 'gx-device-39', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'fault' },
-  { id: 'dev40', name: 'gd-device-40', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'online' },
-  { id: 'dev41', name: 'sh-device-41', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev42', name: 'gz-device-42', type: '备', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online', masterId: 'dev28' },
-  { id: 'dev43', name: 'unc-device-43', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'offline' },
-  { id: 'dev44', name: 'sz-device-44', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
-  { id: 'dev45', name: 'dg-device-45', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
-  { id: 'dev46', name: 'gx-device-46', type: '备', group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online', masterId: 'dev33' },
-  { id: 'dev47', name: 'gd-device-47', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'pending' },
-  { id: 'dev48', name: 'sh-device-48', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev49', name: 'gz-device-49', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'offline' },
-  { id: 'dev50', name: 'unc-device-50', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
-  { id: 'dev51', name: 'sz-device-51', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'fault' },
-  { id: 'dev52', name: 'dg-device-52', type: '备', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online', masterId: 'dev65' },
-  { id: 'dev53', name: 'gx-device-53', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
-  { id: 'dev54', name: 'gd-device-54', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'online' },
-  { id: 'dev55', name: 'sh-device-55', type: '主', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev56', name: 'gz-device-56', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'pending' },
-  { id: 'dev57', name: 'unc-device-57', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'offline' },
-  { id: 'dev58', name: 'sz-device-58', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
-  { id: 'dev59', name: 'dg-device-59', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
-  { id: 'dev60', name: 'gx-device-60', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'offline' },
-  { id: 'dev61', name: 'gd-device-61', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'online' },
-  { id: 'dev62', name: 'sh-device-62', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'pending' },
-  { id: 'dev63', name: 'gz-device-63', type: '备', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online', masterId: 'dev55' },
-  { id: 'dev64', name: 'unc-device-64', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
-  { id: 'dev65', name: 'sz-device-65', type: '主', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
-  { id: 'dev66', name: 'dg-device-66', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'fault' },
-  { id: 'dev67', name: 'gx-device-67', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
-  { id: 'dev68', name: 'gd-device-68', type: null, group: 'guangdong', groupName: getGroupFullPath('guangdong'), status: 'offline' },
-  { id: 'dev69', name: 'sh-device-69', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
-  { id: 'dev70', name: 'gz-device-70', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
+  // 未分类
+  { id: 'unc-1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'unc-2', name: 'unc-device-2', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online', masterId: 'unc-3' },
+  { id: 'unc-3', name: 'unc-device-3', type: '备', group: 'uncategorized', groupName: '未分类', status: 'offline', masterId: 'unc-2' },
+  { id: 'unc-4', name: 'unc-device-4', type: null, group: 'uncategorized', groupName: '未分类', status: 'pending' },
+  { id: 'unc-5', name: 'unc-device-5', type: null, group: 'uncategorized', groupName: '未分类', status: 'fault' },
+  { id: 'unc-6', name: 'unc-device-6', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'unc-7', name: 'unc-device-7', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'unc-8', name: 'unc-device-8', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online', masterId: 'unc-9' },
+  { id: 'unc-9', name: 'unc-device-9', type: '备', group: 'uncategorized', groupName: '未分类', status: 'offline', masterId: 'unc-8' },
+  { id: 'unc-10', name: 'unc-device-10', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  // 上海
+  { id: 'sh-1', name: 'sh-device-1', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'sh-2', name: 'sh-device-2', type: '主', group: 'shanghai', groupName: '上海', status: 'online', masterId: 'sh-3' },
+  { id: 'sh-3', name: 'sh-device-3', type: '备', group: 'shanghai', groupName: '上海', status: 'offline', masterId: 'sh-2' },
+  { id: 'sh-4', name: 'sh-device-4', type: null, group: 'shanghai', groupName: '上海', status: 'pending' },
+  { id: 'sh-5', name: 'sh-device-5', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'sh-6', name: 'sh-device-6', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'sh-7', name: 'sh-device-7', type: '主', group: 'shanghai', groupName: '上海', status: 'fault', masterId: 'sh-8' },
+  { id: 'sh-8', name: 'sh-device-8', type: '备', group: 'shanghai', groupName: '上海', status: 'offline', masterId: 'sh-7' },
+  { id: 'sh-9', name: 'sh-device-9', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'sh-10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  // 广州办事处
+  { id: 'gz-1', name: 'gz-device-1', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'gz-2' },
+  { id: 'gz-2', name: 'gz-device-2', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'offline', masterId: 'gz-1' },
+  { id: 'gz-3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'gz-4', name: 'gz-device-4', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'pending' },
+  { id: 'gz-5', name: 'gz-device-5', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'gz-6' },
+  { id: 'gz-6', name: 'gz-device-6', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'offline', masterId: 'gz-5' },
+  { id: 'gz-7', name: 'gz-device-7', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'gz-8', name: 'gz-device-8', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'fault' },
+  { id: 'gz-9', name: 'gz-device-9', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'gz-10', name: 'gz-device-10', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  // 深圳办事处
+  { id: 'sz-1', name: 'sz-device-1', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'sz-2', name: 'sz-device-2', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online', masterId: 'sz-3' },
+  { id: 'sz-3', name: 'sz-device-3', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'offline', masterId: 'sz-2' },
+  { id: 'sz-4', name: 'sz-device-4', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'pending' },
+  { id: 'sz-5', name: 'sz-device-5', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'sz-6', name: 'sz-device-6', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'sz-7', name: 'sz-device-7', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'fault', masterId: 'sz-8' },
+  { id: 'sz-8', name: 'sz-device-8', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'offline', masterId: 'sz-7' },
+  { id: 'sz-9', name: 'sz-device-9', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'sz-10', name: 'sz-device-10', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  // 东莞办事处
+  { id: 'dg-1', name: 'dg-device-1', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dg-2', name: 'dg-device-2', type: '主', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dg-3' },
+  { id: 'dg-3', name: 'dg-device-3', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'offline', masterId: 'dg-2' },
+  { id: 'dg-4', name: 'dg-device-4', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dg-5', name: 'dg-device-5', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
+  { id: 'dg-6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dg-7', name: 'dg-device-7', type: '主', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dg-8' },
+  { id: 'dg-8', name: 'dg-device-8', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'offline', masterId: 'dg-7' },
+  { id: 'dg-9', name: 'dg-device-9', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
+  { id: 'dg-10', name: 'dg-device-10', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'fault' },
+  // 广西
+  { id: 'gx-1', name: 'gx-device-1', type: '主', group: 'guangxi', groupName: '广西', status: 'online', masterId: 'gx-2' },
+  { id: 'gx-2', name: 'gx-device-2', type: '备', group: 'guangxi', groupName: '广西', status: 'offline', masterId: 'gx-1' },
+  { id: 'gx-3', name: 'gx-device-3', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'gx-4', name: 'gx-device-4', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
+  { id: 'gx-5', name: 'gx-device-5', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'gx-6', name: 'gx-device-6', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'gx-7', name: 'gx-device-7', type: '主', group: 'guangxi', groupName: '广西', status: 'fault', masterId: 'gx-8' },
+  { id: 'gx-8', name: 'gx-device-8', type: '备', group: 'guangxi', groupName: '广西', status: 'offline', masterId: 'gx-7' },
+  { id: 'gx-9', name: 'gx-device-9', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'gx-10', name: 'gx-device-10', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
 ];
 
-// 主备联动映射
+/** 主备设备映射表：互为主备的两个设备ID互相指向 */
 const MASTER_BACKUP_MAP: Record<string, string> = {
-  dev4: 'dev5', dev5: 'dev4',
-  dev9: 'dev13', dev13: 'dev9',
-  dev16: 'dev24', dev24: 'dev16',
-  dev20: 'dev34', dev34: 'dev20',
-  dev28: 'dev42', dev42: 'dev28',
-  dev33: 'dev46', dev46: 'dev33',
-  dev55: 'dev63', dev63: 'dev55',
-  dev65: 'dev52', dev52: 'dev65',
+  'unc-2': 'unc-3', 'unc-3': 'unc-2',
+  'unc-8': 'unc-9', 'unc-9': 'unc-8',
+  'sh-2': 'sh-3', 'sh-3': 'sh-2',
+  'sh-7': 'sh-8', 'sh-8': 'sh-7',
+  'gz-1': 'gz-2', 'gz-2': 'gz-1',
+  'gz-5': 'gz-6', 'gz-6': 'gz-5',
+  'sz-2': 'sz-3', 'sz-3': 'sz-2',
+  'sz-7': 'sz-8', 'sz-8': 'sz-7',
+  'dg-2': 'dg-3', 'dg-3': 'dg-2',
+  'dg-7': 'dg-8', 'dg-8': 'dg-7',
+  'gx-1': 'gx-2', 'gx-2': 'gx-1',
+  'gx-7': 'gx-8', 'gx-8': 'gx-7',
 };
 
-// 分组包含的设备ID（自动从 DEVICES 数组派生，确保数据一致）
-const GROUP_DEVICES: Record<string, string[]> = {};
-DEVICES.forEach(d => {
-  if (!GROUP_DEVICES[d.group]) GROUP_DEVICES[d.group] = [];
-  GROUP_DEVICES[d.group].push(d.id);
-});
-
-// 获取组下所有设备（包含子组）
+/** 获取某分组下所有设备ID（不含子分组） */
 function getAllDevicesInGroup(groupId: string): string[] {
-  const directDevices = GROUP_DEVICES[groupId] || [];
-  const node = findTreeNode(GROUP_TREE, groupId);
-  if (node?.children) {
-    const childDevices = node.children.flatMap(child => getAllDevicesInGroup(child.id));
-    return [...directDevices, ...childDevices];
-  }
-  return directDevices;
+  return DEVICES.filter(d => d.group === groupId).map(d => d.id);
 }
 
+/** 在树中查找节点 */
 function findTreeNode(nodes: TreeNode[], id: string): TreeNode | null {
   for (const node of nodes) {
     if (node.id === id) return node;
@@ -252,95 +259,106 @@ function findTreeNode(nodes: TreeNode[], id: string): TreeNode | null {
   return null;
 }
 
-// 获取组的所有后代分组ID（不含自身）
+/** 获取某分组的所有后代分组ID */
 function getDescendantGroupIds(groupId: string): string[] {
   const node = findTreeNode(GROUP_TREE, groupId);
   if (!node?.children) return [];
-  return node.children.flatMap(child => [child.id, ...getDescendantGroupIds(child.id)]);
+  const ids: string[] = [];
+  const walk = (n: TreeNode) => {
+    ids.push(n.id);
+    if (n.children) n.children.forEach(walk);
+  };
+  node.children.forEach(walk);
+  return ids;
 }
 
-// 获取组的所有祖先分组ID（含root）
+/** 获取某分组的所有祖先分组ID（从近到远） */
 function getAncestorGroupIds(groupId: string): string[] {
   const ancestors: string[] = [];
-  function find(nodes: TreeNode[], target: string, path: string[]): boolean {
+  const walk = (nodes: TreeNode[], target: string): boolean => {
     for (const node of nodes) {
-      if (node.id === target) {
-        ancestors.push(...path);
+      if (node.id === target) return true;
+      if (node.children && walk(node.children, target)) {
+        ancestors.push(node.id);
         return true;
-      }
-      if (node.children) {
-        if (find(node.children, target, [...path, node.id])) return true;
       }
     }
     return false;
-  }
-  find(GROUP_TREE, groupId, []);
+  };
+  walk(GROUP_TREE, groupId);
   return ancestors;
 }
 
-// 根据匹配的分组ID过滤树（只保留匹配节点及其祖先路径，不展示无关的兄弟节点）
-function filterTreeByGroupIds(nodes: TreeNode[], matchedIds: Set<string>): TreeNode[] {
-  const result: TreeNode[] = [];
-  for (const node of nodes) {
-    if (!matchedIds.has(node.id)) {
-      continue;
-    }
-    if (node.children) {
-      const filteredChildren = filterTreeByGroupIds(node.children, matchedIds);
-      result.push({ ...node, children: filteredChildren });
-    } else {
-      result.push(node);
-    }
-  }
-  return result;
+/** 按分组ID集合过滤树，只保留匹配的分支 */
+function filterTreeByGroupIds(nodes: TreeNode[], groupIds: Set<string>): TreeNode[] {
+  return nodes
+    .map(node => {
+      if (groupIds.has(node.id)) return node;
+      if (node.children) {
+        const filtered = filterTreeByGroupIds(node.children, groupIds);
+        if (filtered.length > 0) return { ...node, children: filtered };
+      }
+      return null;
+    })
+    .filter((n): n is TreeNode => n !== null);
 }
 
-// ========== 状态标签组件 ==========
+// ========== 子组件 ==========
 
+/** 状态标签 */
 function StatusBadge({ status }: { status: DeviceItem['status'] }) {
-  const config = {
-    online: { dotColor: 'bg-[#12A679]', text: '在线', textColor: 'text-[#12A679]' },
-    offline: { dotColor: 'bg-[#6F7785]', text: '离线', textColor: 'text-[#6F7785]' },
-    pending: { dotColor: 'bg-[#FDAA1D]', text: '待接入', textColor: 'text-[#FDAA1D]' },
-    fault: { dotColor: 'bg-[#CF171D]', text: '故障', textColor: 'text-[#CF171D]' },
+  const config: Record<string, { color: string; bg: string; label: string }> = {
+    online: { color: '#12A679', bg: '#E6F7F0', label: '在线' },
+    offline: { color: '#6F7785', bg: '#EDF1F7', label: '离线' },
+    pending: { color: '#FDAA1D', bg: '#FFF5E0', label: '待接入' },
+    fault: { color: '#CF171D', bg: '#FCE8E8', label: '故障' },
   };
-  const c = config[status];
+  const { color, bg, label } = config[status] || config.offline;
   return (
-    <div className="flex items-center gap-1">
-      <span className={`w-1.5 h-1.5 rounded-full ${c.dotColor} shrink-0`} />
-      <span className={`text-[12px] leading-[20px] ${c.textColor}`}>{c.text}</span>
-    </div>
+    <span
+      style={{ color, backgroundColor: bg, borderColor: bg }}
+      className="inline-flex items-center h-[20px] px-1.5 text-[12px] leading-[20px] rounded-[2px] border"
+    >
+      <span style={{ backgroundColor: color }} className="w-1.5 h-1.5 rounded-full mr-1 shrink-0" />
+      {label}
+    </span>
   );
 }
 
-// 主/备标签：主=蓝字#1C6EFF背景#E8F4FF, 备=绿字#12A679背景#E6F9F0
+/** 主/备标签 */
 function DeviceTypeBadge({ type }: { type: DeviceItem['type'] }) {
   if (!type) return null;
   const isMaster = type === '主';
   return (
     <span
-      className={`inline-flex items-center justify-center px-1 h-[18px] text-[12px] leading-[18px] font-medium rounded-[2px] shrink-0 ${
-        isMaster
-          ? 'bg-[#E8F4FF] text-[#1C6EFF]'
-          : 'bg-[#E6F9F0] text-[#12A679]'
-      }`}
+      style={{
+        color: isMaster ? '#1C6EFF' : '#6F7785',
+        backgroundColor: isMaster ? '#E8F4FF' : '#EDF1F7',
+        fontWeight: 500,
+      }}
+      className="inline-flex items-center justify-center h-[18px] px-1 text-[10px] leading-none rounded-[2px] shrink-0"
     >
       {type}
     </span>
   );
 }
 
-// ========== 树节点组件（SeerDesign 树选择规范） ==========
-// 节点高度: 32px, 字号: 12px
-// 展开/收起: 方形加减号 16×16, 位于竖线上
-// 连接线: graphite-l30 #E1E5EB 实线
-// 选中态: bg blue-l50 #E8F4FF, 文字 blue #1C6EFF
-// 悬浮态: bg graphite-l50 #F7F9FC
-//
-// 布局说明:
-// 一级(root): [switcher +/-][checkbox][icon][name]
-// 二级+:     [祖先竖线...][竖线+/-按钮在竖线上][水平连线][checkbox][icon][name]
-// 竖线从根节点checkbox下方开始延伸
+// ========== 树节点组件 ==========
+
+interface TreeNodeItemProps {
+  node: TreeNode;
+  depth: number;
+  isLast: boolean;
+  parentLines: boolean[];
+  effectiveSelectedDeviceIds: Set<string>;
+  selectedGroups: Set<string>;
+  disabledGroups: Set<string>;
+  expandedNodes: Set<string>;
+  activeGroupId: string | null;
+  onToggleExpand: (id: string) => void;
+  onToggleGroup: (id: string) => void;
+  onActiveGroup: (id: string) => void;
+}
 
 function TreeNodeItem({
   node,
@@ -355,245 +373,120 @@ function TreeNodeItem({
   onToggleExpand,
   onToggleGroup,
   onActiveGroup,
-}: {
-  node: TreeNode;
-  depth: number;
-  isLast: boolean;
-  parentLines: boolean[];
-  effectiveSelectedDeviceIds: Set<string>;
-  selectedGroups: Set<string>;
-  disabledGroups: Set<string>;
-  expandedNodes: Set<string>;
-  activeGroupId: string | null;
-  onToggleExpand: (id: string) => void;
-  onToggleGroup: (id: string) => void;
-  onActiveGroup: (id: string) => void;
-}) {
-  const hasChildren = node.children && node.children.length > 0;
+}: TreeNodeItemProps) {
   const isExpanded = expandedNodes.has(node.id);
-  const isDisabled = disabledGroups.has(node.id);
-  const isRoot = node.id === 'root';
-
-  // 分组选中状态（根节点也支持勾选）
-  // 基础版：设备勾选不影响分组复选框视觉状态，仅显示选/未选两种状态（无半选态）
   const isGroupChecked = selectedGroups.has(node.id);
-
-  // 高亮（激活态）— 点击树节点筛选表格用，与复选框选中无关
+  const isDisabled = disabledGroups.has(node.id);
   const isActive = activeGroupId === node.id;
+  const hasChildren = !node.isLeaf && (node.children?.length ?? 0) > 0;
+  const isLeaf = node.isLeaf || !node.children || node.children.length === 0;
 
-  // ===== SeerDesign 树连线参数 =====
-  const BASE_OFFSET = 12;
-  const SWITCHER_W = 20;
-  const CHECKBOX_W = 16;
-  const BUTTON_SIZE = 16;
-  const H_BRANCH = 8;
+  const isGroupDeviceFullySelected = useMemo(() => {
+    if (isGroupChecked) return true;
+    const groupDeviceIds = getAllDevicesInGroup(node.id);
+    if (groupDeviceIds.length === 0) return false;
+    return groupDeviceIds.every(id => effectiveSelectedDeviceIds.has(id));
+  }, [isGroupChecked, node.id, effectiveSelectedDeviceIds]);
 
-  const ROOT_LINE_X = BASE_OFFSET + SWITCHER_W + CHECKBOX_W / 2; // = 40
-  const INDENT = BUTTON_SIZE / 2 + H_BRANCH + CHECKBOX_W / 2; // = 24
-  const ownLineX = ROOT_LINE_X + depth * INDENT;
-  const contentPadLeft = isRoot ? BASE_OFFSET : ownLineX - CHECKBOX_W / 2;
+  const isGroupDevicePartiallySelected = useMemo(() => {
+    if (isGroupChecked || isGroupDeviceFullySelected) return false;
+    const groupDeviceIds = getAllDevicesInGroup(node.id);
+    return groupDeviceIds.some(id => effectiveSelectedDeviceIds.has(id));
+  }, [isGroupChecked, isGroupDeviceFullySelected, node.id, effectiveSelectedDeviceIds]);
 
-  // +/- 按钮SVG图标
-  const minusIcon = (
-    <svg width="8" height="2" viewBox="0 0 8 2" fill="none">
-      <path d="M0 1H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-  const plusIcon = (
-    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-      <path d="M0 4H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M4 0V8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+  // 树连线5步绘制规则
+  const renderTreeLines = () => (
+    <span className="flex shrink-0 items-start" style={{ width: depth * 20 }}>
+      {parentLines.map((showLine, i) => (
+        <span key={i} className="relative shrink-0" style={{ width: 20, height: 32 }}>
+          {showLine && <span className="absolute w-px bg-[#E1E5EB]" style={{ left: 10, top: 0, bottom: 0 }} />}
+        </span>
+      ))}
+      {depth > 0 && (
+        <span className="relative shrink-0" style={{ width: 20, height: 32 }}>
+          {/* 当前层竖线：从顶部到中间（isLast时只到水平线位置） */}
+          <span className="absolute w-px bg-[#E1E5EB]" style={{ left: 10, top: 0, height: isLast ? 16 : '100%' }} />
+          {/* 水平连线：从竖线到节点内容 */}
+          <span className="absolute h-px bg-[#E1E5EB]" style={{ left: 10, top: 16, width: 10 }} />
+        </span>
+      )}
+    </span>
   );
 
   return (
     <div>
       <div
-        className={`relative flex items-center h-[32px] pr-2 cursor-pointer transition-colors ${
-          isActive
-            ? 'bg-[#E8F4FF]'
-            : 'hover:bg-[#F7F9FC]'
-        } ${isDisabled ? 'opacity-40 pointer-events-none' : ''}`}
-        style={{ paddingLeft: `${contentPadLeft}px` }}
-        onClick={() => {
-          if (!isDisabled) {
-            onActiveGroup(node.id);
-          }
+        className="flex items-center h-[32px] cursor-pointer group relative"
+        style={{
+          backgroundColor: isActive ? '#E8F4FF' : isGroupChecked ? '#E8F4FF' : 'transparent',
         }}
+        onClick={() => onActiveGroup(node.id)}
       >
-        {/* 激活态左侧2px竖条 */}
-        {isActive && (
-          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#1C6EFF]" />
+        {/* 选中态左侧3px蓝色竖条 */}
+        {(isActive || isGroupChecked) && (
+          <span className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r" style={{ backgroundColor: '#1C6EFF' }} />
         )}
 
-        {/* ===== 树连线 - SeerDesign: #E1E5EB 实线 ===== */}
-        {!isRoot && (
-          <>
-            {/* 祖先层的垂直连线 */}
-            {parentLines.map((showLine, i) => (
-              showLine && (
-                <div
-                  key={i}
-                  className="absolute w-px bg-[#E1E5EB]"
-                  style={{
-                    left: `${ROOT_LINE_X + i * INDENT}px`,
-                    top: 0,
-                    bottom: 0,
-                  }}
-                />
-              )
-            ))}
-            {/* 当前层从父级延伸下来的竖线 */}
-            <div
-              className="absolute w-px bg-[#E1E5EB]"
-              style={{
-                left: `${ROOT_LINE_X + (depth - 1) * INDENT}px`,
-                top: 0,
-                bottom: isLast ? '50%' : 0,
-              }}
+        {renderTreeLines()}
+
+        {/* 展开/收起按钮 */}
+        <span
+          className="w-5 h-5 flex items-center justify-center shrink-0"
+          onClick={(e) => { if (hasChildren) { e.stopPropagation(); onToggleExpand(node.id); } }}
+        >
+          {hasChildren ? (
+            <ChevronDown
+              className="w-3.5 h-3.5 text-[#6F7785] transition-transform"
+              style={{ transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}
             />
-            {/* +/- 按钮放在竖线上（覆盖竖线的交汇点） */}
-            {hasChildren ? (
-              <button
-                className="absolute flex items-center justify-center rounded-[2px] border border-[#D3D7DE] bg-white hover:bg-[#F7F9FC] transition-colors z-[1]"
-                style={{
-                  width: BUTTON_SIZE,
-                  height: BUTTON_SIZE,
-                  left: `${ROOT_LINE_X + (depth - 1) * INDENT - BUTTON_SIZE / 2}px`,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                }}
-                onClick={e => {
-                  e.stopPropagation();
-                  onToggleExpand(node.id);
-                }}
-              >
-                {isExpanded ? minusIcon : plusIcon}
-              </button>
-            ) : (
-              // 叶子节点：竖线上不显示按钮，用小圆点标记连接点
-              <div
-                className="absolute w-[4px] h-[4px] rounded-full bg-[#E1E5EB] z-[1]"
-                style={{
-                  left: `${ROOT_LINE_X + (depth - 1) * INDENT - 2}px`,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                }}
-              />
-            )}
-            {/* 水平连线（从竖线/按钮右边缘到checkbox） */}
-            <div
-              className="absolute h-px bg-[#E1E5EB]"
-              style={{
-                left: `${ROOT_LINE_X + (depth - 1) * INDENT + BUTTON_SIZE / 2}px`,
-                top: '50%',
-                width: `${H_BRANCH}px`,
-              }}
-            />
-          </>
-        )}
-
-        {/* 根节点: 独立switcher区域 */}
-        {isRoot && (
-          <div className="shrink-0 flex items-center justify-center" style={{ width: SWITCHER_W, height: 32 }}>
-            {hasChildren ? (
-              <button
-                className="w-4 h-4 flex items-center justify-center rounded-[2px] border border-[#D3D7DE] bg-[#F7F9FC] hover:bg-[#EDF1F7] transition-colors"
-                onClick={e => {
-                  e.stopPropagation();
-                  onToggleExpand(node.id);
-                }}
-              >
-                {isExpanded ? minusIcon : plusIcon}
-              </button>
-            ) : (
-              <span className="w-4 h-4" />
-            )}
-          </div>
-        )}
-
-        {/* 根节点展开时: 竖线从checkbox下方延伸（到子节点区域） */}
-        {isRoot && hasChildren && isExpanded && (
-          <div
-            className="absolute w-px bg-[#E1E5EB]"
-            style={{
-              left: `${ROOT_LINE_X}px`,
-              top: '50%',
-              bottom: 0,
-            }}
-          />
-        )}
-
-        {/* Checkbox - SeerDesign: 16×16 圆角2px */}
-        {isDisabled ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="shrink-0">
-                  <Checkbox
-                    checked={false}
-                    disabled
-                    className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
-                  />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="bg-[#2F3540] text-white text-[12px] rounded-[2px] px-2 py-1">
-                该对象所属的父级已被选中，无需单独选择
-              </TooltipContent>
-            </Tooltip>
           ) : (
-            <Checkbox
-              checked={isGroupChecked}
-              onCheckedChange={() => onToggleGroup(node.id)}
-              className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE] shrink-0"
-              onClick={e => e.stopPropagation()}
-            />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D3D7DE]" />
           )}
+        </span>
 
-        {/* 文件夹图标 - 请自行绘制一个表示"文件夹"的图标替换 */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon-folder.svg" alt="" className="w-4 h-4 shrink-0 ml-1" />
+        {/* 分组复选框 - 基础版仅选/未选两种状态，不支持半选态 */}
+        {/* 设计决策：设备勾选不影响分组复选框视觉状态；分组勾选不影响子/父分组选中状态 */}
+        <span className="shrink-0 mr-1.5" onClick={(e) => e.stopPropagation()}>
+          <Checkbox
+            checked={isGroupChecked}
+            onCheckedChange={() => onToggleGroup(node.id)}
+            disabled={isDisabled}
+            className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+          />
+        </span>
 
-        {/* 节点文字 - SeerDesign: 12px/400, 选中态 blue 12px/600 */}
-        <span className={`text-[12px] leading-[20px] truncate ml-1 ${isActive ? 'text-[#1C6EFF] font-semibold' : 'text-[#2F3540]'}`}>
+        {/* 文件夹图标 */}
+        <FolderIcon className="w-4 h-4 shrink-0 mr-1.5" />
+
+        {/* 分组名称 */}
+        <span className="text-[12px] leading-[20px] truncate flex-1 min-w-0" style={{ color: isDisabled ? '#B0B5BD' : '#2F3540' }}>
           {node.name}
         </span>
       </div>
 
       {/* 子节点 */}
-      {hasChildren && isExpanded && (
-        <div>
-          {node.children!.map((child, index) => (
-            <TreeNodeItem
-              key={child.id}
-              node={child}
-              depth={depth + 1}
-              isLast={index === node.children!.length - 1}
-              parentLines={isRoot
-                ? []
-                : [...parentLines, !isLast]
-              }
-              effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
-              selectedGroups={selectedGroups}
-              disabledGroups={disabledGroups}
-              expandedNodes={expandedNodes}
-              activeGroupId={activeGroupId}
-              onToggleExpand={onToggleExpand}
-              onToggleGroup={onToggleGroup}
-              onActiveGroup={onActiveGroup}
-            />
-          ))}
-        </div>
-      )}
+      {hasChildren && isExpanded && node.children!.map((child, index) => (
+        <TreeNodeItem
+          key={child.id}
+          node={child}
+          depth={depth + 1}
+          isLast={index === node.children!.length - 1}
+          parentLines={[...parentLines, !isLast]}
+          effectiveSelectedDeviceIds={effectiveSelectedDeviceIds}
+          selectedGroups={selectedGroups}
+          disabledGroups={disabledGroups}
+          expandedNodes={expandedNodes}
+          activeGroupId={activeGroupId}
+          onToggleExpand={onToggleExpand}
+          onToggleGroup={onToggleGroup}
+          onActiveGroup={onActiveGroup}
+        />
+      ))}
     </div>
   );
 }
 
 // ========== 设备多选弹窗组件 ==========
-
-interface SelectionResult {
-  deviceIds: string[];
-  groupIds: string[];
-}
 
 interface DeviceMultiSelectorModalProps {
   open: boolean;
@@ -606,53 +499,43 @@ export function DeviceMultiSelectorModal({
   onOpenChange,
   onConfirm,
 }: DeviceMultiSelectorModalProps) {
-  // 已选设备（仅个体选中的，不含通过分组选中的）
+  // ===== 三套状态变量（设计决策：设备与分组选中状态独立维护，互不影响视觉态） =====
+  // 1. selectedDevices: 仅记录用户主动勾选的设备（个体选中），不含通过分组选中的设备
   const [selectedDevices, setSelectedDevices] = useState<Set<string>>(new Set());
-  // 已选分组
+  // 2. selectedGroups: 仅记录用户主动勾选的分组（分组选中）
   const [selectedGroups, setSelectedGroups] = useState<Set<string>>(new Set());
-  // 当前高亮的分组（点击树节点筛选表格用）
-  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
-  // 禁用的分组（父级被选中时子组禁用）
+  // 3. disabledGroups: 当父级分组被选中时，其子分组自动禁用
   const [disabledGroups, setDisabledGroups] = useState<Set<string>>(new Set());
-  // 展开的树节点
+
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set(['root', 'guangdong']));
-  // 搜索关键字
   const [searchKeyword, setSearchKeyword] = useState('');
-  // 已选区搜索
   const [selectedSearchKeyword, setSelectedSearchKeyword] = useState('');
-  // 分页
   const [currentPage, setCurrentPage] = useState(1);
 
-  // 有效已选设备ID（个体选中 + 分组选中，含主备联动）
-  const effectiveSelectedDeviceIds = useMemo(() => {
-    const result = new Set<string>();
-    selectedDevices.forEach(id => {
-      result.add(id);
-      const linked = MASTER_BACKUP_MAP[id];
-      if (linked) result.add(linked);
-    });
+  // 计算实际生效的选中设备ID集合（个体选中 + 分组选中的设备）
+  const effectiveSelectedDeviceIds = useMemo((): Set<string> => {
+    const ids = new Set<string>(selectedDevices);
     selectedGroups.forEach(gid => {
-      getAllDevicesInGroup(gid).forEach(id => {
-        result.add(id);
-        const linked = MASTER_BACKUP_MAP[id];
-        if (linked) result.add(linked);
+      getAllDevicesInGroup(gid).forEach(id => ids.add(id));
+      getDescendantGroupIds(gid).forEach(did => {
+        getAllDevicesInGroup(did).forEach(id => ids.add(id));
       });
     });
-    return result;
+    return ids;
   }, [selectedDevices, selectedGroups]);
 
-  // 检查设备是否因分组选中而禁用
-  const isDeviceDisabledByGroup = useCallback((device: DeviceItem) => {
+  // 判断设备是否因分组选中而"禁用并默认选中"
+  const isDeviceDisabledByGroup = useCallback((device: DeviceItem): boolean => {
     if (selectedGroups.has(device.group)) return true;
     const ancestors = getAncestorGroupIds(device.group);
     return ancestors.some(a => selectedGroups.has(a));
   }, [selectedGroups]);
 
   // 过滤设备（搜索时同时包含主备关联设备）
-  const filteredDevices = useMemo(() => {
+  const filteredDevices = useMemo((): DeviceItem[] => {
     let result = DEVICES;
 
-    // 按activeGroupId筛选（树节点点击）
     if (activeGroupId) {
       const groupAndDescendants = new Set<string>();
       groupAndDescendants.add(activeGroupId);
@@ -660,7 +543,6 @@ export function DeviceMultiSelectorModal({
       result = result.filter(d => groupAndDescendants.has(d.group));
     }
 
-    // 基础搜索
     if (!searchKeyword.trim()) return result;
     const kw = searchKeyword.toLowerCase();
     const matched = new Set<string>();
@@ -675,36 +557,33 @@ export function DeviceMultiSelectorModal({
   }, [searchKeyword, activeGroupId]);
 
   // 搜索时：计算匹配设备所属的分组ID集合（含祖先分组）
-  const searchMatchedGroupIds = useMemo(() => {
+  const searchMatchedGroupIds = useMemo((): Set<string> | null => {
     if (!searchKeyword.trim()) return null;
     const groupIds = new Set<string>();
     filteredDevices.forEach(d => {
       groupIds.add(d.group);
-      const ancestors = getAncestorGroupIds(d.group);
-      ancestors.forEach(a => groupIds.add(a));
+      getAncestorGroupIds(d.group).forEach(a => groupIds.add(a));
     });
     return groupIds;
   }, [searchKeyword, filteredDevices]);
 
   // 搜索时：过滤后的树
-  const filteredTree = useMemo(() => {
+  const filteredTree = useMemo((): TreeNode[] => {
     if (!searchMatchedGroupIds) return GROUP_TREE;
     return filterTreeByGroupIds(GROUP_TREE, searchMatchedGroupIds);
   }, [searchMatchedGroupIds]);
 
   // 搜索时：自动展开到匹配的分组节点
-  const searchExpandedNodes = useMemo(() => {
+  const searchExpandedNodes = useMemo((): Set<string> | null => {
     if (!searchMatchedGroupIds) return null;
-    const nodes = new Set(['root']);
+    const nodes = new Set<string>(['root']);
     searchMatchedGroupIds.forEach(gid => {
       nodes.add(gid);
-      const ancestors = getAncestorGroupIds(gid);
-      ancestors.forEach(a => nodes.add(a));
+      getAncestorGroupIds(gid).forEach(a => nodes.add(a));
     });
     return nodes;
   }, [searchMatchedGroupIds]);
 
-  // 实际使用的展开节点（搜索时覆盖手动展开状态）
   const effectiveExpandedNodes = searchExpandedNodes ?? expandedNodes;
 
   // 将设备按主备关系分组，确保备设备紧跟在主设备后面
@@ -744,16 +623,17 @@ export function DeviceMultiSelectorModal({
   const totalPages = Math.max(1, Math.ceil(filteredRowGroups.length / ROW_GROUPS_PER_PAGE));
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
-  const pagedRowGroups = useMemo(() => {
+  const pagedRowGroups = useMemo((): DeviceRowGroup[] => {
     const start = (safeCurrentPage - 1) * ROW_GROUPS_PER_PAGE;
     return filteredRowGroups.slice(start, start + ROW_GROUPS_PER_PAGE);
   }, [filteredRowGroups, safeCurrentPage]);
-  const pagedDevices = useMemo(() => {
+
+  const pagedDevices = useMemo((): DeviceItem[] => {
     return pagedRowGroups.flatMap(g => g.devices);
   }, [pagedRowGroups]);
 
   // 生成页码列表
-  const pageNumbers = useMemo(() => {
+  const pageNumbers = useMemo((): (number | 'ellipsis')[] => {
     const pages: (number | 'ellipsis')[] = [];
     if (totalPages <= 7) {
       for (let i = 1; i <= totalPages; i++) pages.push(i);
@@ -770,22 +650,21 @@ export function DeviceMultiSelectorModal({
   }, [totalPages, safeCurrentPage]);
 
   // 过滤已选设备
-  const selectedIndividualDevices = useMemo(() => {
+  const selectedIndividualDevices = useMemo((): DeviceItem[] => {
     return DEVICES.filter(d => selectedDevices.has(d.id) && !isDeviceDisabledByGroup(d));
   }, [selectedDevices, isDeviceDisabledByGroup]);
 
   // 已选分组条目
-  const selectedGroupEntries = useMemo(() => {
-    return Array.from(selectedGroups)
-      .map(gid => {
-        const node = findTreeNode(GROUP_TREE, gid);
-        const name = gid === 'root' ? '全部设备' : (node?.name || gid);
-        const ancestorIds = getAncestorGroupIds(gid);
-        const parentPath = ancestorIds.length > 0
-          ? '/' + ancestorIds.map(aid => aid === 'root' ? '全部设备' : (findTreeNode(GROUP_TREE, aid)?.name || aid)).reverse().join('/')
-          : (gid === 'root' ? '' : '/');
-        return { id: gid, name, parentPath };
-      });
+  const selectedGroupEntries = useMemo((): SelectedGroupEntry[] => {
+    return Array.from(selectedGroups).map(gid => {
+      const node = findTreeNode(GROUP_TREE, gid);
+      const name = gid === 'root' ? '全部设备' : (node?.name || gid);
+      const ancestorIds = getAncestorGroupIds(gid);
+      const parentPath = ancestorIds.length > 0
+        ? '/' + ancestorIds.map(aid => aid === 'root' ? '全部设备' : (findTreeNode(GROUP_TREE, aid)?.name || aid)).reverse().join('/')
+        : (gid === 'root' ? '' : '/');
+      return { id: gid, name, parentPath };
+    });
   }, [selectedGroups]);
 
   // 已选区过滤
@@ -802,7 +681,9 @@ export function DeviceMultiSelectorModal({
     };
   }, [selectedGroupEntries, selectedIndividualDevices, selectedSearchKeyword]);
 
-  // 切换设备选中
+  // ===== 交互处理 =====
+
+  /** 切换设备选中（主备联动：勾选/取消任一设备，关联的主/备设备同时变化） */
   const toggleDevice = useCallback((deviceId: string) => {
     const device = DEVICES.find(d => d.id === deviceId);
     if (!device) return;
@@ -811,7 +692,7 @@ export function DeviceMultiSelectorModal({
     if (ancestors.some(a => selectedGroups.has(a))) return;
 
     setSelectedDevices(prev => {
-      const next = new Set(prev);
+      const next = new Set<string>(prev);
       if (next.has(deviceId)) {
         next.delete(deviceId);
         const linked = MASTER_BACKUP_MAP[deviceId];
@@ -825,23 +706,30 @@ export function DeviceMultiSelectorModal({
     });
   }, [selectedGroups]);
 
-  // 切换分组选中
+  /**
+   * 切换分组选中（设计决策：分组勾选不影响父级/子级分组选中状态）
+   * 操作步骤：
+   * 1. 切换目标分组的选中状态
+   * 2. 将该分组下所有设备从 selectedDevices 中移除（避免重复计数）
+   * 3. 若选中：将子分组加入 disabledGroups（禁用+默认选中）；若取消：移除禁用
+   * 4. 将子分组从 selectedGroups 中移除（避免重复计数）
+   */
   const toggleGroup = useCallback((groupId: string) => {
     setSelectedGroups(prevGroups => {
-      const nextGroups = new Set(prevGroups);
+      const nextGroups = new Set<string>(prevGroups);
       const isCurrentlySelected = nextGroups.has(groupId);
 
       if (isCurrentlySelected) {
         nextGroups.delete(groupId);
         const deviceIds = getAllDevicesInGroup(groupId);
         setSelectedDevices(prevDevices => {
-          const next = new Set(prevDevices);
+          const next = new Set<string>(prevDevices);
           deviceIds.forEach(id => next.delete(id));
           return next;
         });
         const descendantIds = getDescendantGroupIds(groupId);
         setDisabledGroups(prev => {
-          const next = new Set(prev);
+          const next = new Set<string>(prev);
           descendantIds.forEach(id => next.delete(id));
           return next;
         });
@@ -849,13 +737,13 @@ export function DeviceMultiSelectorModal({
         nextGroups.add(groupId);
         const deviceIds = getAllDevicesInGroup(groupId);
         setSelectedDevices(prevDevices => {
-          const next = new Set(prevDevices);
+          const next = new Set<string>(prevDevices);
           deviceIds.forEach(id => next.delete(id));
           return next;
         });
         const descendantIds = getDescendantGroupIds(groupId);
         setDisabledGroups(prev => {
-          const next = new Set(prev);
+          const next = new Set<string>(prev);
           descendantIds.forEach(id => next.add(id));
           return next;
         });
@@ -868,10 +756,9 @@ export function DeviceMultiSelectorModal({
     });
   }, []);
 
-  // 切换树节点展开
   const toggleExpand = useCallback((nodeId: string) => {
     setExpandedNodes(prev => {
-      const next = new Set(prev);
+      const next = new Set<string>(prev);
       if (next.has(nodeId)) {
         next.delete(nodeId);
       } else {
@@ -881,44 +768,42 @@ export function DeviceMultiSelectorModal({
     });
   }, []);
 
-  // 全选/取消全选
   const toggleSelectAll = useCallback(() => {
-    const allDevIds = DEVICES.map(d => d.id);
+    const allDevIds: string[] = DEVICES.map(d => d.id);
     const allSelected = allDevIds.every(id => effectiveSelectedDeviceIds.has(id));
     if (allSelected) {
-      setSelectedDevices(new Set());
-      setSelectedGroups(new Set());
-      setDisabledGroups(new Set());
+      setSelectedDevices(new Set<string>());
+      setSelectedGroups(new Set<string>());
+      setDisabledGroups(new Set<string>());
     } else {
-      setSelectedDevices(new Set(allDevIds));
-      setSelectedGroups(new Set());
-      setDisabledGroups(new Set());
+      setSelectedDevices(new Set<string>(allDevIds));
+      setSelectedGroups(new Set<string>());
+      setDisabledGroups(new Set<string>());
     }
   }, [effectiveSelectedDeviceIds]);
 
-  // 移除已选
   const removeSelected = useCallback((id: string, type: 'device' | 'group') => {
     if (type === 'group') {
       setSelectedGroups(prev => {
-        const next = new Set(prev);
+        const next = new Set<string>(prev);
         next.delete(id);
         return next;
       });
       const deviceIds = getAllDevicesInGroup(id);
       setSelectedDevices(prev => {
-        const next = new Set(prev);
+        const next = new Set<string>(prev);
         deviceIds.forEach(did => next.delete(did));
         return next;
       });
       const descendantIds = getDescendantGroupIds(id);
       setDisabledGroups(prev => {
-        const next = new Set(prev);
+        const next = new Set<string>(prev);
         descendantIds.forEach(did => next.delete(did));
         return next;
       });
     } else {
       setSelectedDevices(prev => {
-        const next = new Set(prev);
+        const next = new Set<string>(prev);
         next.delete(id);
         const linked = MASTER_BACKUP_MAP[id];
         if (linked) next.delete(linked);
@@ -927,31 +812,27 @@ export function DeviceMultiSelectorModal({
     }
   }, []);
 
-  // 清空
   const clearAll = useCallback(() => {
-    setSelectedDevices(new Set());
-    setSelectedGroups(new Set());
-    setDisabledGroups(new Set());
+    setSelectedDevices(new Set<string>());
+    setSelectedGroups(new Set<string>());
+    setDisabledGroups(new Set<string>());
   }, []);
 
-  // 确认
   const handleConfirm = useCallback(() => {
     onConfirm({ deviceIds: Array.from(effectiveSelectedDeviceIds), groupIds: Array.from(selectedGroups) });
     onOpenChange(false);
   }, [effectiveSelectedDeviceIds, onConfirm, onOpenChange]);
 
-  // 取消
   const handleCancel = useCallback(() => {
     onOpenChange(false);
   }, [onOpenChange]);
 
-  // 计算全选状态
-  const allDevIds = DEVICES.map(d => d.id);
+  // 全选状态
+  const allDevIds: string[] = DEVICES.map(d => d.id);
   const isAllSelected = allDevIds.length > 0 && allDevIds.every(id => effectiveSelectedDeviceIds.has(id));
-  const isSomeSelected = !isAllSelected && allDevIds.some(id => effectiveSelectedDeviceIds.has(id));
 
   // 已选列表中：将备设备紧跟在主设备后面
-  const orderedSelectedDevices = useMemo(() => {
+  const orderedSelectedDevices = useMemo((): DeviceItem[] => {
     const result: DeviceItem[] = [];
     const processedIds = new Set<string>();
     for (const device of filteredSelectedItems.devices) {
@@ -982,13 +863,13 @@ export function DeviceMultiSelectorModal({
     return result;
   }, [filteredSelectedItems.devices]);
 
-  // 计算已选计数
   const selectedCount = selectedGroupEntries.length + selectedIndividualDevices.length;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[4px] overflow-hidden shadow-[0_4px_16px_rgba(30,35,43,0.14)]"
+        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[4px] overflow-hidden"
+        style={{ boxShadow: '0 4px 16px rgba(30,35,43,0.14)' }}
         showCloseButton={false}
       >
         {/* ===== 标题栏 48px ===== */}
@@ -1005,16 +886,15 @@ export function DeviceMultiSelectorModal({
           </button>
         </div>
 
-        {/* ===== 弹窗主体 - 两栏布局: 待选区 + 已选区，间隔4px，与弹框外边距16px ===== */}
+        {/* ===== 弹窗主体 ===== */}
         <div className="flex flex-1 min-h-0 gap-1 px-4">
           {/* ===== 左侧：待选区 ===== */}
           <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
-            {/* 待选标题 */}
             <div className="flex items-center px-3 h-[40px] shrink-0">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
             </div>
 
-            {/* 搜索区域 - 基础版简单搜索框 */}
+            {/* 搜索区域 */}
             <div className="px-3 pb-3 shrink-0">
               <div className="relative">
                 <input
@@ -1022,19 +902,20 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索设备名称/分组"
                   value={searchKeyword}
                   onChange={e => { setSearchKeyword(e.target.value); setCurrentPage(1); }}
-                  className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
+                  style={{ boxShadow: 'none' }}
+                  className="w-full h-[32px] pl-3 pr-9 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
                 />
                 <Search className="w-4 h-4 text-[#A1A7B3] absolute right-3 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
-            {/* 左树 + 右表 内容区 */}
+            {/* 左树 + 右表 */}
             <div className="flex flex-1 min-h-0 border-t border-[#E1E5EB] overflow-hidden">
               {/* 左侧分组树 260px */}
               <div className="w-[260px] shrink-0 border-r border-[#E1E5EB] flex flex-col">
                 <ScrollArea className="flex-1">
                   <div className="py-1">
-                    {filteredTree.map((node, index) => (
+                    {filteredTree.map((node: TreeNode, index: number) => (
                       <TreeNodeItem
                         key={node.id}
                         node={node}
@@ -1055,13 +936,12 @@ export function DeviceMultiSelectorModal({
                 </ScrollArea>
               </div>
 
-              {/* 右侧设备表格 - SeerDesign 表格规范 */}
+              {/* 右侧设备表格 */}
               <div className="flex-1 min-w-0 flex flex-col">
                 <div className="flex-1 min-h-0 overflow-x-auto">
                   <div>
-                    {/* 表头 - SeerDesign: 高度32px, 背景#EDF1F7, 文字12px/400/#454C59 */}
+                    {/* 表头 */}
                     <div className="flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] sticky top-0 z-10">
-                      {/* 多选框列 - 居中 40px */}
                       <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                         <Checkbox
                           checked={isAllSelected}
@@ -1070,7 +950,7 @@ export function DeviceMultiSelectorModal({
                         />
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                       </div>
-                      {BASIC_COLUMNS.map((col, colIdx) => (
+                      {BASIC_COLUMNS.map((col: ColumnConfig, colIdx: number) => (
                         <div
                           key={col.key}
                           className="shrink-0 flex items-center px-3 relative"
@@ -1084,7 +964,7 @@ export function DeviceMultiSelectorModal({
                       ))}
                     </div>
 
-                    {/* 表格内容 - SeerDesign: 行高40px, 文字12px/400/#2F3540 */}
+                    {/* 表格内容 */}
                     {filteredDevices.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-12">
                         <svg width="64" height="64" viewBox="0 0 64 64" fill="none" className="mb-3">
@@ -1096,7 +976,7 @@ export function DeviceMultiSelectorModal({
                         </svg>
                         <div className="text-[12px] leading-[20px] text-[#6F7785]">暂无设备数据</div>
                       </div>
-                    ) : pagedDevices.map(device => {
+                    ) : pagedDevices.map((device: DeviceItem) => {
                       const isChecked = effectiveSelectedDeviceIds.has(device.id);
                       const isDisabledByGroup = isDeviceDisabledByGroup(device);
                       const isBackup = device.type === '备';
@@ -1104,11 +984,11 @@ export function DeviceMultiSelectorModal({
                       return (
                         <div
                           key={device.id}
-                          className={`flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors ${
-                            isDisabledByGroup ? 'opacity-40' : isChecked ? 'bg-[#E8F4FF]' : 'hover:bg-[#F7F9FC]'
-                          }`}
+                          className="flex items-center h-[40px] border-b border-[#E1E5EB] transition-colors"
+                          style={{ backgroundColor: isDisabledByGroup ? 'transparent' : isChecked ? '#E8F4FF' : undefined, opacity: isDisabledByGroup ? 0.4 : 1 }}
+                          onMouseEnter={(e) => { if (!isChecked && !isDisabledByGroup) e.currentTarget.style.backgroundColor = '#F7F9FC'; }}
+                          onMouseLeave={(e) => { if (!isChecked && !isDisabledByGroup) e.currentTarget.style.backgroundColor = ''; }}
                         >
-                          {/* 多选框列 */}
                           <div className="w-[40px] shrink-0 flex items-center justify-center">
                             {isDisabledByGroup ? (
                               <Tooltip>
@@ -1133,14 +1013,11 @@ export function DeviceMultiSelectorModal({
                               />
                             )}
                           </div>
-                          {/* 动态列渲染 */}
-                          {BASIC_COLUMNS.map((col) => {
+                          {BASIC_COLUMNS.map((col: ColumnConfig) => {
                             if (col.key === 'name') {
                               return (
                                 <div key={col.key} className="shrink-0 flex items-center gap-2 px-3" style={{ width: col.width }}>
-                                  {/* 请自行绘制一个表示"网关设备"的图标替换 */}
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img src="/icon-device.svg" alt="" className="w-4 h-4 shrink-0" />
+                                  <GatewayIcon className="w-4 h-4 shrink-0" />
                                   {isBackup && (
                                     <span className="relative shrink-0" style={{ width: 12, height: 40 }}>
                                       <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
@@ -1193,12 +1070,12 @@ export function DeviceMultiSelectorModal({
                       ) : (
                         <button
                           key={p}
-                          className={`w-6 h-6 flex items-center justify-center rounded-full text-[12px] leading-none transition-colors ${
-                            p === safeCurrentPage
-                              ? 'bg-[#1C6EFF] text-white'
-                              : 'text-[#2F3540] hover:text-[#1C6EFF] hover:border hover:border-[#1C6EFF]'
-                          }`}
-                          onClick={() => setCurrentPage(p)}
+                          className="w-6 h-6 flex items-center justify-center rounded-full text-[12px] leading-none transition-colors"
+                          style={{
+                            backgroundColor: p === safeCurrentPage ? '#1C6EFF' : undefined,
+                            color: p === safeCurrentPage ? '#fff' : '#2F3540',
+                          }}
+                          onClick={() => setCurrentPage(p as number)}
                         >
                           {p}
                         </button>
@@ -1219,7 +1096,6 @@ export function DeviceMultiSelectorModal({
 
           {/* ===== 右侧：已选区 ===== */}
           <div className="w-[340px] shrink-0 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
-            {/* 已选标题栏 */}
             <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">
                 已选(<span className="text-[#2F3540]">{selectedCount}</span>)
@@ -1233,7 +1109,6 @@ export function DeviceMultiSelectorModal({
               </button>
             </div>
 
-            {/* 已选搜索 */}
             <div className="px-3 pb-3 shrink-0">
               <div className="relative">
                 <input
@@ -1241,13 +1116,13 @@ export function DeviceMultiSelectorModal({
                   placeholder="搜索已选设备"
                   value={selectedSearchKeyword}
                   onChange={e => setSelectedSearchKeyword(e.target.value)}
-                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none focus:shadow-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
+                  style={{ boxShadow: 'none' }}
+                  className="w-full h-[32px] pl-3 pr-8 text-[12px] leading-[20px] bg-white border border-[#D3D7DE] rounded-[2px] focus:border-[#1C6EFF] outline-none placeholder:text-[#A1A7B3] transition-colors text-[#2F3540]"
                 />
                 <Search className="w-3 h-3 text-[#A1A7B3] absolute right-2.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
-            {/* 已选列表 - 表格结构 */}
             <div className="flex-1 min-h-0 flex flex-col border-t border-[#E1E5EB]">
               {/* 表头 */}
               <div className="shrink-0 flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] px-3">
@@ -1275,15 +1150,13 @@ export function DeviceMultiSelectorModal({
                   </div>
                 ) : (
                   <ScrollArea className="flex-1 min-h-0 overflow-hidden">
-                    {/* 已选分组条目 */}
-                    {filteredSelectedItems.groups.map(group => (
+                    {filteredSelectedItems.groups.map((group: SelectedGroupEntry) => (
                       <div
                         key={group.id}
                         className="flex items-center h-[40px] border-b border-[#E1E5EB] px-3 hover:bg-[#F7F9FC] group transition-colors"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                          <img src="/icon-folder.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
+                          <FolderIcon className="w-3.5 h-3.5 shrink-0" />
                           <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{group.name}</span>
                         </div>
                         <span className="w-[120px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">{group.parentPath}</span>
@@ -1297,8 +1170,7 @@ export function DeviceMultiSelectorModal({
                         </div>
                       </div>
                     ))}
-                    {/* 已选个体设备条目 */}
-                    {orderedSelectedDevices.map(device => {
+                    {orderedSelectedDevices.map((device: DeviceItem) => {
                       const isBackup = device.type === '备';
                       return (
                         <div
@@ -1306,9 +1178,7 @@ export function DeviceMultiSelectorModal({
                           className="flex items-center h-[40px] border-b border-[#E1E5EB] px-3 hover:bg-[#F7F9FC] group transition-colors"
                         >
                           <div className="flex-1 min-w-0 flex items-center gap-1.5 relative">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/icon-device.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
-                            {/* 备设备L型连线 */}
+                            <GatewayIcon className="w-3.5 h-3.5 shrink-0" />
                             {isBackup && (
                               <span className="relative shrink-0" style={{ width: 8, height: 40 }}>
                                 <span className="absolute w-px bg-[#8F959E]" style={{ left: 0, top: 0, height: '50%' }} />
@@ -1336,7 +1206,7 @@ export function DeviceMultiSelectorModal({
           </div>
         </div>
 
-        {/* ===== 底栏 56px ===== */}
+        {/* ===== 底栏 56px - 确定(左) 取消(右) ===== */}
         <div className="flex items-center justify-between px-4 h-[56px] shrink-0">
           <button className="flex items-center gap-1.5 h-[32px] px-4 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
             设备列表
@@ -1344,7 +1214,12 @@ export function DeviceMultiSelectorModal({
           </button>
           <div className="flex items-center gap-[8px]">
             <button
-              className="w-[72px] h-[32px] text-[14px] rounded-[2px] bg-[#1C6EFF] text-white hover:bg-[#4FA1FF] active:bg-[#1458CC] transition-colors"
+              className="w-[72px] h-[32px] text-[14px] rounded-[2px] text-white transition-colors"
+              style={{ backgroundColor: '#1C6EFF' }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#4FA1FF'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#1C6EFF'; }}
+              onMouseDown={(e) => { e.currentTarget.style.backgroundColor = '#1458CC'; }}
+              onMouseUp={(e) => { e.currentTarget.style.backgroundColor = '#4FA1FF'; }}
               onClick={handleConfirm}
             >
               确定
@@ -1365,18 +1240,14 @@ export function DeviceMultiSelectorModal({
 // ========== 体验DEMO内容组件 ==========
 
 export function DeviceMultiSelectorDemo() {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedResult, setSelectedResult] = useState<{
-    deviceIds: string[];
-    groupIds: string[];
-  } | null>(null);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [selectedResult, setSelectedResult] = useState<SelectionResult | null>(null);
 
-  const handleConfirm = useCallback((result: { deviceIds: string[]; groupIds: string[] }) => {
+  const handleConfirm = useCallback((result: SelectionResult) => {
     setSelectedResult(result);
   }, []);
 
-  // 构建显示文本
-  const getDisplayText = useCallback(() => {
+  const getDisplayText = useCallback((): string => {
     if (!selectedResult) return '';
     const { deviceIds, groupIds } = selectedResult;
     const items: string[] = [];
@@ -1399,7 +1270,6 @@ export function DeviceMultiSelectorDemo() {
 
   return (
     <div>
-      {/* 设备多选-基础版 */}
       <div className="mb-8">
         <div className="mb-4">
           <h3 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
@@ -1414,7 +1284,6 @@ export function DeviceMultiSelectorDemo() {
           </div>
         </div>
 
-        {/* DEMO 外框 */}
         <div className="border-[10px] border-[#EDF1F7] rounded-[4px] p-6 bg-white">
           <div className="flex items-center gap-4 w-[400px]">
             <span className="text-[12px] leading-[20px] text-[#6F7785] flex-shrink-0">设备</span>
