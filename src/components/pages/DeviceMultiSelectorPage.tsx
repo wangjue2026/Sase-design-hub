@@ -37,8 +37,8 @@ function SkillCodeContent() {
         <div className="mt-3 flex items-center gap-2">
           <span className="text-[12px] leading-[20px] text-[#6F7785]">Skill文件：</span>
           <a
-            href="/device-multi-selector-basic.md"
-            download="device-multi-selector-basic.md"
+            href="/device-multi-selector-basic.skill"
+            download="device-multi-selector-basic.skill"
             className="inline-flex items-center gap-1.5 h-[28px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white text-[12px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors cursor-pointer no-underline"
           >
             <Download className="w-3.5 h-3.5" />
