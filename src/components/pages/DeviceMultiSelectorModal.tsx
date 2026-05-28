@@ -2065,7 +2065,7 @@ export function DeviceMultiSelectorModal({
               {/* 表头 - 始终显示 */}
               <div className="shrink-0 flex items-center h-[32px] bg-[#EDF1F7] border-b border-[#E1E5EB] px-3">
                 <span className="flex-1 min-w-0 text-[12px] leading-[20px] text-[#454C59] font-medium">设备名称</span>
-                <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
+                <span className="w-[120px] shrink-0 text-[12px] leading-[20px] text-[#454C59] font-medium relative">
                   所属分组
                   <span className="absolute right-full top-1/2 -translate-y-1/2 h-[16px] w-px bg-[#E1E5EB]" style={{ marginRight: '12px' }} />
                 </span>
@@ -2099,7 +2099,7 @@ export function DeviceMultiSelectorModal({
                           <img src="/icon-folder.svg" alt="" className="w-3.5 h-3.5 shrink-0" />
                           <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{group.name}</span>
                         </div>
-                        <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">{group.parentPath}</span>
+                        <span className="w-[120px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">{group.parentPath}</span>
                         <div className="w-[32px] shrink-0 flex items-center justify-center">
                           <button
                             className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] transition-colors"
@@ -2131,7 +2131,7 @@ export function DeviceMultiSelectorModal({
                             <DeviceTypeBadge type={device.type} />
                             <span className="text-[12px] leading-[20px] text-[#2F3540] truncate">{device.name}</span>
                           </div>
-                          <span className="w-[80px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">/{device.groupName}</span>
+                          <span className="w-[120px] shrink-0 text-[12px] leading-[20px] text-[#6F7785] truncate">/{device.groupName}</span>
                           <div className="w-[32px] shrink-0 flex items-center justify-center">
                             <button
                               className="w-4 h-4 flex items-center justify-center text-[#8F959E] hover:text-[#CF171D] transition-colors"
