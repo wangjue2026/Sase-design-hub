@@ -25,6 +25,7 @@ import {
   Star,
   MoreHorizontal,
   GripVertical,
+  Download,
 } from 'lucide-react';
 
 // ========== SeerDesign 色彩规范 ==========
@@ -2283,6 +2284,52 @@ export function DeviceMultiSelectorDemo() {
                 <span className="text-[12px] leading-[20px] text-[#B0B5BD]">请选择</span>
               )}
               <List className="w-4 h-4 text-[#6F7785] group-hover:text-[#1C6EFF] transition-colors flex-shrink-0 ml-2" />
+            </div>
+          </div>
+        </div>
+        {/* 应用组件DEMO 卡片 */}
+        <div className="mt-4 bg-[#F7F9FC] rounded-[2px] p-4">
+          <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">应用组件DEMO</h4>
+          <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">使用以下技能/代码块，在AI工具中快速实现该组件。</p>
+
+          <div className="mt-3 space-y-3">
+            {/* 1. Skill技能 */}
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] leading-[20px] text-[#2F3540] font-semibold">1.Skill技能</span>
+              </div>
+              <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
+                将Skill技能文件发给AI后，告诉AI"在 xxx 位置，应用设备多选skill，制作该配置项。"
+              </p>
+              <div className="mt-2">
+                <span className="text-[12px] leading-[20px] text-[#6F7785]">Skill文件：</span>
+                <a
+                  href="/device-multi-selector-basic.md"
+                  download="device-multi-selector-basic.md"
+                  className="inline-flex items-center gap-1.5 ml-1 h-[28px] px-3 border border-[#D3D7DE] rounded-[2px] bg-white text-[12px] text-[#2F3540] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors cursor-pointer no-underline"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  设备多选
+                </a>
+              </div>
+            </div>
+
+            {/* 2. 代码块 */}
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] leading-[20px] text-[#2F3540] font-semibold">2.代码块</span>
+              </div>
+              <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
+                将以下代码复制后，告诉AI"在 xxx 位置，应用以下设备多选的代码块，制作该配置项。"
+              </p>
+              <div className="mt-2">
+                <span className="text-[12px] leading-[20px] text-[#6F7785]">代码块：</span>
+                <div className="mt-1 h-[300px] bg-[#1E232B] rounded-[2px] border border-[#2A303A] p-3 overflow-auto">
+                  <pre className="text-[12px] leading-[20px] text-[#8F959E] font-mono">
+                    <code>{''}</code>
+                  </pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>
