@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { PageHeader } from '../layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
 import { DeviceMultiSelectorDemo } from './DeviceMultiSelectorModal';
 import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
-import { Download, FileText, Zap, Copy, Check } from 'lucide-react';
+import { Download, FileText, Zap, Code2 } from 'lucide-react';
 
 const pageTabs = [
   { value: 'demo', label: '体验 DEMO' },
@@ -26,30 +26,6 @@ function DesignGuideContent() {
 
 // Skill/代码块内容
 function SkillCodeContent() {
-  const [code, setCode] = useState<string>('');
-  const [copied, setCopied] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch('/device-multi-selector-basic-code.tsx')
-      .then(res => res.ok ? res.text() : '代码加载失败')
-      .then(text => {
-        setCode(text);
-        setLoading(false);
-      })
-      .catch(() => {
-        setCode('代码加载失败');
-        setLoading(false);
-      });
-  }, []);
-
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(code).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }, [code]);
-
   return (
     <div className="space-y-6">
       {/* 一级标题 */}
@@ -100,38 +76,24 @@ function SkillCodeContent() {
       <div>
         <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">2. 代码块</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          将以下代码复制后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
+          将以下代码文件上传至AI工具后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
         </p>
-        <div className="mt-2">
-          <div className="relative h-[250px] bg-[#F7F9FC] rounded-lg border border-[#E1E5EB] overflow-hidden">
-            {/* 复制按钮 */}
-            <button
-              onClick={handleCopy}
-              className="absolute top-2 right-3 z-10 flex items-center gap-1 px-2.5 py-1 rounded-[2px] text-[12px] leading-[20px] border border-[#D3D7DE] bg-white hover:border-[#1C6EFF] hover:text-[#1C6EFF] text-[#2F3540] transition-colors"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-[#12A679]" />
-                  <span className="text-[#12A679]">已复制</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>复制</span>
-                </>
-              )}
-            </button>
-            {/* 代码内容 */}
-            <div className="h-full overflow-auto p-3 pr-20">
-              {loading ? (
-                <div className="text-[12px] text-[#8F959E]">加载中...</div>
-              ) : (
-                <pre className="text-[12px] leading-[20px] text-[#6F7785] font-mono whitespace-pre">
-                  <code>{code}</code>
-                </pre>
-              )}
+        <div className="mt-3 flex gap-4">
+          {/* 代码块文档下载卡片 */}
+          <a
+            href="/device-multi-selector-basic-code.txt"
+            download="device-multi-selector-basic-code.txt"
+            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-none hover:shadow-none hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
+          >
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0">
+              <Code2 className="w-[18px] h-[18px] text-[#1C6EFF]" />
             </div>
-          </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">代码块文档</div>
+              <div className="text-[12px] leading-[20px] text-[#8F959E] mt-0.5">.txt文档，可上传至任意AI工具</div>
+            </div>
+            <Download className="w-4 h-4 text-[#B0B5BD] group-hover:text-[#1C6EFF] group-hover:translate-y-0.5 shrink-0 mt-1.5 transition-all" />
+          </a>
         </div>
       </div>
     </div>
