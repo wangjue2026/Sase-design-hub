@@ -626,10 +626,9 @@ function TreeNodeItem({
             </Tooltip>
           ) : (
             <Checkbox
-              checked={isGroupChecked}
+              checked={isIndeterminate ? 'indeterminate' : isGroupChecked}
               onCheckedChange={() => onToggleGroup(node.id)}
               className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE] shrink-0"
-              {...(isIndeterminate ? { 'data-state': 'indeterminate' as const } : {})}
               onClick={e => e.stopPropagation()}
             />
           )}
@@ -1807,10 +1806,9 @@ export function DeviceMultiSelectorModal({
                       {/* 多选框列 - 居中 40px */}
                       <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                         <Checkbox
-                          checked={isAllSelected}
+                          checked={isSomeSelected ? 'indeterminate' : isAllSelected}
                           onCheckedChange={toggleSelectAll}
                           className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
-                          {...(isSomeSelected ? { 'data-state': 'indeterminate' as const } : {})}
                         />
                         {/* 表头纵向分割线 16px高 #E1E5EB */}
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
