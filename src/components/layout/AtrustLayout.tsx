@@ -125,7 +125,7 @@ export default function AtrustLayout() {
         return PageComponent ? <PageComponent /> : <HomePage onNavigate={handleNavChange} />;
       }
       case 'tools-resource':
-        return <ToolsResourcePage activeKey={lastToolsKey} />;
+        return <ToolsResourcePage />;
       default:
         return <HomePage onNavigate={handleNavChange} />;
     }
