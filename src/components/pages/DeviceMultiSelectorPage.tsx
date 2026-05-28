@@ -31,9 +31,39 @@ function SkillCodeContent() {
       {/* 一级标题 */}
       <h3 className="text-[16px] leading-[24px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
 
-      {/* 1. Skill 技能 */}
+      {/* 1. 代码块 */}
       <div>
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">1. Skill 技能</h4>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold inline-flex items-center gap-2">
+          1. 代码块
+          <span className="relative inline-flex items-center px-2 py-0.5 text-[10px] leading-[14px] font-bold tracking-wide text-white rounded-full bg-gradient-to-r from-[#6366F1] via-[#8B5CF6] to-[#A855F7] shadow-[0_2px_8px_rgba(139,92,246,0.35)] select-none" style={{ letterSpacing: '0.5px' }}>
+            推荐
+          </span>
+        </h4>
+        <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
+          代码块相比技能，能让AI以更少的消耗，更短的时间，更高的精准度制作DEMO。将代码块文档上传后，通过话术&quot;根据该代码块文档，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
+        </p>
+        <div className="mt-3 flex gap-4">
+          {/* 代码块文档下载卡片 */}
+          <a
+            href="/device-multi-selector-basic-code.txt"
+            download="device-multi-selector-basic-code.txt"
+            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-none hover:shadow-none hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
+          >
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0">
+              <Code2 className="w-[18px] h-[18px] text-[#1C6EFF]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">代码块文档</div>
+              <div className="text-[12px] leading-[20px] text-[#8F959E] mt-0.5">.txt文档，可上传至任意AI工具</div>
+            </div>
+            <Download className="w-4 h-4 text-[#B0B5BD] group-hover:text-[#1C6EFF] group-hover:translate-y-0.5 shrink-0 mt-1.5 transition-all" />
+          </a>
+        </div>
+      </div>
+
+      {/* 2. Skill 技能 */}
+      <div>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">2. Skill 技能</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
           在AI工具上传技能后，通过话术&quot;根据该技能/设备多选技能，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
         </p>
@@ -66,36 +96,6 @@ function SkillCodeContent() {
             <div className="flex-1 min-w-0">
               <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">扣子技能</div>
               <div className="text-[12px] leading-[20px] text-[#8F959E] mt-0.5">.skill后缀文件，适合扣子使用</div>
-            </div>
-            <Download className="w-4 h-4 text-[#B0B5BD] group-hover:text-[#1C6EFF] group-hover:translate-y-0.5 shrink-0 mt-1.5 transition-all" />
-          </a>
-        </div>
-      </div>
-
-      {/* 2. 代码块 */}
-      <div>
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold inline-flex items-center gap-2">
-          2. 代码块
-          <span className="relative inline-flex items-center px-2 py-0.5 text-[10px] leading-[14px] font-bold tracking-wide text-white rounded-full bg-gradient-to-r from-[#6366F1] via-[#8B5CF6] to-[#A855F7] shadow-[0_2px_8px_rgba(139,92,246,0.35)] select-none" style={{ letterSpacing: '0.5px' }}>
-            推荐
-          </span>
-        </h4>
-        <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          代码块相比技能，能让AI以更少的消耗，更短的时间，更高的精准度制作DEMO。将代码块文档上传后，通过话术&quot;根据该代码块文档，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
-        </p>
-        <div className="mt-3 flex gap-4">
-          {/* 代码块文档下载卡片 */}
-          <a
-            href="/device-multi-selector-basic-code.txt"
-            download="device-multi-selector-basic-code.txt"
-            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-none hover:shadow-none hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
-          >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0">
-              <Code2 className="w-[18px] h-[18px] text-[#1C6EFF]" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">代码块文档</div>
-              <div className="text-[12px] leading-[20px] text-[#8F959E] mt-0.5">.txt文档，可上传至任意AI工具</div>
             </div>
             <Download className="w-4 h-4 text-[#B0B5BD] group-hover:text-[#1C6EFF] group-hover:translate-y-0.5 shrink-0 mt-1.5 transition-all" />
           </a>
