@@ -35,7 +35,7 @@ function SkillCodeContent() {
       <div>
         <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">1. Skill 技能</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          将Skill技能文件发给AI后，告诉AI&quot;在 xxx 位置，应用设备多选skill，制作该配置项。&quot;
+          在AI工具上传技能后，通过话术&quot;根据该技能/设备多选技能，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
         </p>
         <div className="mt-3 flex gap-4">
           {/* 卡片1：通用AI技能 */}
@@ -76,7 +76,7 @@ function SkillCodeContent() {
       <div>
         <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">2. 代码块</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
-          将以下代码文件上传至AI工具后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
+          代码块相比技能，能让AI以更少的消耗，更短的时间，更高的精准度制作DEMO。将代码块文档上传后，通过话术&quot;根据该代码块文档，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
         </p>
         <div className="mt-3 flex gap-4">
           {/* 代码块文档下载卡片 */}
