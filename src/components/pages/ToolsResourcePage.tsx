@@ -209,19 +209,16 @@ export default function ToolsResourcePage() {
             <div className="relative overflow-hidden rounded-[2px] bg-white border border-[#E8EBF0]">
               <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#7C3AED]/[0.04] blur-[20px]" />
               <div className="relative px-5 py-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-md bg-[#F3F0FF] flex items-center justify-center">
-                    <AlertTriangle className="w-4 h-4 text-[#7C3AED]" />
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-md bg-[#F3F0FF] flex items-center justify-center">
+                      <AlertTriangle className="w-4 h-4 text-[#7C3AED]" />
+                    </div>
+                    <h3 className="text-[14px] font-semibold text-[#2F3540]">3. 体验目标技能</h3>
                   </div>
-                  <h3 className="text-[14px] font-semibold text-[#2F3540]">3. 体验目标技能</h3>
-                </div>
-
-                {/* 技能文本框 */}
-                <div className="relative bg-[#F7F9FC] rounded-[2px] border border-[#EDF1F7] max-h-[300px] overflow-auto">
-                  {/* 一键复制按钮 */}
                   <button
                     onClick={handleCopy}
-                    className="sticky top-0 float-right z-10 mt-2 mr-3 flex items-center gap-1 px-3 py-1 text-[12px] font-medium rounded-[2px] border border-[#D3D7DE] bg-white text-[#2F3540] hover:bg-[#EDF1F7] active:bg-[#D3D7DE] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1 text-[12px] font-medium rounded-[2px] border border-[#D3D7DE] bg-white text-[#2F3540] hover:bg-[#EDF1F7] active:bg-[#D3D7DE] transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
@@ -235,6 +232,10 @@ export default function ToolsResourcePage() {
                       </>
                     )}
                   </button>
+                </div>
+
+                {/* 技能文本框 */}
+                <div className="relative bg-[#F7F9FC] rounded-[2px] border border-[#EDF1F7] max-h-[300px] overflow-auto">
 
                   {/* 纯文本展示 */}
                   <pre
