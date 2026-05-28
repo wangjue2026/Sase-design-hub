@@ -109,12 +109,13 @@ const toolsResourceItems: MenuItem[] = [
     isCategory: true,
   },
   {
-    key: 'tools-seerdesign-skill',
-    label: 'SeerDesign规范技能',
-  },
-  {
     key: 'tools-sase-experience',
     label: 'SASE体验目标',
+  },
+  {
+    key: 'tools-seerdesign-skill',
+    label: 'SeerDesign规范技能',
+    disabled: true,
   },
 ];
 

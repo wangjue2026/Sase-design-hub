@@ -40,8 +40,8 @@ export default function AtrustLayout() {
   const [lastExpKey, setLastExpKey] = useState('exp-vision');
 
   // 工具与资源 侧边栏状态
-  const [activeToolsKey, setActiveToolsKey] = useState('tools-seerdesign-skill');
-  const [lastToolsKey, setLastToolsKey] = useState('tools-seerdesign-skill');
+  const [activeToolsKey, setActiveToolsKey] = useState('tools-sase-experience');
+  const [lastToolsKey, setLastToolsKey] = useState('tools-sase-experience');
 
   // 是否显示侧边栏
   const showSider = !showFeedbackPage && (activeNav === 'ui-component' || activeNav === 'experience-guide' || activeNav === 'tools-resource');

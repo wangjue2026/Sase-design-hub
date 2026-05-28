@@ -186,8 +186,8 @@ export default function ToolsResourcePage() {
 
                 {/* 子标题：技能介绍 */}
                 <div className="mb-4">
-                  <div className="flex items-center gap-4 mb-1.5">
-                    <h4 className="text-[13px] font-semibold text-[#2F3540] shrink-0">技能介绍</h4>
+                  <div className="flex items-start gap-4 mb-1.5">
+                    <h4 className="text-[13px] font-semibold text-[#2F3540] shrink-0 leading-[22px]">技能介绍</h4>
                     <p className="text-[13px] text-[#4D4D4D] leading-[22px]">
                       在通用体验目标技能的基础上，融入SASE零信任的业务属性（包括产品定位、管理员/企业员工体验愿景、各主场景的体验基准），从而帮助大家输出更贴合SASE业务的体验目标。
                     </p>
@@ -196,8 +196,8 @@ export default function ToolsResourcePage() {
 
                 {/* 子标题：使用流程 */}
                 <div>
-                  <div className="flex items-center gap-4 mb-1.5">
-                    <h4 className="text-[13px] font-semibold text-[#2F3540] shrink-0">使用流程</h4>
+                  <div className="flex items-start gap-4 mb-1.5">
+                    <h4 className="text-[13px] font-semibold text-[#2F3540] shrink-0 leading-[22px]">使用流程</h4>
                     <p className="text-[13px] text-[#4D4D4D] leading-[22px]">
                       将以下技能信息发给AI，根据AI提供的输入格式，补充信息即可。
                     </p>
