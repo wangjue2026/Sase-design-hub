@@ -74,7 +74,12 @@ function SkillCodeContent() {
 
       {/* 2. 代码块 */}
       <div>
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">2. 代码块</h4>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold inline-flex items-center gap-2">
+          2. 代码块
+          <span className="relative inline-flex items-center px-2 py-0.5 text-[10px] leading-[14px] font-bold tracking-wide text-white rounded-full bg-gradient-to-r from-[#6366F1] via-[#8B5CF6] to-[#A855F7] shadow-[0_2px_8px_rgba(139,92,246,0.35)] select-none" style={{ letterSpacing: '0.5px' }}>
+            推荐
+          </span>
+        </h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
           代码块相比技能，能让AI以更少的消耗，更短的时间，更高的精准度制作DEMO。将代码块文档上传后，通过话术&quot;根据该代码块文档，在xxx位置制作一个选择设备的配置项&quot;来实现demo。
         </p>
