@@ -181,7 +181,48 @@ AI 工具使用此 Skill 时，**默认**应在页面上创建一个配置项，
 
 5. **根节点特殊处理**：根节点不画任何连线，有独立的 switcher 区域（20px 宽），内含 +/- 按钮（样式与子节点相同，16×16px，背景 `#F7F9FC`）
 
-**关键：连线层级关系**——竖线是底层，+/- 按钮或圆点覆盖在竖线上方（z-index: 1），水平连线在最上层连接到复选框。
+**关键：连线层级关系**——竖线是底层，+/- 按钮或圆点覆盖在竖线上方（z-index: 1），水平连线在最上层连接到复选框。**复选框及节点内容区域必须设置 `position: relative; z-index: 3`**，确保不会被连线遮挡，用户可以正常点击勾选。
+
+**树节点内容定位计算**：
+- 根节点（depth=0）：`padding-left: BASE_OFFSET`（12px），内含 switcher 区域（20px）+ 复选框（16px）
+- 非根节点（depth≥1）：`padding-left: ownLineX - CHECKBOX_W/2`，其中 `ownLineX = ROOT_LINE_X + depth * INDENT`
+  - depth=1: padding-left = 64 - 8 = 56px
+  - depth=2: padding-left = 88 - 8 = 80px
+- 复选框居左排列，复选框中心对齐 ownLineX 位置
+- **重要**：节点内容区域（含复选框、图标、文字）需要设置 `position: relative; z-index: 3` 确保在树连线上方可点击
+
+**树节点渲染模板**（每个节点的 DOM 结构）：
+```html
+<div class="tree-node" style="height:32px; position:relative; display:flex; align-items:center; padding-left:{contentPadLeft}px">
+  <!-- 步骤1: 祖先层垂直连线 (非根节点, depth≥2 才有) -->
+  <!-- 对每个祖先层级 i (0 到 depth-2): -->
+  <div style="position:absolute; left:{ROOT_LINE_X + i*INDENT}px; top:0; bottom:0; width:1px; background:#E1E5EB" />
+  
+  <!-- 步骤2: 当前层从父级延伸下来的竖线 (非根节点, depth≥1) -->
+  <div style="position:absolute; left:{ROOT_LINE_X + (depth-1)*INDENT}px; top:0; bottom:{isLast ? '50%' : '0'}; width:1px; background:#E1E5EB" />
+  
+  <!-- 步骤3: +/- 按钮 (覆盖在竖线上) -->
+  <!-- 有子节点时: -->
+  <button style="position:absolute; left:{ROOT_LINE_X + (depth-1)*INDENT - 8}px; top:50%; transform:translateY(-50%); width:16px; height:16px; border:1px solid #D3D7DE; border-radius:2px; background:white; z-index:2; display:flex; align-items:center; justify-content:center">
+    {expanded ? <minusIcon/> : <plusIcon/>}
+  </button>
+  <!-- 叶节点时: -->
+  <div style="position:absolute; left:{ROOT_LINE_X + (depth-1)*INDENT - 2}px; top:50%; transform:translateY(-50%); width:4px; height:4px; border-radius:50%; background:#E1E5EB; z-index:2" />
+  
+  <!-- 步骤4: 水平连线 (非根节点, depth≥1) -->
+  <div style="position:absolute; left:{ROOT_LINE_X + (depth-1)*INDENT + 8}px; top:50%; width:8px; height:1px; background:#E1E5EB" />
+  
+  <!-- 根节点特有: switcher 区域 -->
+  {depth === 0 && <div style="width:20px; display:flex; align-items:center; justify-content:center"><button>+/-</button></div>}
+  
+  <!-- 内容区域 (必须设置 z-index 确保可点击) -->
+  <div style="position:relative; z-index:3; display:flex; align-items:center; gap:4px; flex:1; min-width:0">
+    <Checkbox />
+    <FolderIcon /> {/* 16×16px 黄色文件夹 */}
+    <span>{node.name}</span>
+  </div>
+</div>
+```
 
 **树交互逻辑**：
 1. 点击节点 → 激活/取消激活该分组（用于筛选表格），不影响选中状态
@@ -212,10 +253,46 @@ interface TreeNode {
 └── 广西
 ```
 
+**完整 GROUP_TREE 数据**（必须包含根节点 "/"，根节点 id 为 `'root'`）：
+```typescript
+const GROUP_TREE: TreeNode[] = [
+  {
+    id: 'root',
+    name: '/',
+    isLeaf: false,
+    children: [
+      { id: 'uncategorized', name: '未分类', isLeaf: true },
+      { id: 'shanghai', name: '上海', isLeaf: true },
+      {
+        id: 'guangdong',
+        name: '广东',
+        isLeaf: false,
+        children: [
+          { id: 'guangzhou', name: '广州办事处', isLeaf: true },
+          { id: 'shenzhen', name: '深圳办事处', isLeaf: true },
+          { id: 'dongguan', name: '东莞办事处', isLeaf: true },
+        ],
+      },
+      { id: 'guangxi', name: '广西', isLeaf: true },
+    ],
+  },
+];
+```
+
+**根节点 "/" 的渲染规范**：
+- 根节点始终显示在树的最顶部，作为第一层
+- 根节点默认展开，显示其所有子节点
+- 根节点有 +/- 按钮用于展开/收起
+- 根节点的 +/- 按钮背景色为 `#F7F9FC`（浅灰，区别于子节点的白色背景）
+- 根节点有复选框，可勾选选中全部设备
+- 根节点可点击激活（筛选全部设备）
+
 ##### 3.1.3.2 右侧设备表格
 
-- flex-1，min-width 0
+- flex-1，min-width 0，**宽度必须填满剩余空间**（`width: 100%`）
 - 可横向滚动
+- **表格宽度必须 100% 填满容器**，禁止出现右侧大量空白
+- 表格列宽总和应等于容器宽度，设备名称列应使用 `flex-1` 自适应剩余宽度
 
 **表头规范（SeerDesign 表格规范）**：
 
@@ -233,9 +310,11 @@ interface TreeNode {
 | 列 | 字段 | 宽度 | 渲染类型 | 对齐 |
 |------|------|------|------|------|
 | 多选框 | - | 40px | Checkbox（居中） | center |
-| 设备名称 | name | 120px | deviceName（图标+L型连线+主备标签+名称） | left |
+| 设备名称 | name | **flex-1**（自适应剩余宽度） | deviceName（图标+L型连线+主备标签+名称） | left |
 | 接入状态 | status | 90px | status（状态圆点+文字） | left |
 | 所属分组 | groupName | 240px | group（灰色文字） | left |
+
+**表格宽度计算**：表格总宽度 = 容器宽度 = 40 + flex-1 + 90 + 240，设备名称列自适应填满剩余空间
 
 **表头多选框**：
 - 居中于 40px 宽列
@@ -340,6 +419,7 @@ L 型连线用于在表格行中表示备设备与上方主设备的从属关系
 上边框 1px `#E1E5EB`
 
 **已选表头**：
+- **表头始终可见**，即使已选列表为空（无已选设备时表头也不能隐藏）
 - 高度 32px，背景 `#EDF1F7`，底边框 1px `#E1E5EB`
 - 三列：设备名称（flex-1）| 所属分组（120px）| 操作（32px）
 - 列间分割线：1px × 16px，颜色 `#E1E5EB`
@@ -496,6 +576,14 @@ L 型连线用于在表格行中表示备设备与上方主设备的从属关系
 - 搜索时：自动展开匹配的分组节点
 - 搜索关键字变化时自动重置页码到第1页
 - 搜索状态下覆盖手动展开状态，清除搜索后恢复原始树和手动展开状态
+
+**搜索过滤树的具体实现步骤**：
+1. 当搜索框有内容时，遍历**全量设备**（DEVICES，不受 activeGroupId 限制），找出名称或分组路径匹配关键字的设备
+2. 收集匹配设备的 `group` 字段，得到 `searchMatchedGroupIds`（匹配分组ID集合）
+3. 对每个匹配分组，递归向上获取其所有祖先分组ID，加入 `searchMatchedGroupIds`
+4. 用 `searchMatchedGroupIds` 过滤原始树（GROUP_TREE），只保留匹配分组及其祖先路径，**不显示匹配分组的无关兄弟节点**
+5. 渲染树时使用过滤后的树数据（filteredTree），而非原始 GROUP_TREE
+6. 清除搜索时恢复使用 GROUP_TREE 渲染
 
 ### 5.8 树节点点击筛选（与复选框无关）
 
@@ -688,6 +776,30 @@ interface TreeNode {
   children?: TreeNode[];
   isLeaf?: boolean;  // 叶子节点无children
 }
+
+// 完整分组树数据（必须包含根节点 "/"）
+const GROUP_TREE: TreeNode[] = [
+  {
+    id: 'root',
+    name: '/',
+    isLeaf: false,
+    children: [
+      { id: 'uncategorized', name: '未分类', isLeaf: true },
+      { id: 'shanghai', name: '上海', isLeaf: true },
+      {
+        id: 'guangdong',
+        name: '广东',
+        isLeaf: false,
+        children: [
+          { id: 'guangzhou', name: '广州办事处', isLeaf: true },
+          { id: 'shenzhen', name: '深圳办事处', isLeaf: true },
+          { id: 'dongguan', name: '东莞办事处', isLeaf: true },
+        ],
+      },
+      { id: 'guangxi', name: '广西', isLeaf: true },
+    ],
+  },
+];
 ```
 
 ### 6.5 选择结果
