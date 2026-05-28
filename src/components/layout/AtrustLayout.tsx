@@ -15,7 +15,7 @@ import { DeviceMultiSelectorPage } from '@/components/pages/DeviceMultiSelectorP
 import { DeviceSingleSelectorPage } from '@/components/pages/DeviceSingleSelectorPage';
 import { UserSelectorPage } from '@/components/pages/UserSelectorPage';
 import { TableOperationPage } from '@/components/pages/TableOperationPage';
-import { UI_COMPONENT_MENU_ITEMS, EXPERIENCE_GUIDE_MENU_ITEMS } from '@/config/menu/menu-config';
+import { UI_COMPONENT_MENU_ITEMS, EXPERIENCE_GUIDE_MENU_ITEMS, TOOLS_RESOURCE_MENU_ITEMS } from '@/config/menu/menu-config';
 import UserFeedbackPage from '@/components/pages/UserFeedbackPage';
 
 // UI组件 key → 页面组件映射
@@ -39,8 +39,12 @@ export default function AtrustLayout() {
   const [activeExpKey, setActiveExpKey] = useState('exp-vision');
   const [lastExpKey, setLastExpKey] = useState('exp-vision');
 
+  // 工具与资源 侧边栏状态
+  const [activeToolsKey, setActiveToolsKey] = useState('tools-seerdesign-skill');
+  const [lastToolsKey, setLastToolsKey] = useState('tools-seerdesign-skill');
+
   // 是否显示侧边栏
-  const showSider = !showFeedbackPage && (activeNav === 'ui-component' || activeNav === 'experience-guide');
+  const showSider = !showFeedbackPage && (activeNav === 'ui-component' || activeNav === 'experience-guide' || activeNav === 'tools-resource');
 
   // 侧边栏配置
   const siderConfig = useMemo(() => {
@@ -58,8 +62,15 @@ export default function AtrustLayout() {
         activeKey: lastExpKey,
       };
     }
+    if (activeNav === 'tools-resource') {
+      return {
+        title: '工具与资源 目录',
+        items: TOOLS_RESOURCE_MENU_ITEMS,
+        activeKey: lastToolsKey,
+      };
+    }
     return null;
-  }, [activeNav, lastComponentKey, lastExpKey]);
+  }, [activeNav, lastComponentKey, lastExpKey, lastToolsKey]);
 
   // 处理一级导航切换（支持传入navKey和可选的sideKey）
   const handleNavChange = useCallback((key: string | { navKey: string; sideKey?: string }) => {
@@ -73,6 +84,9 @@ export default function AtrustLayout() {
         } else if (key.navKey === 'ui-component') {
           setActiveComponentKey(key.sideKey);
           setLastComponentKey(key.sideKey);
+        } else if (key.navKey === 'tools-resource') {
+          setActiveToolsKey(key.sideKey);
+          setLastToolsKey(key.sideKey);
         }
       }
     } else {
@@ -88,6 +102,9 @@ export default function AtrustLayout() {
     } else if (activeNav === 'experience-guide') {
       setActiveExpKey(key);
       setLastExpKey(key);
+    } else if (activeNav === 'tools-resource') {
+      setActiveToolsKey(key);
+      setLastToolsKey(key);
     }
   }, [activeNav]);
 
@@ -108,11 +125,11 @@ export default function AtrustLayout() {
         return PageComponent ? <PageComponent /> : <HomePage onNavigate={handleNavChange} />;
       }
       case 'tools-resource':
-        return <ToolsResourcePage />;
+        return <ToolsResourcePage activeKey={lastToolsKey} />;
       default:
         return <HomePage onNavigate={handleNavChange} />;
     }
-  }, [activeNav, lastComponentKey, lastExpKey, handleNavChange, showFeedbackPage]);
+  }, [activeNav, lastComponentKey, lastExpKey, lastToolsKey, handleNavChange, showFeedbackPage]);
 
   return (
     <AuthProvider>

@@ -19,7 +19,7 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 // 禁用的导航项
-const DISABLED_NAV_KEYS = ['business-rule', 'tools-resource'];
+const DISABLED_NAV_KEYS = ['business-rule'];
 
 interface HeaderProps {
   activeNav: string;

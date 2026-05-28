@@ -101,11 +101,31 @@ const experienceGuideItems: MenuItem[] = [
   },
 ];
 
+// 工具与资源 - 侧边栏菜单
+const toolsResourceItems: MenuItem[] = [
+  {
+    key: 'tools-skill-download',
+    label: '技能下载',
+    isCategory: true,
+  },
+  {
+    key: 'tools-seerdesign-skill',
+    label: 'SeerDesign规范技能',
+  },
+  {
+    key: 'tools-sase-experience',
+    label: 'SASE体验目标',
+  },
+];
+
 // UI组件侧边栏菜单项
 export const UI_COMPONENT_MENU_ITEMS = uiComponentItems;
 
 // 体验指南侧边栏菜单项
 export const EXPERIENCE_GUIDE_MENU_ITEMS = experienceGuideItems;
+
+// 工具与资源侧边栏菜单项
+export const TOOLS_RESOURCE_MENU_ITEMS = toolsResourceItems;
 
 // 根据订阅模式过滤一级菜单（简化版本，新导航不需要过滤）
 export function filterTopMenusBySubscription(
