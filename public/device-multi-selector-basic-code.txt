@@ -21,7 +21,7 @@
  *          export function cn(...inputs) { return twMerge(clsx(inputs)); }
  * 
  * 自定义图标替换：
- * - /icon-device.svg（网关/设备图标）→ 使用 lucide-react 的 Router 图标（16x16px）
+ * - /icon-device.svg（网关设备图标）→ 请自行绘制一个表示网关设备的图标（16x16px，蓝色，简洁线条风）
  * - /icon-folder.svg（文件夹图标）→ 使用 lucide-react 的 Folder 图标（16x16px）
  * 
  * 底栏按钮顺序（非标准）：
