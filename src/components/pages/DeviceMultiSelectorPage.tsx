@@ -51,10 +51,13 @@ function SkillCodeContent() {
   }, [code]);
 
   return (
-    <div className="space-y-4">
-      {/* Skill技能 */}
+    <div className="space-y-6">
+      {/* 一级标题 */}
+      <h3 className="text-[16px] leading-[24px] text-[#2F3540] font-semibold">设备多选-基础版</h3>
+
+      {/* 1. Skill 技能 */}
       <div>
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">Skill技能</h4>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">1. Skill 技能</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
           将Skill技能文件发给AI后，告诉AI&quot;在 xxx 位置，应用设备多选skill，制作该配置项。&quot;
         </p>
@@ -93,9 +96,9 @@ function SkillCodeContent() {
         </div>
       </div>
 
-      {/* 代码块 */}
+      {/* 2. 代码块 */}
       <div>
-        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">代码块</h4>
+        <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold">2. 代码块</h4>
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
           将以下代码复制后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
         </p>
