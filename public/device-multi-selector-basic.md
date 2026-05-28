@@ -108,26 +108,60 @@ AI 工具应根据本文档完整还原该组件的布局、样式、交互逻�
 | 字重 | 400（常规）/ 600（选中态） |
 | 字色 | `#2F3540`（常规）/ `#1C6EFF`（选中态） |
 | 行高 | 20px |
-| 展开/收起按钮 | 方形 16×16px，1px border `#D3D7DE`，圆角 2px，背景白 |
+| 展开/收起按钮 | 方形 16×16px，1px border `#D3D7DE`，圆角 2px；子节点背景白色，根节点背景 `#F7F9FC` |
 | +/- 图标 | 线宽 1.5px，颜色 `#454C59`，round linecap |
 | 连接线 | 1px 实线，颜色 `#E1E5EB` |
 | 选中态背景 | `#E8F4FF` |
 | 选中态左竖条 | 2px 宽，颜色 `#1C6EFF`，absolute left-0 top-0 bottom-0 |
 | 悬浮态背景 | `#F7F9FC` |
-| 复选框 | 16×16px，圆角 2px，未选边框 `#D3D7DE` |
+| 复选框 | 16×16px，圆角 2px，未选边框 `#D3D7DE`；选中态背景 `#1C6EFF`，勾选色白色；半选态背景 `#1C6EFF`，横线白色 |
 | 半选态 | data-state=indeterminate |
 | 文件夹图标 | 16×16px，左间距 4px |
 | 叶节点连接点 | 4×4px 圆点，颜色 `#E1E5EB` |
 
 **树连线布局参数**：
 - 基础偏移(BASE_OFFSET)：12px
-- 切换按钮区(SWITCHER_W)：20px
+- 切换按钮区(SWITCHER_W)：20px（仅根节点有此区域）
 - 复选框宽(CHECKBOX_W)：16px
 - +/- 按钮尺寸(BUTTON_SIZE)：16px
 - 水平连线长度(H_BRANCH)：8px
 - 根节点竖线X = BASE_OFFSET + SWITCHER_W + CHECKBOX_W/2 = 40px
 - 每层缩进(INDENT) = BUTTON_SIZE/2 + H_BRANCH + CHECKBOX_W/2 = 24px
 - depth0 竖线X=40, depth1=64, depth2=88
+
+**树连线完整绘制规则**（非根节点才画连线）：
+
+1. **祖先层垂直连线**：对于每个祖先层级 i（0 到 depth-2），如果该层祖先的父节点还有后续子节点（不是最后一个子节点），则画一条从上到下贯穿整个节点高度的垂直线：
+   - 位置：`left: ROOT_LINE_X + i * INDENT`，`top: 0, bottom: 0`
+   - 样式：`width: 1px, background: #E1E5EB`
+   - 如果该层祖先是其父节点的最后一个子节点，则**不画**该层垂直连线
+
+2. **当前层从父级延伸下来的竖线**：
+   - 位置：`left: ROOT_LINE_X + (depth - 1) * INDENT`
+   - 从 `top: 0` 开始
+   - 如果当前节点是最后一个子节点：竖线到 `bottom: 50%`（只到中间）
+   - 如果当前节点不是最后一个子节点：竖线到 `bottom: 0`（贯穿到底）
+   - 样式：`width: 1px, background: #E1E5EB`
+
+3. **+/- 按钮放在竖线上**（覆盖竖线的交汇点）：
+   - 如果节点有子节点：放置 +/- 按钮
+     - 位置：`left: ROOT_LINE_X + (depth-1)*INDENT - BUTTON_SIZE/2`，`top: 50%`，`transform: translateY(-50%)`
+     - 尺寸：16×16px
+     - 样式：1px border `#D3D7DE`，圆角 2px，背景白色，z-index: 1（覆盖竖线）
+     - 内容：展开时显示 `-` 图标，收起时显示 `+` 图标
+     - +/- 图标：线宽 1.5px，颜色 `#454C59`，round linecap
+   - 如果节点是叶子节点（无子节点）：在竖线上放置 4×4px 圆点
+     - 位置：`left: ROOT_LINE_X + (depth-1)*INDENT - 2`，`top: 50%`，`transform: translateY(-50%)`
+     - 样式：4×4px，圆角 full，背景 `#E1E5EB`，z-index: 1
+
+4. **水平连线**（从竖线/按钮右边缘到复选框）：
+   - 位置：`left: ROOT_LINE_X + (depth-1)*INDENT + BUTTON_SIZE/2`，`top: 50%`
+   - 宽度：`H_BRANCH`（8px）
+   - 样式：`height: 1px, background: #E1E5EB`
+
+5. **根节点特殊处理**：根节点不画任何连线，有独立的 switcher 区域（20px 宽），内含 +/- 按钮（16×16px，1px border `#D3D7DE`，背景 `#F7F9FC`，圆角 2px）
+
+**关键：连线层级关系**——竖线是底层，+/- 按钮或圆点覆盖在竖线上方（z-index: 1），水平连线在最上层连接到复选框。
 
 **树交互逻辑**：
 1. 点击节点 → 激活/取消激活该分组（用于筛选表格），不影响选中状态
@@ -176,12 +210,12 @@ interface TreeNode {
 
 **基础版列配置**：
 
-| 列 | 字段 | 宽度 | 渲染类型 |
-|------|------|------|------|
-| 多选框 | - | 40px（居中） | Checkbox |
-| 设备名称 | name | 200px | deviceName（图标+主备标签+名称） |
-| 接入状态 | status | 90px | status（状态圆点+文字） |
-| 所属分组 | groupName | 160px | group（灰色文字） |
+| 列 | 字段 | 宽度 | 渲染类型 | 对齐 |
+|------|------|------|------|------|
+| 多选框 | - | 40px | Checkbox（居中） | center |
+| 设备名称 | name | 200px | deviceName（图标+L型连线+主备标签+名称） | left |
+| 接入状态 | status | 90px | status（状态圆点+文字） | left |
+| 所属分组 | groupName | 160px | group（灰色文字） | left |
 
 **表头多选框**：
 - 居中于 40px 宽列
@@ -198,11 +232,28 @@ interface TreeNode {
 | 选中态 | 背景 `#E8F4FF` |
 | 禁用态（分组已选） | opacity:0.4，复选框 disabled |
 
-**设备名称列渲染**：
-1. 设备图标（16×16px SVG）
-2. 备设备：L型连线（1px `#8F959E`，12px 宽，40px 高，上半部竖线+中间水平线）
+**设备名称列渲染**（从左到右依次排列）：
+1. 设备图标（16×16px SVG，`/icon-device.svg`）
+2. 备设备 L 型连线（**仅备设备显示**，详见下方）
 3. 主/备标签（DeviceTypeBadge）
 4. 设备名称文字
+
+**备设备 L 型连线（关键细节）**：
+
+L 型连线用于在表格行中表示备设备与上方主设备的从属关系。连线位于设备图标**右侧**，由一条竖线和一条水平线组成，形状如字母 "L"：
+
+**在待选区表格中**：
+- 容器：`width: 12px, height: 40px, position: relative, flex-shrink: 0`
+- 竖线：`width: 1px, background: #8F959E, position: absolute, left: 0, top: 0, height: 50%`（从顶部到中间）
+- 水平线：`height: 1px, background: #8F959E, position: absolute, left: 0, top: 50%, width: 12px`（从左到右，连接到标签/名称）
+- 含义：竖线连接上方主设备行，水平线连接到当前备设备内容
+
+**在已选区列表中**：
+- 容器：`width: 8px, height: 40px, position: relative, flex-shrink: 0`
+- 竖线：`width: 1px, background: #8F959E, position: absolute, left: 0, top: 0, height: 50%`
+- 水平线：`height: 1px, background: #8F959E, position: absolute, left: 0, top: 50%, width: 8px`
+
+**重要**：主设备行不显示 L 型连线，只有备设备行才显示。主备设备在列表中始终相邻排列（主设备在上，备设备紧随其后）。
 
 **主/备标签（DeviceTypeBadge）**：
 - 主：背景 `#E8F4FF`，文字 `#1C6EFF`
@@ -282,8 +333,8 @@ interface TreeNode {
 - 操作：X 按钮 12px，颜色 `#8F959E`，悬浮 `#CF171D`
 
 **设备条目行**：
-- 设备图标 14px
-- 备设备 L 型连线（8px 宽，40px 高）
+- 设备图标 14px（`/icon-device.svg`）
+- 备设备 L 型连线（仅备设备显示，宽 8px，高 40px，绘制规则同上但宽度为 8px）
 - 主/备标签
 - 设备名（12px，`#2F3540`，truncate）
 - 所属分组：`/` + 分组路径，12px，`#6F7785`，80px 宽
@@ -307,12 +358,12 @@ interface TreeNode {
 - 悬浮：边框 `#1C6EFF`，文字 `#1C6EFF`
 - 外链图标（ExternalLink）12px
 
-**右侧**：确定 + 取消按钮
+**右侧按钮区**：**确定按钮在左，取消按钮在右**（重要：确定 | 取消，从左到右排列）
 - 确定：72×32px，背景 `#1C6EFF`，白色文字 14px，圆角 2px
   - 悬浮：`#4FA1FF`，点击：`#1458CC`
 - 取消：72×32px，边框 1px `#D3D7DE`，文字 `#2F3540` 14px
   - 悬浮：边框 `#1C6EFF`，文字 `#1C6EFF`
-- 按钮间距 8px
+- 两按钮间距 8px
 
 ---
 
@@ -391,7 +442,40 @@ interface DeviceItem {
 }
 ```
 
-### 6.2 主备联动映射
+### 6.2 完整示例设备数据（基础版）
+
+```typescript
+const DEVICES: DeviceItem[] = [
+  // 未分类
+  { id: 'dev1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: '/未分类', status: 'online' },
+  { id: 'dev2', name: 'unc-device-2', type: null, group: 'uncategorized', groupName: '/未分类', status: 'offline' },
+  { id: 'dev3', name: 'unc-device-3', type: null, group: 'uncategorized', groupName: '/未分类', status: 'pending' },
+
+  // 上海
+  { id: 'dev6', name: 'sh-device-6', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+  { id: 'dev7', name: 'sh-device-7', type: null, group: 'shanghai', groupName: '/上海', status: 'fault' },
+  { id: 'dev8', name: 'sh-device-8', type: null, group: 'shanghai', groupName: '/上海', status: 'online' },
+
+  // 广东/深圳（含主备关系）
+  { id: 'dev4', name: 'sz-device-4', type: '主', group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online' },
+  { id: 'dev5', name: 'sz-device-5', type: '备', group: 'shenzhen', groupName: '/广东/深圳办事处', status: 'online', masterId: 'dev4' },
+
+  // 广东/广州（含主备关系）
+  { id: 'dev9', name: 'gz-device-9', type: '主', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online' },
+  { id: 'dev10', name: 'gz-device-10', type: null, group: 'guangzhou', groupName: '/广东/广州办事处', status: 'offline' },
+  { id: 'dev13', name: 'gz-device-13', type: '备', group: 'guangzhou', groupName: '/广东/广州办事处', status: 'online', masterId: 'dev9' },
+
+  // 广东/东莞（含主备关系）
+  { id: 'dev65', name: 'dg-device-65', type: '主', group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online' },
+  { id: 'dev52', name: 'dg-device-52', type: '备', group: 'dongguan', groupName: '/广东/东莞办事处', status: 'online', masterId: 'dev65' },
+
+  // 广西
+  { id: 'dev66', name: 'gx-device-66', type: null, group: 'guangxi', groupName: '/广西', status: 'online' },
+  { id: 'dev67', name: 'gx-device-67', type: null, group: 'guangxi', groupName: '/广西', status: 'pending' },
+];
+```
+
+### 6.3 主备联动映射
 
 ```typescript
 // 双向映射：主设备ID ↔ 备设备ID
@@ -407,7 +491,7 @@ const MASTER_BACKUP_MAP: Record<string, string> = {
 };
 ```
 
-### 6.3 分组树数据结构
+### 6.4 分组树数据结构
 
 ```typescript
 interface TreeNode {
@@ -418,7 +502,7 @@ interface TreeNode {
 }
 ```
 
-### 6.4 选择结果
+### 6.5 选择结果
 
 ```typescript
 interface SelectionResult {
@@ -553,6 +637,20 @@ interface SelectionResult {
 - 点击"确定"：回调 onConfirm 传递 SelectionResult，关闭弹窗
 - 点击"取消"：直接关闭弹窗，不保留选择
 - 点击右上角 X：同取消
+
+### 9.7 底栏按钮顺序（关键）
+
+底栏右侧按钮区的**排列顺序**为：**确定（左）| 取消（右）**
+
+这是非标准的按钮排列（标准通常是取消在左、确定在右），但本组件严格遵循此顺序。AI 工具实现时必须确保：
+- 第一个按钮（左侧）= 确定（蓝色主按钮，`bg-[#1C6EFF]`）
+- 第二个按钮（右侧）= 取消（灰色边框按钮，`border border-[#D3D7DE]`）
+
+### 9.8 设备名称列内边距
+
+- 设备名称列：`padding: 0 12px`，`gap: 8px`（图标、连线、标签、文字之间的间距）
+- 其他列：`padding: 0 12px`
+- 多选框列：居中对齐，无文字内边距
 
 ---
 
