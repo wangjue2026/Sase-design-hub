@@ -372,62 +372,194 @@ L 型连线用于在表格行中表示备设备与上方主设备的从属关系
 
 ---
 
-## 5. 核心交互逻辑
+## 5. 核心交互逻辑（选择逻辑完整说明）
 
-### 5.1 选中状态管理
+### 5.1 三套状态变量
 
-组件维护两组选中状态：
-- `selectedDevices: Set<string>` — 个体选中的设备 ID
-- `selectedGroups: Set<string>` — 选中的分组 ID
+组件维护三套核心状态：
 
-**有效已选设备 = 个体选中设备 + 分组下所有设备 + 主备联动设备**
+| 状态变量 | 类型 | 说明 |
+|----------|------|------|
+| `selectedDevices` | `Set<string>` | **个体选中**的设备ID集合（不含通过分组选中的设备） |
+| `selectedGroups` | `Set<string>` | 选中的分组ID集合 |
+| `disabledGroups` | `Set<string>` | 禁用的分组ID集合（因父级分组被选中而禁用） |
 
-### 5.2 主备联动
+另外有一个**计算属性**：
+- `effectiveSelectedDeviceIds: Set<string>` = 个体选中设备 + 分组下所有设备 + 主备联动设备
 
-设备之间存在主备关系映射（MASTER_BACKUP_MAP）：
-- 勾选任一设备 → 其主备关联设备自动勾选
-- 取消勾选 → 关联设备同时取消
-- 搜索匹配 → 关联设备同时出现在搜索结果中
-- 表格中主设备在前，备设备紧跟其后
-- 已选列表中同样保持主备相邻
+**关键原则：分组选中与个体选中是完全独立的两套记录，互不干扰。**
 
-### 5.3 分组选中逻辑
+### 5.2 设备勾选逻辑（toggleDevice）
 
-勾选分组：
-1. 选中该分组 → 其下所有设备自动加入有效选中
-2. 该分组的所有后代分组变为禁用（不可单独勾选）
-3. 后代分组中已有的个体选中设备被清除
-4. 取消选中分组 → 恢复后代分组的可操作性
+在表格中勾选/取消勾选单个设备时：
 
-### 5.4 搜索逻辑（基础版）
+**前提检查**：
+1. 如果设备所属分组在 `selectedGroups` 中 → **忽略操作**（该设备已通过分组选中，不可单独操作）
+2. 如果设备所属分组的祖先分组在 `selectedGroups` 中 → **忽略操作**（同上）
+
+**勾选设备**：
+1. 将该设备ID加入 `selectedDevices`
+2. 查找 `MASTER_BACKUP_MAP`，如果存在主备关联设备，将关联设备ID也加入 `selectedDevices`
+
+**取消勾选设备**：
+1. 将该设备ID从 `selectedDevices` 移除
+2. 查找 `MASTER_BACKUP_MAP`，如果存在主备关联设备，将关联设备ID也从 `selectedDevices` 移除
+
+**重要：勾选设备不会改变任何分组的选中状态（不联动父级/子级分组）。**
+
+### 5.3 分组勾选逻辑（toggleGroup）
+
+在左侧树中勾选/取消勾选分组复选框时：
+
+**勾选分组**（分组不在 `selectedGroups` 中时）：
+1. 将该分组ID加入 `selectedGroups`
+2. 获取该分组下**所有层级**的设备ID（含子分组、孙分组的设备），将这些设备ID从 `selectedDevices` 中移除（避免重复选中）
+3. 获取该分组的**所有后代分组ID**，将它们加入 `disabledGroups`（禁用）
+4. 将 `selectedGroups` 中已有的后代分组移除（如果"广东"被选中，则"广州办事处"等子分组自动取消选中）
+
+**取消勾选分组**（分组在 `selectedGroups` 中时）：
+1. 将该分组ID从 `selectedGroups` 移除
+2. 获取该分组下所有层级的设备ID，将这些设备ID从 `selectedDevices` 中移除（分组取消时，原来通过分组选中的设备不再有效）
+3. 获取该分组的所有后代分组ID，将它们从 `disabledGroups` 中移除（恢复可操作性）
+
+**关键规则**：
+- 分组勾选**不会联动改变父级分组**的选中状态
+- 分组勾选**会使后代分组禁用**，后代分组不可单独勾选
+- 分组勾选**会清除后代分组的已有选中状态**（后代分组从 `selectedGroups` 中移除）
+- 分组勾选**会清除该分组下所有设备的个体选中**（设备从 `selectedDevices` 中移除）
+
+### 5.4 禁用分组逻辑（disabledGroups）
+
+当分组被选中时，其后代分组的处理：
+
+**禁用表现**（在树中）：
+1. 后代分组节点 opacity: 0.4，pointer-events: none
+2. 后代分组的复选框 checked=false, disabled=true
+3. 悬浮显示 Tooltip："该对象所属的父级已被选中，无需单独选择"
+
+**禁用表现**（在表格中）：
+1. 属于禁用分组的设备行 opacity: 0.4
+2. 复选框 checked=true, disabled=true
+3. 悬浮 Tooltip："该对象所属的父级已被选中，无需单独选择"
+
+**恢复时机**：取消选中父级分组时，所有后代分组从 `disabledGroups` 中移除，恢复可操作性
+
+### 5.5 树节点复选框的三态显示
+
+树中每个分组节点的复选框有三种状态：
+
+| 状态 | 条件 | 表现 |
+|------|------|------|
+| 未选中 | 分组不在 `selectedGroups` 中，且分组下无设备被选中 | 空白复选框 |
+| 半选(indeterminate) | 分组不在 `selectedGroups` 中，但分组下有部分设备在 `effectiveSelectedDeviceIds` 中 | 半选复选框（横线） |
+| 全选 | 分组在 `selectedGroups` 中 | 勾选复选框 |
+
+**半选态计算逻辑**：
+```
+groupDeviceIds = 该分组下所有设备ID（含子分组设备）
+effectiveSelectedInGroup = groupDeviceIds中在effectiveSelectedDeviceIds中的数量
+isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length
+```
+
+**重要：半选态仅是显示效果，不影响实际状态。点击半选态的复选框会将分组加入 `selectedGroups`（变为全选），而不是取消。**
+
+### 5.6 主备联动逻辑
+
+设备之间存在主备关系映射（MASTER_BACKUP_MAP，双向映射）：
+
+| 触发操作 | 联动行为 |
+|----------|----------|
+| 勾选设备 | 关联设备自动加入 `selectedDevices` |
+| 取消勾选设备 | 关联设备自动从 `selectedDevices` 移除 |
+| 分组选中 | 分组下设备的关联设备自动加入 `effectiveSelectedDeviceIds` |
+| 分组取消选中 | 关联设备同时从 `effectiveSelectedDeviceIds` 中移除 |
+| 搜索匹配 | 关联设备同时出现在搜索结果中 |
+| 已选区移除设备 | 关联设备同时移除 |
+
+**表格排列**：主设备在前，备设备紧跟其后（同属一个 DeviceRowGroup）
+**已选列表**：主备设备相邻排列，备设备前有 L 型连线
+
+### 5.7 搜索逻辑（基础版）
 
 - 搜索关键字匹配**设备名称**和**所属分组名称**（不区分大小写，包含匹配）
-- 搜索时：左侧树自动过滤，只显示匹配设备所属的分组及其祖先路径
-- 搜索时：自动展开匹配的分组节点
 - 搜索时：匹配设备的主备关联设备也出现在结果中
+- 搜索时：左侧树自动过滤，只显示匹配设备所属的分组及其祖先路径（**不显示无关的兄弟节点**）
+- 搜索时：自动展开匹配的分组节点
 - 搜索关键字变化时自动重置页码到第1页
+- 搜索状态下覆盖手动展开状态，清除搜索后恢复原始树和手动展开状态
 
-### 5.5 树节点点击筛选
+### 5.8 树节点点击筛选（与复选框无关）
 
-点击树节点（非复选框区域）：
-- 激活/取消激活该分组（高亮该节点）
+点击树节点的**非复选框区域**（节点文字行）：
+- 激活/取消激活该分组（高亮该节点，显示蓝色背景+左侧2px竖条）
 - 激活时：右侧表格只显示该分组及其子组下的设备
 - 再次点击同一节点：取消筛选，显示全部设备
+- **此操作仅影响表格筛选，不影响任何选中状态**
 
-### 5.6 已选区操作
+### 5.9 已选区操作
 
-- 点击行右侧 X 按钮 → 移除该设备/分组
-  - 移除分组：同时移除分组选中状态及其设备
-  - 移除设备：同时移除主备关联设备
-- 清空按钮 → 清除所有选中状态
-- 搜索框 → 在已选列表中搜索
+**移除分组条目**：
+1. 将分组ID从 `selectedGroups` 移除
+2. 将分组下所有设备ID从 `selectedDevices` 移除
+3. 将后代分组ID从 `disabledGroups` 移除（恢复可操作性）
 
-### 5.7 全选/取消全选
+**移除设备条目**：
+1. 将设备ID从 `selectedDevices` 移除
+2. 查找 MASTER_BACKUP_MAP，将关联设备ID也从 `selectedDevices` 移除
+
+**清空按钮**：
+- 清空 `selectedDevices`、`selectedGroups`、`disabledGroups` 三个状态
+
+**搜索框**：
+- 在已选列表中按设备名称/分组名称过滤
+
+### 5.10 全选/取消全选
 
 表头复选框：
-- 全选：所有设备 ID 加入 selectedDevices
-- 取消全选：清空 selectedDevices 和 selectedGroups
-- 半选态：部分设备被选中
+
+| 当前状态 | 操作 |
+|----------|------|
+| 全部未选 | 将所有设备ID加入 `selectedDevices`，不改变 `selectedGroups` |
+| 全部已选 | 清空 `selectedDevices`、`selectedGroups`、`disabledGroups` |
+| 部分选中(半选态) | 将所有设备ID加入 `selectedDevices`（变全选） |
+
+**判断逻辑**：`allSelected = DEVICES.every(id => effectiveSelectedDeviceIds.has(id))`
+
+### 5.11 选择逻辑完整流程图
+
+```
+用户操作                    状态变化                                    UI联动
+─────────────────────────────────────────────────────────────────────────
+勾选表格设备         → selectedDevices += 设备ID + 关联ID          → 复选框勾选、已选区新增
+                                                                      树节点可能变半选态
+
+取消勾选表格设备     → selectedDevices -= 设备ID - 关联ID          → 复选框取消、已选区移除
+                                                                      树节点可能从半选变未选
+
+勾选树分组           → selectedGroups += 分组ID                     → 分组复选框勾选
+                     → selectedDevices -= 该分组下所有设备ID         → 表格设备行变禁用(checked+disabled)
+                     → disabledGroups += 所有后代分组ID              → 后代分组节点变禁用(opacity:0.4)
+                     → selectedGroups -= 后代分组ID(如有)            → 后代分组取消选中
+
+取消勾选树分组       → selectedGroups -= 分组ID                     → 分组复选框取消
+                     → selectedDevices -= 该分组下所有设备ID         → 表格设备行恢复可选
+                     → disabledGroups -= 所有后代分组ID              → 后代分组恢复可操作
+
+点击树节点(非复选框) → activeGroupId = groupId / null               → 节点高亮/取消高亮
+                     （不影响任何选中状态）                           → 表格筛选该分组下设备
+
+已选区移除分组       → selectedGroups -= 分组ID                     → 同"取消勾选树分组"
+                     → selectedDevices -= 该分组下设备ID
+                     → disabledGroups -= 后代分组ID
+
+已选区移除设备       → selectedDevices -= 设备ID - 关联ID           → 同"取消勾选表格设备"
+
+全选按钮             → selectedDevices = 所有设备ID                  → 所有复选框勾选
+                     → selectedGroups = {}                           → 树节点变半选/全选
+                     → disabledGroups = {}
+
+取消全选             → 三个状态全部清空                              → 所有复选框取消
+```
 
 ---
 
