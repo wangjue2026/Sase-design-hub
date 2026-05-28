@@ -7,8 +7,8 @@
  * - lucide-react 图标: Search, ChevronRight, ChevronLeft, ChevronDown, X, Trash2, Plus, ExternalLink, List
  *   注意: 图标需从 lucide-react 导入，如 import { Search } from 'lucide-react'
  * - cn() 工具函数 (位于 src/lib/utils.ts): 用于条件合并 className
- * - 设备图标: 代码中使用 <img src="/icon-device.svg" />，请自行绘制一个表示"网关设备"的图标替换
- * - 文件夹图标: 代码中使用 <img src="/icon-folder.svg" />，请自行绘制一个表示"文件夹"的图标替换
+ * - 设备图标: 代码中使用 <img src="/icon-device.svg" />，请自行绘制一个蓝色网关设备图标（16×16px，#1C6EFF，圆角矩形机身+信号指示，实心填充风格）
+ * - 文件夹图标: 代码中使用 <img src="/icon-folder.svg" />，请自行绘制一个黄色文件夹图标（16×16px，#FDAA1D，经典文件夹造型+浅黄翻页，实心填充风格，请勿使用Lucide默认线条风格）
  * - 底栏按钮顺序: 确定(左) 取消(右)，符合 SeerDesign 规范
  *
  * 使用说明：
