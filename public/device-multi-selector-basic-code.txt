@@ -4,7 +4,8 @@
  * 依赖说明：
  * - shadcn/ui 组件: Dialog, Checkbox, ScrollArea, Tooltip (位于 src/components/ui/)
  * - Tailwind CSS 4
- * - lucide-react 图标: Search, ChevronRight, ChevronLeft, ChevronDown, X, Trash2, Plus, ExternalLink, List
+ * - lucide-react 图标: Search, ChevronRight, ChevronLeft, X, Trash2, Plus, ExternalLink, List
+ *   注意: ChevronDown 仅用于分页器翻页，不用于树节点展开/收起
  *   注意: 图标需从 lucide-react 导入，如 import { Search } from 'lucide-react'
  * - cn() 工具函数 (位于 src/lib/utils.ts): 用于条件合并 className
  *   若无 cn()/tailwind-merge，本代码已规避 Tailwind 类冲突，使用内联 style 覆盖活性状态
@@ -36,7 +37,6 @@ import {
   Search,
   ChevronRight,
   ChevronLeft,
-  ChevronDown,
   X,
   Trash2,
   Plus,
@@ -388,29 +388,115 @@ function TreeNodeItem({
     return groupDeviceIds.every(id => effectiveSelectedDeviceIds.has(id));
   }, [isGroupChecked, node.id, effectiveSelectedDeviceIds]);
 
-  const isGroupDevicePartiallySelected = useMemo(() => {
-    if (isGroupChecked || isGroupDeviceFullySelected) return false;
-    const groupDeviceIds = getAllDevicesInGroup(node.id);
-    return groupDeviceIds.some(id => effectiveSelectedDeviceIds.has(id));
-  }, [isGroupChecked, isGroupDeviceFullySelected, node.id, effectiveSelectedDeviceIds]);
+  // ===== SeerDesign 树连线参数 =====
+  // 根节点布局: BASE_OFFSET(12) + switcher(20) + checkbox(16) = 48
+  // 根节点checkbox中心 = 12 + 20 + 8 = 40 → 竖线起点
+  // 子节点: +/-按钮在竖线上(覆盖竖线), 水平连线到checkbox
+  const BASE_OFFSET = 12;
+  const SWITCHER_W = 20;
+  const CHECKBOX_W = 16;
+  const BUTTON_SIZE = 16; // +/- 按钮尺寸
+  const H_BRANCH = 8;     // 水平连线长度(按钮右边缘到checkbox左边缘)
 
-  // 树连线5步绘制规则
-  const renderTreeLines = () => (
-    <span className="flex shrink-0 items-start" style={{ width: depth * 20 }}>
-      {parentLines.map((showLine, i) => (
-        <span key={i} className="relative shrink-0" style={{ width: 20, height: 32 }}>
-          {showLine && <span className="absolute w-px bg-[#E1E5EB]" style={{ left: 10, top: 0, bottom: 0 }} />}
-        </span>
-      ))}
+  // 根节点checkbox中心x = 面板padding + switcher + checkbox/2
+  const ROOT_LINE_X = BASE_OFFSET + SWITCHER_W + CHECKBOX_W / 2; // = 40
+
+  // 每层缩进量
+  const INDENT = BUTTON_SIZE / 2 + H_BRANCH + CHECKBOX_W / 2; // = 8 + 8 + 8 = 24
+
+  // 当前节点的竖线x位置
+  const ownLineX = ROOT_LINE_X + depth * INDENT;
+
+  // 非根节点的paddingLeft = ownLineX - CHECKBOX_W/2
+  const contentPadLeft = isRoot ? BASE_OFFSET : ownLineX - CHECKBOX_W / 2;
+
+  // +/- 按钮SVG图标（严禁使用ChevronDown/ChevronRight箭头）
+  const minusIcon = (
+    <svg width="8" height="2" viewBox="0 0 8 2" fill="none">
+      <path d="M0 1H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+  const plusIcon = (
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+      <path d="M0 4H8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M4 0V8" stroke="#454C59" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+
+  // 绝对定位的树连线（5步绘制规则）
+  const renderAbsoluteLines = () => (
+    <>
+      {/* 步骤1: 祖先竖线 */}
+      {parentLines.map((showLine: boolean, i: number) => {
+        const lineX = ROOT_LINE_X + i * INDENT;
+        return showLine ? (
+          <span
+            key={`ancestor-${i}`}
+            className="absolute top-0 w-px"
+            style={{ left: lineX, bottom: 0, backgroundColor: '#D3D7DE' }}
+          />
+        ) : null;
+      })}
+      {/* 步骤2: 当前层竖线（从顶部到50%高度，最后子节点时只到按钮中心） */}
       {depth > 0 && (
-        <span className="relative shrink-0" style={{ width: 20, height: 32 }}>
-          {/* 当前层竖线：从顶部到中间（isLast时只到水平线位置） */}
-          <span className="absolute w-px bg-[#E1E5EB]" style={{ left: 10, top: 0, height: isLast ? 16 : '100%' }} />
-          {/* 水平连线：从竖线到节点内容 */}
-          <span className="absolute h-px bg-[#E1E5EB]" style={{ left: 10, top: 16, width: 10 }} />
+        <span
+          className="absolute w-px"
+          style={{
+            left: ownLineX,
+            top: 0,
+            height: isLast ? 16 : '100%',
+            backgroundColor: '#D3D7DE',
+          }}
+        />
+      )}
+      {/* 步骤3: +/- 按钮在竖线上（覆盖竖线） */}
+      {depth > 0 && hasChildren && (
+        <span
+          className="absolute flex items-center justify-center"
+          style={{
+            left: ownLineX - BUTTON_SIZE / 2,
+            top: (32 - BUTTON_SIZE) / 2,
+            width: BUTTON_SIZE,
+            height: BUTTON_SIZE,
+            border: '1px solid #D3D7DE',
+            borderRadius: 2,
+            backgroundColor: '#fff',
+            zIndex: 2,
+            cursor: 'pointer',
+          }}
+          onClick={(e: React.MouseEvent) => { e.stopPropagation(); onToggleExpand(node.id); }}
+        >
+          {isExpanded ? minusIcon : plusIcon}
         </span>
       )}
-    </span>
+      {/* 步骤4: 叶节点圆点（在竖线上） */}
+      {depth > 0 && !hasChildren && (
+        <span
+          className="absolute rounded-full"
+          style={{
+            left: ownLineX - 2,
+            top: (32 - 4) / 2,
+            width: 4,
+            height: 4,
+            backgroundColor: '#D3D7DE',
+            zIndex: 2,
+          }}
+        />
+      )}
+      {/* 步骤5: 水平连线：从按钮右边缘/圆点右边缘到checkbox左边缘 */}
+      {depth > 0 && (
+        <span
+          className="absolute h-px"
+          style={{
+            left: ownLineX + (hasChildren ? BUTTON_SIZE / 2 : 2),
+            top: 16,
+            width: H_BRANCH - (hasChildren ? 0 : 2),
+            backgroundColor: '#D3D7DE',
+            zIndex: 1,
+          }}
+        />
+      )}
+    </>
   );
 
   return (
@@ -418,48 +504,59 @@ function TreeNodeItem({
       <div
         className="flex items-center h-[32px] cursor-pointer group relative"
         style={{
+          paddingLeft: contentPadLeft,
           backgroundColor: isActive ? '#E8F4FF' : isGroupChecked ? '#E8F4FF' : 'transparent',
         }}
         onClick={() => onActiveGroup(node.id)}
       >
-        {/* 选中态左侧3px蓝色竖条 */}
+        {/* 选中态左侧2px蓝色竖条 */}
         {(isActive || isGroupChecked) && (
-          <span className="absolute left-0 top-0 bottom-0 w-[3px] rounded-r" style={{ backgroundColor: '#1C6EFF' }} />
+          <span className="absolute left-0 top-0 bottom-0 w-[2px] rounded-r" style={{ backgroundColor: '#1C6EFF' }} />
         )}
 
-        {renderTreeLines()}
+        {/* 绝对定位树连线 */}
+        {renderAbsoluteLines()}
 
-        {/* 展开/收起按钮 */}
-        <span
-          className="w-5 h-5 flex items-center justify-center shrink-0"
-          onClick={(e) => { if (hasChildren) { e.stopPropagation(); onToggleExpand(node.id); } }}
-        >
-          {hasChildren ? (
-            <ChevronDown
-              className="w-3.5 h-3.5 text-[#6F7785] transition-transform"
-              style={{ transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}
-            />
-          ) : (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D3D7DE]" />
-          )}
-        </span>
+        {/* 根节点展开/收起按钮（switcher区域） */}
+        {isRoot && (
+          <span
+            className="flex items-center justify-center shrink-0 mr-0.5"
+            style={{ width: SWITCHER_W, height: BUTTON_SIZE }}
+            onClick={(e: React.MouseEvent) => { e.stopPropagation(); onToggleExpand(node.id); }}
+          >
+            <span
+              className="flex items-center justify-center"
+              style={{
+                width: BUTTON_SIZE,
+                height: BUTTON_SIZE,
+                border: '1px solid #D3D7DE',
+                borderRadius: 2,
+                backgroundColor: '#F7F9FC',
+              }}
+            >
+              {isExpanded ? minusIcon : plusIcon}
+            </span>
+          </span>
+        )}
 
         {/* 分组复选框 - 基础版仅选/未选两种状态，不支持半选态 */}
         {/* 设计决策：设备勾选不影响分组复选框视觉状态；分组勾选不影响子/父分组选中状态 */}
-        <span className="shrink-0 mr-1.5" onClick={(e) => e.stopPropagation()}>
+        <span className="shrink-0 mr-1.5" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
           <Checkbox
             checked={isGroupChecked}
             onCheckedChange={() => onToggleGroup(node.id)}
             disabled={isDisabled}
-            className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+            className="rounded-[2px] data-[state=checked]:bg-[#1C6EFF] data-[state=checked]:border-[#1C6EFF] data-[state=unchecked]:border-[#D3D7DE]"
           />
         </span>
 
         {/* 文件夹图标 */}
-        <FolderIcon className="w-4 h-4 shrink-0 mr-1.5" />
+        <span className="shrink-0 mr-1.5">
+          <FolderIcon />
+        </span>
 
-        {/* 分组名称 */}
-        <span className="text-[12px] leading-[20px] truncate flex-1 min-w-0" style={{ color: isDisabled ? '#B0B5BD' : '#2F3540' }}>
+        {/* 节点名称 */}
+        <span className="text-[12px] leading-[20px] truncate flex-1 min-w-0" style={{ color: isDisabled ? '#A1A7B3' : (isActive ? '#1C6EFF' : '#2F3540'), fontWeight: 400 }}>
           {node.name}
         </span>
       </div>
