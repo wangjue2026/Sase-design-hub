@@ -1,3 +1,8 @@
+---
+name: device-multi-selector-basic
+description: 设备多选-基础版组件技能，包含穿梭框式设备选择弹窗的完整规范（分组树+设备表格+已选区），支持按分组批量选择、关键词搜索、主备设备联动选择。适用于安全管控类B端产品。
+---
+
 # Skill: 设备多选-基础版 (Device Multi-Selector Basic)
 
 ## 概述
