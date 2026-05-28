@@ -230,9 +230,9 @@ interface TreeNode {
 | 列 | 字段 | 宽度 | 渲染类型 | 对齐 |
 |------|------|------|------|------|
 | 多选框 | - | 40px | Checkbox（居中） | center |
-| 设备名称 | name | 200px | deviceName（图标+L型连线+主备标签+名称） | left |
+| 设备名称 | name | 120px | deviceName（图标+L型连线+主备标签+名称） | left |
 | 接入状态 | status | 90px | status（状态圆点+文字） | left |
-| 所属分组 | groupName | 160px | group（灰色文字） | left |
+| 所属分组 | groupName | 240px | group（灰色文字） | left |
 
 **表头多选框**：
 - 居中于 40px 宽列

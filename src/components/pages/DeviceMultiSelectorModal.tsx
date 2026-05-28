@@ -79,9 +79,9 @@ interface ColumnConfig {
 
 // 基础版表格列配置
 const BASIC_COLUMNS: ColumnConfig[] = [
-  { key: 'name', label: '设备名称', width: '200px', visible: true, type: 'deviceName' },
+  { key: 'name', label: '设备名称', width: '120px', visible: true, type: 'deviceName' },
   { key: 'status', label: '接入状态', width: '90px', visible: true, type: 'status' },
-  { key: 'groupName', label: '所属分组', width: '160px', visible: true, type: 'group' },
+  { key: 'groupName', label: '所属分组', width: '240px', visible: true, type: 'group' },
 ];
 
 // 高级版表格列配置
