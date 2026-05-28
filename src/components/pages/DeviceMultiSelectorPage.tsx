@@ -35,7 +35,7 @@ function SkillCodeContent() {
       <div>
         <h4 className="text-[14px] leading-[22px] text-[#2F3540] font-semibold inline-flex items-center gap-2">
           1. 代码块
-          <span className="relative inline-flex items-center px-2 py-0.5 text-[10px] leading-[14px] font-bold tracking-wide text-white rounded-full bg-gradient-to-r from-[#6366F1] via-[#8B5CF6] to-[#A855F7] shadow-[0_2px_8px_rgba(139,92,246,0.35)] select-none" style={{ letterSpacing: '0.5px' }}>
+          <span className="relative inline-flex items-center px-2 py-0.5 text-[10px] leading-[14px] font-bold tracking-wide text-white rounded-[4px] bg-gradient-to-r from-[#6366F1] via-[#8B5CF6] to-[#A855F7] select-none" style={{ letterSpacing: '0.5px' }}>
             推荐
           </span>
         </h4>
