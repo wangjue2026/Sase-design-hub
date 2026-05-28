@@ -34,37 +34,37 @@ function SkillCodeContent() {
         <p className="text-[12px] leading-[20px] text-[#6F7785] mt-1">
           将Skill技能文件发给AI后，告诉AI&quot;在 xxx 位置，应用设备多选skill，制作该配置项。&quot;
         </p>
-        <div className="mt-3 flex gap-3">
+        <div className="mt-3 flex gap-4">
           {/* 卡片1：通用AI技能 */}
           <a
             href="/device-multi-selector-basic.md"
             download="device-multi-selector-basic.md"
-            className="flex-1 flex items-start gap-3 p-4 border border-[#D3D7DE] rounded-[2px] bg-white hover:border-[#1C6EFF] hover:shadow-[0_2px_8px_rgba(28,110,255,0.1)] transition-all cursor-pointer no-underline group"
+            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-[0_2px_12px_rgba(28,110,255,0.06)] hover:shadow-[0_4px_20px_rgba(28,110,255,0.14)] hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
           >
-            <div className="w-9 h-9 rounded-[2px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-[#1C6EFF]" />
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(28,110,255,0.12)]">
+              <FileText className="w-[18px] h-[18px] text-[#1C6EFF]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">通用AI技能</div>
-              <div className="text-[12px] leading-[20px] text-[#6F7785] mt-0.5">.md后缀文件，适合多数AI工具</div>
+              <div className="text-[12px] leading-[20px] text-[#8F959E] mt-0.5">.md后缀文件，适合多数AI工具</div>
             </div>
-            <Download className="w-4 h-4 text-[#8F959E] group-hover:text-[#1C6EFF] shrink-0 mt-0.5 transition-colors" />
+            <Download className="w-4 h-4 text-[#B0B5BD] group-hover:text-[#1C6EFF] group-hover:translate-y-0.5 shrink-0 mt-1.5 transition-all" />
           </a>
 
           {/* 卡片2：扣子技能 */}
           <a
             href="/device-multi-selector-basic.skill"
             download="device-multi-selector-basic.skill"
-            className="flex-1 flex items-start gap-3 p-4 border border-[#D3D7DE] rounded-[2px] bg-white hover:border-[#1C6EFF] hover:shadow-[0_2px_8px_rgba(28,110,255,0.1)] transition-all cursor-pointer no-underline group"
+            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-[0_2px_12px_rgba(28,110,255,0.06)] hover:shadow-[0_4px_20px_rgba(28,110,255,0.14)] hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
           >
-            <div className="w-9 h-9 rounded-[2px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
-              <Zap className="w-4 h-4 text-[#1C6EFF]" />
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(28,110,255,0.12)]">
+              <Zap className="w-[18px] h-[18px] text-[#1C6EFF]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[13px] leading-[21px] text-[#2F3540] font-semibold group-hover:text-[#1C6EFF] transition-colors">扣子技能</div>
-              <div className="text-[12px] leading-[20px] text-[#6F7785] mt-0.5">.skill后缀文件，适合扣子使用</div>
+              <div className="text-[12px] leading-[20px] text-[#8F959E] mt-0.5">.skill后缀文件，适合扣子使用</div>
             </div>
-            <Download className="w-4 h-4 text-[#8F959E] group-hover:text-[#1C6EFF] shrink-0 mt-0.5 transition-colors" />
+            <Download className="w-4 h-4 text-[#B0B5BD] group-hover:text-[#1C6EFF] group-hover:translate-y-0.5 shrink-0 mt-1.5 transition-all" />
           </a>
         </div>
       </div>
@@ -76,7 +76,7 @@ function SkillCodeContent() {
           将以下代码复制后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
         </p>
         <div className="mt-2">
-          <div className="h-[250px] bg-[#F7F9FC] rounded-[2px] border border-[#E1E5EB] p-3 overflow-auto">
+          <div className="h-[250px] bg-[#F7F9FC] rounded-lg border border-[#E1E5EB] p-3 overflow-auto">
             <pre className="text-[12px] leading-[20px] text-[#6F7785] font-mono">
               <code>{''}</code>
             </pre>
