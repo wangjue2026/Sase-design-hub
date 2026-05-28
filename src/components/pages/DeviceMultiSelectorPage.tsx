@@ -39,9 +39,9 @@ function SkillCodeContent() {
           <a
             href="/device-multi-selector-basic.md"
             download="device-multi-selector-basic.md"
-            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-[0_2px_12px_rgba(28,110,255,0.06)] hover:shadow-[0_4px_20px_rgba(28,110,255,0.14)] hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
+            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-none hover:shadow-none hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
           >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(28,110,255,0.12)]">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0">
               <FileText className="w-[18px] h-[18px] text-[#1C6EFF]" />
             </div>
             <div className="flex-1 min-w-0">
@@ -55,9 +55,9 @@ function SkillCodeContent() {
           <a
             href="/device-multi-selector-basic.skill"
             download="device-multi-selector-basic.skill"
-            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-[0_2px_12px_rgba(28,110,255,0.06)] hover:shadow-[0_4px_20px_rgba(28,110,255,0.14)] hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
+            className="flex-1 flex items-start gap-3.5 p-4 rounded-lg bg-gradient-to-br from-white to-[#EFF6FF] border border-[#D6E4F7] shadow-none hover:shadow-none hover:border-[#B8D4F5] transition-all cursor-pointer no-underline group"
           >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0 shadow-[0_2px_6px_rgba(28,110,255,0.12)]">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E0ECFF] to-[#C4D9F8] flex items-center justify-center shrink-0">
               <Zap className="w-[18px] h-[18px] text-[#1C6EFF]" />
             </div>
             <div className="flex-1 min-w-0">
