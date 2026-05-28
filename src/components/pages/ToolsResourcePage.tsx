@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { BookOpen, Lightbulb, AlertTriangle, GraduationCap, Copy, Check } from 'lucide-react';
+import { BookOpen, AlertTriangle, GraduationCap, Copy, Check } from 'lucide-react';
 
 /* ========== 体验目标技能完整文本 ========== */
 const SKILL_TEXT = `# 角色定义
@@ -173,39 +173,36 @@ export default function ToolsResourcePage() {
               </div>
             </div>
 
-            {/* 1. 技能介绍 */}
+            {/* 1. 使用说明 */}
             <div className="relative overflow-hidden rounded-[2px] bg-white border border-[#E8EBF0]">
               <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#1C6EFF]/[0.04] blur-[20px]" />
               <div className="relative px-5 py-4">
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center gap-2 mb-4">
                   <div className="w-7 h-7 rounded-md bg-[#EEF4FF] flex items-center justify-center">
                     <BookOpen className="w-4 h-4 text-[#1C6EFF]" />
                   </div>
-                  <h3 className="text-[14px] font-semibold text-[#2F3540]">1. 技能介绍</h3>
+                  <h3 className="text-[14px] font-semibold text-[#2F3540]">1. 使用说明</h3>
                 </div>
-                <p className="text-[13px] text-[#4D4D4D] leading-[22px]">
-                  在通用体验目标技能的基础上，融入SASE零信任的业务属性（包括产品定位、管理员/企业员工体验愿景、各主场景的体验基准），从而帮助大家输出更贴合SASE业务的体验目标。
-                </p>
+
+                {/* 子标题：技能介绍 */}
+                <div className="mb-4">
+                  <h4 className="text-[13px] font-semibold text-[#2F3540] mb-1.5">技能介绍</h4>
+                  <p className="text-[13px] text-[#4D4D4D] leading-[22px]">
+                    在通用体验目标技能的基础上，融入SASE零信任的业务属性（包括产品定位、管理员/企业员工体验愿景、各主场景的体验基准），从而帮助大家输出更贴合SASE业务的体验目标。
+                  </p>
+                </div>
+
+                {/* 子标题：使用流程 */}
+                <div>
+                  <h4 className="text-[13px] font-semibold text-[#2F3540] mb-1.5">使用流程</h4>
+                  <p className="text-[13px] text-[#4D4D4D] leading-[22px]">
+                    将以下技能信息发给AI，根据AI提供的输入格式，补充信息即可。
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* 2. 使用流程 */}
-            <div className="relative overflow-hidden rounded-[2px] bg-white border border-[#E8EBF0]">
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#059669]/[0.04] blur-[20px]" />
-              <div className="relative px-5 py-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-md bg-[#ECFDF5] flex items-center justify-center">
-                    <Lightbulb className="w-4 h-4 text-[#059669]" />
-                  </div>
-                  <h3 className="text-[14px] font-semibold text-[#2F3540]">2. 使用流程</h3>
-                </div>
-                <p className="text-[13px] text-[#4D4D4D] leading-[22px]">
-                  将以下技能信息发给AI，根据AI提供的输入格式，补充信息即可。
-                </p>
-              </div>
-            </div>
-
-            {/* 3. 体验目标技能 */}
+            {/* 2. 体验目标技能 */}
             <div className="relative overflow-hidden rounded-[2px] bg-white border border-[#E8EBF0]">
               <div className="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-[#7C3AED]/[0.04] blur-[20px]" />
               <div className="relative px-5 py-4">
@@ -214,7 +211,7 @@ export default function ToolsResourcePage() {
                     <div className="w-7 h-7 rounded-md bg-[#F3F0FF] flex items-center justify-center">
                       <AlertTriangle className="w-4 h-4 text-[#7C3AED]" />
                     </div>
-                    <h3 className="text-[14px] font-semibold text-[#2F3540]">3. 体验目标技能</h3>
+                    <h3 className="text-[14px] font-semibold text-[#2F3540]">2. 体验目标技能</h3>
                   </div>
                   <button
                     onClick={handleCopy}
