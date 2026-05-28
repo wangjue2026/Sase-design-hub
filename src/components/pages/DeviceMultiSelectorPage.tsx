@@ -107,7 +107,7 @@ function SkillCodeContent() {
             {/* 复制按钮 */}
             <button
               onClick={handleCopy}
-              className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2.5 py-1 rounded-[2px] text-[12px] leading-[20px] border border-[#D3D7DE] bg-white hover:border-[#1C6EFF] hover:text-[#1C6EFF] text-[#6F7785] transition-colors"
+              className="absolute top-2 right-3 z-10 flex items-center gap-1 px-2.5 py-1 rounded-[2px] text-[12px] leading-[20px] border border-[#D3D7DE] bg-white hover:border-[#1C6EFF] hover:text-[#1C6EFF] text-[#2F3540] transition-colors"
             >
               {copied ? (
                 <>
