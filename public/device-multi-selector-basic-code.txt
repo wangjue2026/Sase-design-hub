@@ -375,11 +375,8 @@ function TreeNodeItem({
   const isRoot = node.id === 'root';
 
   // 分组选中状态（根节点也支持勾选）
+  // 基础版：设备勾选不影响分组复选框视觉状态，仅显示选/未选两种状态（无半选态）
   const isGroupChecked = selectedGroups.has(node.id);
-  // 半选
-  const groupDeviceIds = getAllDevicesInGroup(node.id);
-  const effectiveSelectedInGroup = groupDeviceIds.filter(id => effectiveSelectedDeviceIds.has(id)).length;
-  const isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length;
 
   // 高亮（激活态）— 点击树节点筛选表格用，与复选框选中无关
   const isActive = activeGroupId === node.id;
@@ -545,7 +542,7 @@ function TreeNodeItem({
             </Tooltip>
           ) : (
             <Checkbox
-              checked={isIndeterminate ? 'indeterminate' : isGroupChecked}
+              checked={isGroupChecked}
               onCheckedChange={() => onToggleGroup(node.id)}
               className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE] shrink-0"
               onClick={e => e.stopPropagation()}
@@ -1067,7 +1064,7 @@ export function DeviceMultiSelectorModal({
                       {/* 多选框列 - 居中 40px */}
                       <div className="w-[40px] shrink-0 flex items-center justify-center relative">
                         <Checkbox
-                          checked={isSomeSelected ? 'indeterminate' : isAllSelected}
+                          checked={isAllSelected}
                           onCheckedChange={toggleSelectAll}
                           className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
                         />

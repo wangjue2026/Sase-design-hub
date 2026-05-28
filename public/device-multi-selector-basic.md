@@ -132,8 +132,7 @@ AI 工具使用此 Skill 时，**默认**应在页面上创建一个配置项，
 | 选中态背景 | `#E8F4FF` |
 | 选中态左竖条 | 2px 宽，颜色 `#1C6EFF`，absolute left-0 top-0 bottom-0 |
 | 悬浮态背景 | `#F7F9FC` |
-| 复选框 | 16×16px，圆角 2px，未选边框 `#D3D7DE`；选中态背景 `#1C6EFF`，勾选色白色；半选态背景 `#1C6EFF`，横线白色 |
-| 半选态 | data-state=indeterminate |
+| 复选框 | 16×16px，圆角 2px，未选边框 `#D3D7DE`；选中态背景 `#1C6EFF`，勾选色白色。注意：基础版不支持半选(indeterminate)态，仅显示选/未选两种状态 |
 | 文件夹图标 | 16×16px，左间距 4px |
 | 叶节点连接点 | 4×4px 圆点，颜色 `#E1E5EB` |
 
@@ -237,7 +236,7 @@ interface TreeNode {
 
 **表头多选框**：
 - 居中于 40px 宽列
-- 支持全选/取消全选/半选态(indeterminate)
+- 支持全选/取消全选（基础版无半选态，仅选/未选两种状态）
 
 **表格行规范**：
 
@@ -463,18 +462,10 @@ L 型连线用于在表格行中表示备设备与上方主设备的从属关系
 
 | 状态 | 条件 | 表现 |
 |------|------|------|
-| 未选中 | 分组不在 `selectedGroups` 中，且分组下无设备被选中 | 空白复选框 |
-| 半选(indeterminate) | 分组不在 `selectedGroups` 中，但分组下有部分设备在 `effectiveSelectedDeviceIds` 中 | 半选复选框（横线） |
+| 未选中 | 分组不在 `selectedGroups` 中 | 空白复选框 |
 | 全选 | 分组在 `selectedGroups` 中 | 勾选复选框 |
 
-**半选态计算逻辑**：
-```
-groupDeviceIds = 该分组下所有设备ID（含子分组设备）
-effectiveSelectedInGroup = groupDeviceIds中在effectiveSelectedDeviceIds中的数量
-isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSelectedInGroup < groupDeviceIds.length
-```
-
-**重要：半选态仅是显示效果，不影响实际状态。点击半选态的复选框会将分组加入 `selectedGroups`（变为全选），而不是取消。**
+**重要：基础版不支持半选(indeterminate)态。设备勾选不会影响分组的复选框视觉状态。分组复选框仅反映分组自身是否被勾选。**
 
 ### 5.6 主备联动逻辑
 
@@ -544,10 +535,8 @@ isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSe
 用户操作                    状态变化                                    UI联动
 ─────────────────────────────────────────────────────────────────────────
 勾选表格设备         → selectedDevices += 设备ID + 关联ID          → 复选框勾选、已选区新增
-                                                                      树节点可能变半选态
 
 取消勾选表格设备     → selectedDevices -= 设备ID - 关联ID          → 复选框取消、已选区移除
-                                                                      树节点可能从半选变未选
 
 勾选树分组           → selectedGroups += 分组ID                     → 分组复选框勾选
                      → selectedDevices -= 该分组下所有设备ID         → 表格设备行变禁用(checked+disabled)
@@ -568,7 +557,7 @@ isIndeterminate = !isGroupChecked && effectiveSelectedInGroup > 0 && effectiveSe
 已选区移除设备       → selectedDevices -= 设备ID - 关联ID           → 同"取消勾选表格设备"
 
 全选按钮             → selectedDevices = 所有设备ID                  → 所有复选框勾选
-                     → selectedGroups = {}                           → 树节点变半选/全选
+                     → selectedGroups = {}                           → 树节点不变(设备勾选不影响分组态)
                      → disabledGroups = {}
 
 取消全选             → 三个状态全部清空                              → 所有复选框取消
@@ -780,10 +769,10 @@ interface SelectionResult {
 |------|------|------|------|
 | 未选中 | `#D3D7DE` | `#FFFFFF` | 无 |
 | 已选中 | 无边框线 | `#1C6EFF` | 白色勾图标，居中 |
-| 半选(indeterminate) | 无边框线 | `#1C6EFF` | 8px × 2px 白色长条，垂直居中 |
 | 未选禁用 | `#D3D7DE` | `#E1E5EB` | 无，文字色 `#A1A7B3` |
 | 已选禁用 | 无 | `#E1E5EB` | 勾色 `#5E6573`，文字色 `#A1A7B3` |
-| 半选禁用 | 无 | `#E1E5EB` | 长条色 `#5E6573` |
+
+**注意：基础版不支持半选(indeterminate)态，复选框仅显示已选/未选两种状态。**
 
 - 复选框与文字间距：4px
 - 复选框文字：12px/400，颜色 `#2F3540`
