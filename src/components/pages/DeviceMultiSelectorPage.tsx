@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PageHeader } from '../layout/PageHeader';
 import { useTabLoading } from '@/hooks/useTabLoading';
 import { ContentLoading } from '@/components/ui/content-loading';
 import { DeviceMultiSelectorDemo } from './DeviceMultiSelectorModal';
 import DesignGuideViewer from '@/components/shared/DesignGuideViewer';
-import { Download, FileText, Zap } from 'lucide-react';
+import { Download, FileText, Zap, Copy, Check } from 'lucide-react';
 
 const pageTabs = [
   { value: 'demo', label: '体验 DEMO' },
@@ -26,6 +26,30 @@ function DesignGuideContent() {
 
 // Skill/代码块内容
 function SkillCodeContent() {
+  const [code, setCode] = useState<string>('');
+  const [copied, setCopied] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/device-multi-selector-basic-code.tsx')
+      .then(res => res.ok ? res.text() : '代码加载失败')
+      .then(text => {
+        setCode(text);
+        setLoading(false);
+      })
+      .catch(() => {
+        setCode('代码加载失败');
+        setLoading(false);
+      });
+  }, []);
+
+  const handleCopy = useCallback(() => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }, [code]);
+
   return (
     <div className="space-y-4">
       {/* Skill技能 */}
@@ -76,10 +100,34 @@ function SkillCodeContent() {
           将以下代码复制后，告诉AI&quot;在 xxx 位置，应用以下设备多选的代码块，制作该配置项。&quot;
         </p>
         <div className="mt-2">
-          <div className="h-[250px] bg-[#F7F9FC] rounded-lg border border-[#E1E5EB] p-3 overflow-auto">
-            <pre className="text-[12px] leading-[20px] text-[#6F7785] font-mono">
-              <code>{''}</code>
-            </pre>
+          <div className="relative h-[250px] bg-[#F7F9FC] rounded-lg border border-[#E1E5EB] overflow-hidden">
+            {/* 复制按钮 */}
+            <button
+              onClick={handleCopy}
+              className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2.5 py-1 rounded-[2px] text-[12px] leading-[20px] border border-[#D3D7DE] bg-white hover:border-[#1C6EFF] hover:text-[#1C6EFF] text-[#6F7785] transition-colors"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#12A679]" />
+                  <span className="text-[#12A679]">已复制</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>复制</span>
+                </>
+              )}
+            </button>
+            {/* 代码内容 */}
+            <div className="h-full overflow-auto p-3 pr-20">
+              {loading ? (
+                <div className="text-[12px] text-[#8F959E]">加载中...</div>
+              ) : (
+                <pre className="text-[12px] leading-[20px] text-[#6F7785] font-mono whitespace-pre">
+                  <code>{code}</code>
+                </pre>
+              )}
+            </div>
           </div>
         </div>
       </div>
