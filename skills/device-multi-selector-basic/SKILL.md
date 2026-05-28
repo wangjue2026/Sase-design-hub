@@ -93,6 +93,7 @@ AI 工具使用此 Skill 时，**默认**应在页面上创建一个配置项，
 
 - 高度 40px，水平内边距 12px
 - 文字："待选"，12px/600，颜色 `#2F3540`
+- **背景必须为白色**（`bg-white`），禁止出现灰色底色
 
 #### 3.1.2 搜索区域
 
@@ -302,6 +303,7 @@ L 型连线用于在表格行中表示备设备与上方主设备的从属关系
 
 **分页器**：
 - 高度 40px，上边框 1px `#E1E5EB`
+- **背景必须为白色**（`bg-white`），禁止出现灰色底色
 - 左侧：总项数文字，12px，颜色 `#6F7785`，格式"共 N 项"
 - 右侧：分页按钮
   - 上一页/下一页：24×24px，ChevronLeft/Right 图标 14px
@@ -324,6 +326,7 @@ L 型连线用于在表格行中表示备设备与上方主设备的从属关系
 - 左侧："已选(N)"，12px/600，颜色 `#2F3540`
 - 右侧：清空按钮（垃圾桶图标），14px，颜色 `#6F7785`，悬浮 `#CF171D`
   - 无选中时 disabled（opacity:0.4）
+- **背景必须为白色**（`bg-white`），禁止出现灰色底色
 
 #### 3.2.2 已选搜索框
 
@@ -778,6 +781,12 @@ interface SelectionResult {
 
 - 复选框与文字间距：4px
 - 复选框文字：12px/400，颜色 `#2F3540`
+- **样式实现建议**：由于 Tailwind 的 `data-[state=checked]:bg-[#1C6EFF]` 与 shadcn/ui Checkbox 组件默认的 `data-[state=checked]:bg-primary` 会产生类冲突（在没有 tailwind-merge 的情况下），推荐在组件顶部注入 CSS 样式覆盖：
+  ```css
+  [data-state="checked"] { background-color: #1C6EFF !important; border-color: #1C6EFF !important; }
+  [data-state="unchecked"] { border-color: #D3D7DE !important; background-color: #FFFFFF !important; }
+  ```
+  Checkbox 组件的 className 只需设置 `rounded-[2px]`，不再需要 `data-[state=checked]` 相关类名
 
 ### 7.7 按钮（Button）组件规范
 
@@ -972,6 +981,7 @@ interface SelectionResult {
 - 过滤树只保留匹配分组及其祖先路径，不显示无关的兄弟节点
 - 搜索状态下覆盖手动展开状态，自动展开到匹配节点
 - 清除搜索后恢复原始树和手动展开状态
+- **搜索范围**：搜索应覆盖所有设备（忽略 activeGroupId 过滤），确保搜索结果不受当前激活分组的限制
 
 ### 9.3 禁用分组逻辑
 

@@ -52,6 +52,30 @@ import {
 // 圆角: 全局2px (弹窗4px)
 // 投影: 0 4px 16px rgba(30,35,43,0.14)
 
+// ========== 复选框样式注入 ==========
+// 说明: shadcn/ui Checkbox 的 data-[state=checked] 类在缺少 tailwind-merge 时
+// 会与默认 bg-primary 冲突，导致选中态样式异常(斜杠/无对勾)。
+// 此处通过全局 CSS 覆盖确保选中态始终为 SeerDesign 规范的蓝色。
+if (typeof document !== 'undefined') {
+  const styleId = 'seerdesign-checkbox-fix';
+  if (!document.getElementById(styleId)) {
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = `
+      [data-slot="checkbox"][data-state="checked"] {
+        background-color: #1C6EFF !important;
+        border-color: #1C6EFF !important;
+        color: #fff !important;
+      }
+      [data-slot="checkbox"][data-state="unchecked"] {
+        border-color: #D3D7DE !important;
+        background-color: #fff !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
 // ========== 内联图标组件（替代外部SVG文件） ==========
 /** 黄色文件夹图标 (16×16px) - SeerDesign: 实心填充风格 */
 function FolderIcon({ className }: { className?: string }) {
@@ -148,82 +172,94 @@ const GROUP_TREE: TreeNode[] = [
   }
 ];
 
+// 根据分组ID获取完整分组路径，如 "/全部设备/广东/广州办事处"
 function getGroupFullPath(groupId: string): string {
   if (groupId === 'root') return '/';
-  const ancestors = getAncestorGroupIds(groupId);
-  return '/' + ancestors
-    .map(aid => aid === 'root' ? '全部设备' : (findTreeNode(GROUP_TREE, aid)?.name || aid))
-    .reverse()
-    .join('/');
+  const path: string[] = [];
+  function find(nodes: TreeNode[], target: string): boolean {
+    for (const node of nodes) {
+      if (node.id === target) {
+        path.push(node.name);
+        return true;
+      }
+      if (node.children && find(node.children, target)) {
+        path.unshift(node.name);
+        return true;
+      }
+    }
+    return false;
+  }
+  find(GROUP_TREE, groupId);
+  return '/' + path.join('/');
 }
 
 const DEVICES: DeviceItem[] = [
   // 未分类
-  { id: 'unc-1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
-  { id: 'unc-2', name: 'unc-device-2', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online', masterId: 'unc-3' },
-  { id: 'unc-3', name: 'unc-device-3', type: '备', group: 'uncategorized', groupName: '未分类', status: 'offline', masterId: 'unc-2' },
-  { id: 'unc-4', name: 'unc-device-4', type: null, group: 'uncategorized', groupName: '未分类', status: 'pending' },
-  { id: 'unc-5', name: 'unc-device-5', type: null, group: 'uncategorized', groupName: '未分类', status: 'fault' },
-  { id: 'unc-6', name: 'unc-device-6', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
-  { id: 'unc-7', name: 'unc-device-7', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
-  { id: 'unc-8', name: 'unc-device-8', type: '主', group: 'uncategorized', groupName: '未分类', status: 'online', masterId: 'unc-9' },
-  { id: 'unc-9', name: 'unc-device-9', type: '备', group: 'uncategorized', groupName: '未分类', status: 'offline', masterId: 'unc-8' },
-  { id: 'unc-10', name: 'unc-device-10', type: null, group: 'uncategorized', groupName: '未分类', status: 'online' },
+  { id: 'unc-1', name: 'unc-device-1', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
+  { id: 'unc-2', name: 'unc-device-2', type: '主', group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online', masterId: 'unc-3' },
+  { id: 'unc-3', name: 'unc-device-3', type: '备', group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'offline', masterId: 'unc-2' },
+  { id: 'unc-4', name: 'unc-device-4', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'pending' },
+  { id: 'unc-5', name: 'unc-device-5', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'fault' },
+  { id: 'unc-6', name: 'unc-device-6', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
+  { id: 'unc-7', name: 'unc-device-7', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
+  { id: 'unc-8', name: 'unc-device-8', type: '主', group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online', masterId: 'unc-9' },
+  { id: 'unc-9', name: 'unc-device-9', type: '备', group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'offline', masterId: 'unc-8' },
+  { id: 'unc-10', name: 'unc-device-10', type: null, group: 'uncategorized', groupName: getGroupFullPath('uncategorized'), status: 'online' },
   // 上海
-  { id: 'sh-1', name: 'sh-device-1', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
-  { id: 'sh-2', name: 'sh-device-2', type: '主', group: 'shanghai', groupName: '上海', status: 'online', masterId: 'sh-3' },
-  { id: 'sh-3', name: 'sh-device-3', type: '备', group: 'shanghai', groupName: '上海', status: 'offline', masterId: 'sh-2' },
-  { id: 'sh-4', name: 'sh-device-4', type: null, group: 'shanghai', groupName: '上海', status: 'pending' },
-  { id: 'sh-5', name: 'sh-device-5', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
-  { id: 'sh-6', name: 'sh-device-6', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
-  { id: 'sh-7', name: 'sh-device-7', type: '主', group: 'shanghai', groupName: '上海', status: 'fault', masterId: 'sh-8' },
-  { id: 'sh-8', name: 'sh-device-8', type: '备', group: 'shanghai', groupName: '上海', status: 'offline', masterId: 'sh-7' },
-  { id: 'sh-9', name: 'sh-device-9', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
-  { id: 'sh-10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: '上海', status: 'online' },
+  { id: 'sh-1', name: 'sh-device-1', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
+  { id: 'sh-2', name: 'sh-device-2', type: '主', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online', masterId: 'sh-3' },
+  { id: 'sh-3', name: 'sh-device-3', type: '备', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'offline', masterId: 'sh-2' },
+  { id: 'sh-4', name: 'sh-device-4', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'pending' },
+  { id: 'sh-5', name: 'sh-device-5', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
+  { id: 'sh-6', name: 'sh-device-6', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
+  { id: 'sh-7', name: 'sh-device-7', type: '主', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'fault', masterId: 'sh-8' },
+  { id: 'sh-8', name: 'sh-device-8', type: '备', group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'offline', masterId: 'sh-7' },
+  { id: 'sh-9', name: 'sh-device-9', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
+  { id: 'sh-10', name: 'sh-device-10', type: null, group: 'shanghai', groupName: getGroupFullPath('shanghai'), status: 'online' },
   // 广州办事处
-  { id: 'gz-1', name: 'gz-device-1', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'gz-2' },
-  { id: 'gz-2', name: 'gz-device-2', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'offline', masterId: 'gz-1' },
-  { id: 'gz-3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
-  { id: 'gz-4', name: 'gz-device-4', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'pending' },
-  { id: 'gz-5', name: 'gz-device-5', type: '主', group: 'guangzhou', groupName: '广州办事处', status: 'online', masterId: 'gz-6' },
-  { id: 'gz-6', name: 'gz-device-6', type: '备', group: 'guangzhou', groupName: '广州办事处', status: 'offline', masterId: 'gz-5' },
-  { id: 'gz-7', name: 'gz-device-7', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
-  { id: 'gz-8', name: 'gz-device-8', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'fault' },
-  { id: 'gz-9', name: 'gz-device-9', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
-  { id: 'gz-10', name: 'gz-device-10', type: null, group: 'guangzhou', groupName: '广州办事处', status: 'online' },
+  { id: 'gz-1', name: 'gz-device-1', type: '主', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online', masterId: 'gz-2' },
+  { id: 'gz-2', name: 'gz-device-2', type: '备', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'offline', masterId: 'gz-1' },
+  { id: 'gz-3', name: 'gz-device-3', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
+  { id: 'gz-4', name: 'gz-device-4', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'pending' },
+  { id: 'gz-5', name: 'gz-device-5', type: '主', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online', masterId: 'gz-6' },
+  { id: 'gz-6', name: 'gz-device-6', type: '备', group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'offline', masterId: 'gz-5' },
+  { id: 'gz-7', name: 'gz-device-7', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
+  { id: 'gz-8', name: 'gz-device-8', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'fault' },
+  { id: 'gz-9', name: 'gz-device-9', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
+  { id: 'gz-10', name: 'gz-device-10', type: null, group: 'guangzhou', groupName: getGroupFullPath('guangzhou'), status: 'online' },
   // 深圳办事处
-  { id: 'sz-1', name: 'sz-device-1', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
-  { id: 'sz-2', name: 'sz-device-2', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'online', masterId: 'sz-3' },
-  { id: 'sz-3', name: 'sz-device-3', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'offline', masterId: 'sz-2' },
-  { id: 'sz-4', name: 'sz-device-4', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'pending' },
-  { id: 'sz-5', name: 'sz-device-5', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
-  { id: 'sz-6', name: 'sz-device-6', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
-  { id: 'sz-7', name: 'sz-device-7', type: '主', group: 'shenzhen', groupName: '深圳办事处', status: 'fault', masterId: 'sz-8' },
-  { id: 'sz-8', name: 'sz-device-8', type: '备', group: 'shenzhen', groupName: '深圳办事处', status: 'offline', masterId: 'sz-7' },
-  { id: 'sz-9', name: 'sz-device-9', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
-  { id: 'sz-10', name: 'sz-device-10', type: null, group: 'shenzhen', groupName: '深圳办事处', status: 'online' },
+  { id: 'sz-1', name: 'sz-device-1', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
+  { id: 'sz-2', name: 'sz-device-2', type: '主', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online', masterId: 'sz-3' },
+  { id: 'sz-3', name: 'sz-device-3', type: '备', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'offline', masterId: 'sz-2' },
+  { id: 'sz-4', name: 'sz-device-4', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'pending' },
+  { id: 'sz-5', name: 'sz-device-5', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
+  { id: 'sz-6', name: 'sz-device-6', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
+  { id: 'sz-7', name: 'sz-device-7', type: '主', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'fault', masterId: 'sz-8' },
+  { id: 'sz-8', name: 'sz-device-8', type: '备', group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'offline', masterId: 'sz-7' },
+  { id: 'sz-9', name: 'sz-device-9', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
+  { id: 'sz-10', name: 'sz-device-10', type: null, group: 'shenzhen', groupName: getGroupFullPath('shenzhen'), status: 'online' },
   // 东莞办事处
-  { id: 'dg-1', name: 'dg-device-1', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
-  { id: 'dg-2', name: 'dg-device-2', type: '主', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dg-3' },
-  { id: 'dg-3', name: 'dg-device-3', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'offline', masterId: 'dg-2' },
-  { id: 'dg-4', name: 'dg-device-4', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
-  { id: 'dg-5', name: 'dg-device-5', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'pending' },
-  { id: 'dg-6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
-  { id: 'dg-7', name: 'dg-device-7', type: '主', group: 'dongguan', groupName: '东莞办事处', status: 'online', masterId: 'dg-8' },
-  { id: 'dg-8', name: 'dg-device-8', type: '备', group: 'dongguan', groupName: '东莞办事处', status: 'offline', masterId: 'dg-7' },
-  { id: 'dg-9', name: 'dg-device-9', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'online' },
-  { id: 'dg-10', name: 'dg-device-10', type: null, group: 'dongguan', groupName: '东莞办事处', status: 'fault' },
+  { id: 'dg-1', name: 'dg-device-1', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
+  { id: 'dg-2', name: 'dg-device-2', type: '主', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online', masterId: 'dg-3' },
+  { id: 'dg-3', name: 'dg-device-3', type: '备', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'offline', masterId: 'dg-2' },
+  { id: 'dg-4', name: 'dg-device-4', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
+  { id: 'dg-5', name: 'dg-device-5', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'pending' },
+  { id: 'dg-6', name: 'dg-device-6', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
+  { id: 'dg-7', name: 'dg-device-7', type: '主', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online', masterId: 'dg-8' },
+  { id: 'dg-8', name: 'dg-device-8', type: '备', group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'offline', masterId: 'dg-7' },
+  { id: 'dg-9', name: 'dg-device-9', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'online' },
+  { id: 'dg-10', name: 'dg-device-10', type: null, group: 'dongguan', groupName: getGroupFullPath('dongguan'), status: 'fault' },
   // 广西
-  { id: 'gx-1', name: 'gx-device-1', type: '主', group: 'guangxi', groupName: '广西', status: 'online', masterId: 'gx-2' },
-  { id: 'gx-2', name: 'gx-device-2', type: '备', group: 'guangxi', groupName: '广西', status: 'offline', masterId: 'gx-1' },
-  { id: 'gx-3', name: 'gx-device-3', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
-  { id: 'gx-4', name: 'gx-device-4', type: null, group: 'guangxi', groupName: '广西', status: 'pending' },
-  { id: 'gx-5', name: 'gx-device-5', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
-  { id: 'gx-6', name: 'gx-device-6', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
-  { id: 'gx-7', name: 'gx-device-7', type: '主', group: 'guangxi', groupName: '广西', status: 'fault', masterId: 'gx-8' },
-  { id: 'gx-8', name: 'gx-device-8', type: '备', group: 'guangxi', groupName: '广西', status: 'offline', masterId: 'gx-7' },
-  { id: 'gx-9', name: 'gx-device-9', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
-  { id: 'gx-10', name: 'gx-device-10', type: null, group: 'guangxi', groupName: '广西', status: 'online' },
+  { id: 'gx-1', name: 'gx-device-1', type: '主', group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online', masterId: 'gx-2' },
+  { id: 'gx-2', name: 'gx-device-2', type: '备', group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'offline', masterId: 'gx-1' },
+  { id: 'gx-3', name: 'gx-device-3', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
+  { id: 'gx-4', name: 'gx-device-4', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'pending' },
+  { id: 'gx-5', name: 'gx-device-5', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
+  { id: 'gx-6', name: 'gx-device-6', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
+  { id: 'gx-7', name: 'gx-device-7', type: '主', group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'fault', masterId: 'gx-8' },
+  { id: 'gx-8', name: 'gx-device-8', type: '备', group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'offline', masterId: 'gx-7' },
+  { id: 'gx-9', name: 'gx-device-9', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
+  { id: 'gx-10', name: 'gx-device-10', type: null, group: 'guangxi', groupName: getGroupFullPath('guangxi'), status: 'online' },
 ];
 
 /** 主备设备映射表：互为主备的两个设备ID互相指向 */
@@ -391,7 +427,7 @@ function TreeNodeItem({
   // ===== SeerDesign 树连线参数 =====
   // 根节点布局: BASE_OFFSET(12) + switcher(20) + checkbox(16) = 48
   // 根节点checkbox中心 = 12 + 20 + 8 = 40 → 竖线起点
-  // 子节点: +/-按钮在竖线上(覆盖竖线), 水平连线到checkbox
+  // 子节点: +/-按钮在父级竖线上(覆盖竖线), 水平连线到checkbox
   const BASE_OFFSET = 12;
   const SWITCHER_W = 20;
   const CHECKBOX_W = 16;
@@ -404,10 +440,14 @@ function TreeNodeItem({
   // 每层缩进量
   const INDENT = BUTTON_SIZE / 2 + H_BRANCH + CHECKBOX_W / 2; // = 8 + 8 + 8 = 24
 
-  // 当前节点的竖线x位置
+  // 当前节点的竖线x位置（用于根节点向下延伸的竖线）
   const ownLineX = ROOT_LINE_X + depth * INDENT;
 
-  // 非根节点的paddingLeft = ownLineX - CHECKBOX_W/2
+  // 父级竖线x位置（非根节点的连线起点）
+  const parentLineX = depth > 0 ? ROOT_LINE_X + (depth - 1) * INDENT : ROOT_LINE_X;
+
+  // 非根节点的paddingLeft = 父级竖线x + BUTTON_SIZE/2 + H_BRANCH
+  // = ownLineX - CHECKBOX_W/2
   const contentPadLeft = isRoot ? BASE_OFFSET : ownLineX - CHECKBOX_W / 2;
 
   // +/- 按钮SVG图标（严禁使用ChevronDown/ChevronRight箭头）
@@ -424,6 +464,7 @@ function TreeNodeItem({
   );
 
   // 绝对定位的树连线（5步绘制规则）
+  // 注意: 树连线使用zIndex=1, 行内容(checkbox等)使用relative+z-[3]确保连线不遮挡交互
   const renderAbsoluteLines = () => (
     <>
       {/* 步骤1: 祖先竖线 */}
@@ -433,29 +474,31 @@ function TreeNodeItem({
           <span
             key={`ancestor-${i}`}
             className="absolute top-0 w-px"
-            style={{ left: lineX, bottom: 0, backgroundColor: '#D3D7DE' }}
+            style={{ left: lineX, bottom: 0, backgroundColor: '#E1E5EB', zIndex: 1 }}
           />
         ) : null;
       })}
-      {/* 步骤2: 当前层竖线（从顶部到50%高度，最后子节点时只到按钮中心） */}
+      {/* 步骤2: 当前层竖线（从父级竖线延伸下来，最后子节点时只到50%高度） */}
       {depth > 0 && (
         <span
           className="absolute w-px"
           style={{
-            left: ownLineX,
+            left: parentLineX,
             top: 0,
-            height: isLast ? 16 : '100%',
-            backgroundColor: '#D3D7DE',
+            height: isLast ? '50%' : '100%',
+            backgroundColor: '#E1E5EB',
+            zIndex: 1,
           }}
         />
       )}
-      {/* 步骤3: +/- 按钮在竖线上（覆盖竖线） */}
+      {/* 步骤3: +/- 按钮在父级竖线上（覆盖竖线交汇点） */}
       {depth > 0 && hasChildren && (
         <span
           className="absolute flex items-center justify-center"
           style={{
-            left: ownLineX - BUTTON_SIZE / 2,
-            top: (32 - BUTTON_SIZE) / 2,
+            left: parentLineX - BUTTON_SIZE / 2,
+            top: '50%',
+            transform: 'translateY(-50%)',
             width: BUTTON_SIZE,
             height: BUTTON_SIZE,
             border: '1px solid #D3D7DE',
@@ -469,16 +512,17 @@ function TreeNodeItem({
           {isExpanded ? minusIcon : plusIcon}
         </span>
       )}
-      {/* 步骤4: 叶节点圆点（在竖线上） */}
+      {/* 步骤4: 叶节点圆点（在父级竖线上） */}
       {depth > 0 && !hasChildren && (
         <span
           className="absolute rounded-full"
           style={{
-            left: ownLineX - 2,
-            top: (32 - 4) / 2,
+            left: parentLineX - 2,
+            top: '50%',
+            transform: 'translateY(-50%)',
             width: 4,
             height: 4,
-            backgroundColor: '#D3D7DE',
+            backgroundColor: '#E1E5EB',
             zIndex: 2,
           }}
         />
@@ -488,10 +532,10 @@ function TreeNodeItem({
         <span
           className="absolute h-px"
           style={{
-            left: ownLineX + (hasChildren ? BUTTON_SIZE / 2 : 2),
-            top: 16,
-            width: H_BRANCH - (hasChildren ? 0 : 2),
-            backgroundColor: '#D3D7DE',
+            left: parentLineX + BUTTON_SIZE / 2,
+            top: '50%',
+            width: H_BRANCH,
+            backgroundColor: '#E1E5EB',
             zIndex: 1,
           }}
         />
@@ -516,6 +560,9 @@ function TreeNodeItem({
 
         {/* 绝对定位树连线 */}
         {renderAbsoluteLines()}
+
+        {/* 行内容区域 - relative z-[3]确保在树连线之上，可正常点击复选框 */}
+        <div className="relative z-[3] flex items-center">
 
         {/* 根节点展开/收起按钮（switcher区域） */}
         {isRoot && (
@@ -546,7 +593,7 @@ function TreeNodeItem({
             checked={isGroupChecked}
             onCheckedChange={() => onToggleGroup(node.id)}
             disabled={isDisabled}
-            className="rounded-[2px] data-[state=checked]:bg-[#1C6EFF] data-[state=checked]:border-[#1C6EFF] data-[state=unchecked]:border-[#D3D7DE]"
+            className="rounded-[2px]"
           />
         </span>
 
@@ -559,6 +606,8 @@ function TreeNodeItem({
         <span className="text-[12px] leading-[20px] truncate flex-1 min-w-0" style={{ color: isDisabled ? '#A1A7B3' : (isActive ? '#1C6EFF' : '#2F3540'), fontWeight: 400 }}>
           {node.name}
         </span>
+
+        </div>{/* end 行内容区域 */}
       </div>
 
       {/* 子节点 */}
@@ -633,6 +682,20 @@ export function DeviceMultiSelectorModal({
   const filteredDevices = useMemo((): DeviceItem[] => {
     let result = DEVICES;
 
+    // 搜索时：忽略activeGroupId，搜索全量设备；非搜索时：按activeGroupId过滤
+    if (searchKeyword.trim()) {
+      const kw = searchKeyword.toLowerCase();
+      const matched = new Set<string>();
+      result.forEach(d => {
+        if (d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)) {
+          matched.add(d.id);
+          const linked = MASTER_BACKUP_MAP[d.id];
+          if (linked) matched.add(linked);
+        }
+      });
+      return result.filter(d => matched.has(d.id));
+    }
+
     if (activeGroupId) {
       const groupAndDescendants = new Set<string>();
       groupAndDescendants.add(activeGroupId);
@@ -640,29 +703,23 @@ export function DeviceMultiSelectorModal({
       result = result.filter(d => groupAndDescendants.has(d.group));
     }
 
-    if (!searchKeyword.trim()) return result;
-    const kw = searchKeyword.toLowerCase();
-    const matched = new Set<string>();
-    result.forEach(d => {
-      if (d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)) {
-        matched.add(d.id);
-        const linked = MASTER_BACKUP_MAP[d.id];
-        if (linked) matched.add(linked);
-      }
-    });
-    return result.filter(d => matched.has(d.id));
+    return result;
   }, [searchKeyword, activeGroupId]);
 
   // 搜索时：计算匹配设备所属的分组ID集合（含祖先分组）
   const searchMatchedGroupIds = useMemo((): Set<string> | null => {
     if (!searchKeyword.trim()) return null;
+    // 搜索应覆盖所有设备（忽略 activeGroupId），确保搜索结果不受当前激活分组的限制
+    const kw = searchKeyword.toLowerCase();
     const groupIds = new Set<string>();
-    filteredDevices.forEach(d => {
-      groupIds.add(d.group);
-      getAncestorGroupIds(d.group).forEach(a => groupIds.add(a));
+    DEVICES.forEach(d => {
+      if (d.name.toLowerCase().includes(kw) || d.groupName.toLowerCase().includes(kw)) {
+        groupIds.add(d.group);
+        getAncestorGroupIds(d.group).forEach(a => groupIds.add(a));
+      }
     });
     return groupIds;
-  }, [searchKeyword, filteredDevices]);
+  }, [searchKeyword]);
 
   // 搜索时：过滤后的树
   const filteredTree = useMemo((): TreeNode[] => {
@@ -965,12 +1022,12 @@ export function DeviceMultiSelectorModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[4px] overflow-hidden"
+        className="sm:max-w-[1200px] h-[640px] flex flex-col p-0 gap-0 rounded-[4px] overflow-hidden bg-white"
         style={{ boxShadow: '0 4px 16px rgba(30,35,43,0.14)' }}
         showCloseButton={false}
       >
         {/* ===== 标题栏 48px ===== */}
-        <div className="flex items-center justify-between px-4 h-[48px] shrink-0">
+        <div className="flex items-center justify-between px-4 h-[48px] shrink-0 bg-white">
           <DialogTitle className="text-[16px] font-semibold text-[#2F3540] m-0 leading-none">
             选择设备
           </DialogTitle>
@@ -984,15 +1041,15 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 弹窗主体 ===== */}
-        <div className="flex flex-1 min-h-0 gap-1 px-4">
+        <div className="flex flex-1 min-h-0 gap-1 px-4 bg-white">
           {/* ===== 左侧：待选区 ===== */}
           <div className="flex-1 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
-            <div className="flex items-center px-3 h-[40px] shrink-0">
+            <div className="flex items-center px-3 h-[40px] shrink-0 bg-white">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">待选</span>
             </div>
 
             {/* 搜索区域 */}
-            <div className="px-3 pb-3 shrink-0">
+            <div className="px-3 pb-3 shrink-0 bg-white">
               <div className="relative">
                 <input
                   type="text"
@@ -1034,7 +1091,7 @@ export function DeviceMultiSelectorModal({
               </div>
 
               {/* 右侧设备表格 */}
-              <div className="flex-1 min-w-0 flex flex-col">
+              <div className="flex-1 min-w-0 flex flex-col bg-white">
                 <div className="flex-1 min-h-0 overflow-x-auto">
                   <div>
                     {/* 表头 */}
@@ -1043,7 +1100,7 @@ export function DeviceMultiSelectorModal({
                         <Checkbox
                           checked={isAllSelected}
                           onCheckedChange={toggleSelectAll}
-                          className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                          className="rounded-[2px]"
                         />
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-px h-[16px] bg-[#E1E5EB]" />
                       </div>
@@ -1094,7 +1151,7 @@ export function DeviceMultiSelectorModal({
                                     <Checkbox
                                       checked={isChecked}
                                       disabled
-                                      className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                                      className="rounded-[2px]"
                                     />
                                   </div>
                                 </TooltipTrigger>
@@ -1106,7 +1163,7 @@ export function DeviceMultiSelectorModal({
                               <Checkbox
                                 checked={isChecked}
                                 onCheckedChange={() => toggleDevice(device.id)}
-                                className="rounded-[2px] data-[state=unchecked]:border-[#D3D7DE]"
+                                className="rounded-[2px]"
                               />
                             )}
                           </div>
@@ -1193,7 +1250,7 @@ export function DeviceMultiSelectorModal({
 
           {/* ===== 右侧：已选区 ===== */}
           <div className="w-[340px] shrink-0 flex flex-col border border-[#D3D7DE] rounded-[2px] overflow-hidden">
-            <div className="flex items-center justify-between px-3 h-[40px] shrink-0">
+            <div className="flex items-center justify-between px-3 h-[40px] shrink-0 bg-white">
               <span className="text-[12px] font-semibold text-[#2F3540] leading-[20px]">
                 已选(<span className="text-[#2F3540]">{selectedCount}</span>)
               </span>
@@ -1206,7 +1263,7 @@ export function DeviceMultiSelectorModal({
               </button>
             </div>
 
-            <div className="px-3 pb-3 shrink-0">
+            <div className="px-3 pb-3 shrink-0 bg-white">
               <div className="relative">
                 <input
                   type="text"
@@ -1304,7 +1361,7 @@ export function DeviceMultiSelectorModal({
         </div>
 
         {/* ===== 底栏 56px - 确定(左) 取消(右) ===== */}
-        <div className="flex items-center justify-between px-4 h-[56px] shrink-0">
+        <div className="flex items-center justify-between px-4 h-[56px] shrink-0 bg-white">
           <button className="flex items-center gap-1.5 h-[32px] px-4 text-[14px] text-[#2F3540] border border-[#D3D7DE] rounded-[2px] hover:border-[#1C6EFF] hover:text-[#1C6EFF] transition-colors">
             设备列表
             <ExternalLink className="w-3 h-3" />
