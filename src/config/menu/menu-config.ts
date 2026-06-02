@@ -20,10 +20,6 @@ const uiComponentItems: MenuItem[] = [
     label: '高级搜索',
   },
   {
-    key: 'comp-advanced-search-skill',
-    label: '高级搜索-Skill/代码块',
-  },
-  {
     key: 'comp-device-selector-multi',
     label: '设备选择器（多选）',
   },
