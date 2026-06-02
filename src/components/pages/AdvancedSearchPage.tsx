@@ -505,7 +505,7 @@ function DesignGuideContent() {
 }
 
 // 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs
-function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVariant?: 'filter' | 'basic' }) {
+function SearchPanelSection({ filterPanelVariant = 'filter', enableAiSearch = true }: { filterPanelVariant?: 'filter' | 'basic'; enableAiSearch?: boolean }) {
   const columns = TABLE_COLUMNS;
   const initialData = LOG_DATA_TYPED;
   const [tableData, setTableData] = useState<TableRow[]>(initialData);
@@ -987,7 +987,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                 ? (needsMultiLine ? "flex-wrap min-h-[32px]" : "flex-wrap max-h-[32px] overflow-hidden")
                 : "flex-nowrap overflow-hidden h-[28px]"
             )}>
-              {isAiSearchActive && (
+              {enableAiSearch && isAiSearchActive && (
                 <div
                   data-filter-tag
                   className="flex items-center h-6 bg-white border border-[#D3D7DE] rounded-[2px] text-[12px] shrink-0"
@@ -1317,6 +1317,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
               className="absolute top-full right-0 mt-1 bg-white border border-[#E1E5EB] rounded-[2px] shadow-lg z-50 w-[960px]">
               <div className="p-4">
                 {/* AI搜索区域 */}
+                {enableAiSearch && (
                 <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#EDF1F7]">
                   <button
                     onClick={() => {
@@ -1334,6 +1335,7 @@ function SearchPanelSection({ filterPanelVariant = 'filter' }: { filterPanelVari
                   </button>
                   <span className="text-[12px] text-[#A1A7B3]">描述您的查询诉求，AI为您匹配合适的筛选条件</span>
                 </div>
+                )}
                 <div className="grid grid-cols-4 gap-6">
                   {FILTER_CATEGORIES.map((category) => (
                     <div key={category.title}>
@@ -1940,9 +1942,8 @@ function DemoContent() {
           <div className="font-semibold text-[#454C59] mb-1">体验Tips:</div>
           <div>1.使用筛选面板：直接点击高级搜索框，在面板中点击筛选项后，录入筛选信息（可切换运算符）。</div>
           <div>2.关键字搜索：直接在框内输入关键字，触发关键字搜索。</div>
-          <div>3.AI 搜索：在筛选面板中点击"AI搜索"，输入自然语言进行检索。</div>
         </div>
-        <SearchPanelSection filterPanelVariant="filter" />
+        <SearchPanelSection filterPanelVariant="filter" enableAiSearch={false} />
       </div>
 
       {/* 标题2：高级搜索（筛选面板+AI搜索） */}
