@@ -11,6 +11,7 @@ import ExperienceGuidePage from '@/components/pages/ExperienceGuidePage';
 import BusinessRulePage from '@/components/pages/BusinessRulePage';
 import ToolsResourcePage from '@/components/pages/ToolsResourcePage';
 import { AdvancedSearchPage } from '@/components/pages/AdvancedSearchPage';
+import { AdvancedSearchSkillPage } from '@/components/pages/AdvancedSearchSkillPage';
 import { DeviceMultiSelectorPage } from '@/components/pages/DeviceMultiSelectorPage';
 import { DeviceSingleSelectorPage } from '@/components/pages/DeviceSingleSelectorPage';
 import { UserSelectorPage } from '@/components/pages/UserSelectorPage';
@@ -21,6 +22,7 @@ import UserFeedbackPage from '@/components/pages/UserFeedbackPage';
 // UI组件 key → 页面组件映射
 const UI_COMPONENT_PAGE_MAP: Record<string, React.ComponentType> = {
   'comp-advanced-search': AdvancedSearchPage,
+  'comp-advanced-search-skill': AdvancedSearchSkillPage,
   'comp-device-selector-multi': DeviceMultiSelectorPage,
   'comp-device-selector-single': DeviceSingleSelectorPage,
   'comp-user-selector': UserSelectorPage,

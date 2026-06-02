@@ -505,7 +505,7 @@ function DesignGuideContent() {
 }
 
 // 搜索面板独立组件 - 每个实例拥有独立的 state 和 refs
-function SearchPanelSection({ filterPanelVariant = 'filter', enableAiSearch = true }: { filterPanelVariant?: 'filter' | 'basic'; enableAiSearch?: boolean }) {
+export function SearchPanelSection({ filterPanelVariant = 'filter', enableAiSearch = true }: { filterPanelVariant?: 'filter' | 'basic'; enableAiSearch?: boolean }) {
   const columns = TABLE_COLUMNS;
   const initialData = LOG_DATA_TYPED;
   const [tableData, setTableData] = useState<TableRow[]>(initialData);
