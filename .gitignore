@@ -98,4 +98,13 @@ Desktop.ini
 .turbo
 
 .coze-logs
+
+# Coze platform files
+.cozeproj/
+
+# Project packaging docs (too large for git)
+project-full-source.md
+
+# Large media assets (interaction drafts, screenshots)
+assets/
 .cozeproj/reduction
